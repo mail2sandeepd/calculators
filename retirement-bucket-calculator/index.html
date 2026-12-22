@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3-Bucket Retirement Calculator · SD Wealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin></script>
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --bg-input: rgba(255, 255, 255, 0.05);
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --text-primary: #F9FAFB;
+      --text-secondary: #D1D5DB;
+      --text-muted: #9CA3AF;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-light: rgba(255, 255, 255, 0.06);
+      --accent: #10B981;
+      --accent-dark: #047857;
+      --accent-glow: rgba(16, 185, 129, 0.3);
+      --accent-secondary: #06D6A0;
+      --neutral: #9CA3AF;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --body-gradient: radial-gradient(ellipse at 20% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+      --b1-color: #9CA3AF;
+      --b2-color: #06B6D4;
+      --b3-color: #10B981;
+      --total-line-color: #F9FAFB;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #FCD34D;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.45);
+      --danger-text: #FCA5A5;
+      --shortfall-row-bg: rgba(239, 68, 68, 0.10);
+    }
+
+    body.light {
+      --bg-primary: #ffffff;
+      --bg-secondary: #F9FAFB;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-input: rgba(0, 0, 0, 0.04);
+      --bg-hover: rgba(17, 24, 39, 0.04);
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --border: rgba(17, 24, 39, 0.1);
+      --border-light: rgba(17, 24, 39, 0.06);
+      --accent: #064E3B;
+      --accent-dark: #047857;
+      --accent-glow: rgba(6, 78, 59, 0.15);
+      --accent-secondary: #10B981;
+      --chart-grid: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --body-gradient: none;
+      --b1-color: #6B7280;
+      --b2-color: #0D9488;
+      --b3-color: #064E3B;
+      --total-line-color: #111827;
+      --warn-bg: rgba(217, 119, 6, 0.09);
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400E;
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.4);
+      --danger-text: #991B1B;
+      --shortfall-row-bg: rgba(220, 38, 38, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      background-image: var(--body-gradient);
+      color: var(--text-primary);
+      font-family: 'Work Sans', sans-serif;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .logo-link { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; flex: 1 1 auto; min-width: 0; }
+    .icon-square { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--accent); border-radius: 12px; color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 15px var(--accent-glow); transition: all 0.3s; }
+    .icon-square svg { width: 24px; height: 24px; }
+    .logo-link:hover .icon-square { background: var(--accent); color: #fff; box-shadow: 0 0 20px var(--accent-glow); }
+    .wordmark { font-weight: 600; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-actions, .action-left, .action-right { display: flex; align-items: center; gap: 12px; }
+    .header-actions { flex-shrink: 0; }
+    .home-btn, .theme-toggle, .hamburger-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; text-decoration: none; transition: all 0.3s; }
+    .home-btn svg, .theme-toggle svg, .hamburger-btn svg { width: 20px; height: 20px; }
+    .home-btn:hover, .theme-toggle:hover, .hamburger-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .hamburger-btn { display: none; }
+
+    .layout { max-width: 1440px; margin: 0 auto; padding: 24px 32px; display: flex; gap: 32px; align-items: flex-start; }
+    #shared-sidebar { flex: 0 0 240px; position: sticky; top: 90px; align-self: flex-start; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-link { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+    .sidebar-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link.active { border-color: var(--accent); color: #fff; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link .sidebar-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent); }
+    .sidebar-link .sidebar-icon svg { width: 16px; height: 16px; }
+    .sidebar-link.active .sidebar-icon { color: #fff; }
+    .sidebar-home { font-weight: 600; text-align: center; }
+
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 30; }
+    .drawer-overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; left: -80%; width: 80%; max-width: 300px; height: 100vh; padding: 24px; overflow-y: auto; background: var(--bg-primary); border-right: 1px solid var(--border); z-index: 40; transition: left 0.3s ease; }
+    .drawer.open { left: 0; }
+    .drawer-close { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+    .drawer-close svg { width: 18px; height: 18px; }
+    .drawer .sidebar-link { margin-bottom: 8px; }
+
+    .main-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+    .card { border: 1px solid var(--border); border-radius: 16px; padding: 28px; background: var(--bg-card); backdrop-filter: blur(16px); box-shadow: var(--shadow-card); transition: background 0.3s, border-color 0.3s; }
+    .card h2 { font: 700 28px 'Cormorant Garamond', serif; margin-bottom: 6px; color: var(--text-primary); }
+    .card-description { color: var(--text-secondary); font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
+    .rule-note { margin: 0 0 24px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg-hover); color: var(--text-secondary); font-size: 12.5px; line-height: 1.55; }
+    .rule-note strong { color: var(--text-primary); }
+
+    .input-section-title {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-light);
+      margin-top: 6px;
+    }
+    .input-section-title:first-child { margin-top: 0; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px 20px; }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    .field label { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+    .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+    .swatch-b1 { background: var(--b1-color); }
+    .swatch-b2 { background: var(--b2-color); }
+    .swatch-b3 { background: var(--b3-color); }
+
+    .field-slider-row input[type=number],
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font: 500 14px 'IBM Plex Mono', monospace;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field select {
+      font-family: 'Work Sans', sans-serif;
+      font-size: 13.5px;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 36px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 13px) calc(50% - 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    .field select option {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    .field-slider-row input[type=number]:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .slider-value { min-height: 16px; color: var(--text-muted); font: 500 12px 'IBM Plex Mono', monospace; }
+    .field-hint { color: var(--text-muted); font-size: 11px; line-height: 1.35; }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+    .btn { padding: 11px 20px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font: 600 13.5px 'Work Sans', sans-serif; letter-spacing: 0.02em; cursor: pointer; transition: all 0.25s; }
+    .btn:hover { background: var(--accent-dark); box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-outline { background: transparent; color: var(--accent); }
+    .btn-outline:hover { background: var(--accent); color: #fff; }
+    .btn-sm { padding: 8px 14px; font-size: 12.5px; }
+
+    .status {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent-glow);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .status strong { color: var(--accent); }
+    .status.status-warning {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--text-primary);
+    }
+    .status.status-warning strong { color: var(--warn-text); }
+    .status.status-danger {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--text-primary);
+    }
+    .status.status-danger strong { color: var(--danger-text); }
+    .status-note { margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .result-item {
+      padding: 16px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .result-item.highlight { border-color: var(--accent); background: var(--accent-glow); }
+    .result-label { color: var(--text-muted); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .result-value { color: var(--accent); font: 600 18px 'IBM Plex Mono', monospace; word-break: break-word; font-variant-numeric: tabular-nums; }
+    .result-value.value-b1 { color: var(--b1-color); }
+    .result-value.value-b2 { color: var(--b2-color); }
+    .result-value.value-b3 { color: var(--b3-color); }
+    .result-value.value-danger { color: var(--danger-text); }
+    .result-sub { color: var(--text-muted); font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .chart-card h3 {
+      font: 700 20px 'Cormorant Garamond', serif;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+    .chart-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 310px;
+      width: 100%;
+    }
+    .chart-canvas-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .table-container { margin-top: 28px; }
+    .table-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .table-header-row h3 {
+      font: 700 22px 'Cormorant Garamond', serif;
+      color: var(--text-primary);
+    }
+    .table-header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .table-wrap {
+      max-height: 440px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      min-width: 960px;
+    }
+    .table-wrap thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-secondary);
+      z-index: 2;
+      text-align: right;
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .table-wrap thead th:first-child,
+    .table-wrap tbody td:first-child {
+      text-align: left;
+      white-space: nowrap;
+    }
+    .table-wrap tbody td {
+      text-align: right;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .table-wrap tbody td.refill-active {
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .table-wrap tbody td.col-total {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .table-wrap tbody tr:hover td { background: var(--bg-hover); }
+    .table-wrap tbody tr.shortfall-row td { background: var(--shortfall-row-bg); }
+    .table-wrap tbody tr.shortfall-row td:first-child,
+    .table-wrap tbody tr.shortfall-row td.col-withdrawn {
+      color: var(--danger-text);
+      font-weight: 600;
+    }
+    .shortfall-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      vertical-align: middle;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 980px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 16px; flex-direction: column; align-items: stretch; gap: 12px; }
+      .logo-link { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .action-left { order: 0; }
+      .action-right { order: 1; }
+      .hamburger-btn { display: flex; }
+      .layout { flex-direction: column; padding: 16px; gap: 16px; }
+      #shared-sidebar { display: none; }
+      .main-content { width: 100%; }
+      .card { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
+      .chart-canvas-wrap { height: 260px; }
+    }
+  </style>
+  <link rel="stylesheet" href="../shared-theme.css" />
+</head>
+<body>
+  <header class="header">
+    <a href="../index.html" class="logo-link">
+      <div class="icon-square">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" /><path stroke-linecap="round" stroke-linejoin="round" d="M14 7h7v7" /></svg>
+      </div>
+      <p class="wordmark">SD Wealth · 3-Bucket Retirement</p>
+      <span class="system-time" id="systemTime" aria-live="polite"></span>
+    </a>
+    <div class="header-actions">
+      <div class="action-left">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+      </div>
+      <div class="action-right">
+        <a href="../index.html" class="home-btn" aria-label="Home">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        </a>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open navigation menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <div class="drawer" id="mobileDrawer"></div>
+
+  <div class="layout">
+    <aside id="shared-sidebar" aria-label="Calculator navigation"></aside>
+    <main class="main-content">
+      <div class="card">
+        <h2>3-Bucket Retirement Calculator</h2>
+        <p class="card-description">Segment your retirement corpus into Short-Term Liquid, Medium-Term Debt &amp; Hybrid, and Long-Term Equity Growth buckets to fund inflation-adjusted expenses while systematically refilling near-term reserves.</p>
+        <div class="rule-note">
+          <strong>Strategy &amp; Assumptions:</strong> Withdrawals are drawn annually in order from Bucket 1 (Liquid), then Bucket 2 (Debt &amp; Hybrid), then Bucket 3 (Equity Growth), before compounding remaining balances at their expected returns. Year-end refills cascade B2 → B1 and B3 → B2 (with direct B3 → B1 fallback if B2 is depleted). All projections are <strong>pre-tax</strong>, deterministic, and illustrative—actual market returns vary year to year.
+        </div>
+
+        <div class="form-grid">
+          <div class="input-section-title">Corpus &amp; Horizon</div>
+          <div class="field">
+            <label for="corpus">Total Retirement Corpus (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="corpus" value="30000000" min="100000" max="500000000" step="100000" />
+              <span class="slider-value" id="corpusValue">3.00 Crore</span>
+              <input type="range" id="corpusRange" min="100000" max="500000000" value="30000000" step="100000" aria-label="Total retirement corpus slider" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="startAge">Retirement Age</label>
+            <div class="field-slider-row">
+              <input type="number" id="startAge" value="55" min="25" max="80" step="1" />
+              <span class="slider-value" id="startAgeValue">Age 55</span>
+              <input type="range" id="startAgeRange" min="25" max="80" value="55" step="1" aria-label="Retirement age slider" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="endAge">Plan Until Age</label>
+            <div class="field-slider-row">
+              <input type="number" id="endAge" value="85" min="30" max="105" step="1" />
+              <span class="slider-value" id="endAgeValue">Age 85</span>
+              <input type="range" id="endAgeRange" min="30" max="105" value="85" step="1" aria-label="Plan until age slider" />
+            </div>
+          </div>
+
+          <div class="input-section-title">Expenses &amp; Inflation</div>
+          <div class="field">
+            <label for="monthlyExpense">Monthly Expense at Retirement (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="monthlyExpense" value="100000" min="5000" max="2000000" step="5000" />
+              <span class="slider-value" id="monthlyExpenseValue">1.00 Lakh</span>
+              <input type="range" id="monthlyExpenseRange" min="5000" max="2000000" value="100000" step="5000" aria-label="Monthly expense at retirement slider" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="inflationRate">Annual Inflation Rate (%)</label>
+            <div class="field-slider-row">
+              <input type="number" id="inflationRate" value="6.0" min="0" max="15" step="0.1" />
+              <span class="slider-value" id="inflationRateValue">6.0%</span>
+              <input type="range" id="inflationRateRange" min="0" max="15" value="6.0" step="0.1" aria-label="Annual inflation rate slider" />
+            </div>
+          </div>
+
+          <div class="input-section-title">Bucket Configuration</div>
+          <div class="field">
+            <label for="b1Years"><span class="swatch swatch-b1"></span>Bucket 1 (Liquid) — Years of Expenses</label>
+            <div class="field-slider-row">
+              <input type="number" id="b1Years" value="3" min="1" max="10" step="1" />
+              <span class="slider-value" id="b1YearsValue">3 years</span>
+              <input type="range" id="b1YearsRange" min="1" max="10" value="3" step="1" aria-label="Bucket 1 years of expenses slider" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="b1Return"><span class="swatch swatch-b1"></span>Bucket 1 Expected Return (%)</label>
+            <div class="field-slider-row">
+              <input type="number" id="b1Return" value="5.5" min="0" max="15" step="0.1" />
+              <span class="slider-value" id="b1ReturnValue">5.5%</span>
+              <input type="range" id="b1ReturnRange" min="0" max="15" value="5.5" step="0.1" aria-label="Bucket 1 expected return slider" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="b2Years"><span class="swatch swatch-b2"></span>Bucket 2 (Debt &amp; Hybrid) — Years of Expenses</label>
+            <div class="field-slider-row">
+              <input type="number" id="b2Years" value="7" min="1" max="20" step="1" />
+              <span class="slider-value" id="b2YearsValue">7 years</span>
+              <input type="range" id="b2YearsRange" min="1" max="20" value="7" step="1" aria-label="Bucket 2 years of expenses slider" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="b2Return"><span class="swatch swatch-b2"></span>Bucket 2 Expected Return (%)</label>
+            <div class="field-slider-row">
+              <input type="number" id="b2Return" value="7.5" min="0" max="18" step="0.1" />
+              <span class="slider-value" id="b2ReturnValue">7.5%</span>
+              <input type="range" id="b2ReturnRange" min="0" max="18" value="7.5" step="0.1" aria-label="Bucket 2 expected return slider" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="b3Return"><span class="swatch swatch-b3"></span>Bucket 3 (Equity Growth) Expected Return (%)</label>
+            <div class="field-slider-row">
+              <input type="number" id="b3Return" value="11.0" min="0" max="25" step="0.1" />
+              <span class="slider-value" id="b3ReturnValue">11.0%</span>
+              <input type="range" id="b3ReturnRange" min="0" max="25" value="11.0" step="0.1" aria-label="Bucket 3 expected return slider" />
+            </div>
+            <span class="field-hint">Allocation is auto-computed as remaining corpus after B1 &amp; B2.</span>
+          </div>
+
+          <div class="input-section-title">Refill Strategy</div>
+          <div class="field field-wide">
+            <label for="refillStrategy">Cascade Refill Schedule</label>
+            <select id="refillStrategy" aria-label="Bucket refill strategy">
+              <option value="annual" selected>Annual Cascade — refill B1 from B2, then B2 from B3 every year</option>
+              <option value="2y">Every 2 Years — refill at end of every 2nd retirement year</option>
+              <option value="3y">Every 3 Years — refill at end of every 3rd retirement year</option>
+              <option value="threshold">Threshold-Based — refill B1 when &lt; 1 yr upcoming expense; B2 when &lt; 3 yrs</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn" id="calculateBtn" type="button">Recalculate</button>
+          <button class="btn btn-outline" id="resetBtn" type="button">Reset Defaults</button>
+        </div>
+
+        <div class="status" id="statusMessage" role="status" aria-live="polite"></div>
+
+        <div class="results-grid">
+          <div class="result-item">
+            <div class="result-label"><span class="swatch swatch-b1"></span>Bucket 1 · Liquid</div>
+            <div class="result-value value-b1" id="kpiB1">₹0</div>
+            <div class="result-sub" id="kpiB1Sub">0.0% of corpus</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label"><span class="swatch swatch-b2"></span>Bucket 2 · Debt</div>
+            <div class="result-value value-b2" id="kpiB2">₹0</div>
+            <div class="result-sub" id="kpiB2Sub">0.0% of corpus</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label"><span class="swatch swatch-b3"></span>Bucket 3 · Equity</div>
+            <div class="result-value value-b3" id="kpiB3">₹0</div>
+            <div class="result-sub" id="kpiB3Sub">0.0% of corpus</div>
+          </div>
+          <div class="result-item highlight">
+            <div class="result-label">Corpus Longevity</div>
+            <div class="result-value" id="kpiLongevity">—</div>
+            <div class="result-sub" id="kpiLongevitySub">—</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Total Withdrawn</div>
+            <div class="result-value" id="kpiWithdrawn">₹0</div>
+            <div class="result-sub" id="kpiWithdrawnSub">across horizon</div>
+          </div>
+          <div class="result-item highlight">
+            <div class="result-label">Final Corpus</div>
+            <div class="result-value" id="kpiFinal">₹0</div>
+            <div class="result-sub" id="kpiFinalSub">at target age</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Annual Expense Range</div>
+            <div class="result-value" id="kpiExpenseRange">₹0 → ₹0</div>
+            <div class="result-sub" id="kpiExpenseRangeSub">Year 1 vs Final Year</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Initial Bucket Allocation</h3>
+            <p class="chart-sub" id="allocChartSub">Target funding based on inflation-adjusted expenses</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="allocationChart" aria-label="Initial bucket allocation doughnut chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Year-by-Year Bucket Trajectory</h3>
+            <p class="chart-sub">Stacked year-end balances across buckets with total corpus overlay</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="trajectoryChart" aria-label="Year-by-year bucket trajectory chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header-row">
+            <div>
+              <h3>Cash-Flow &amp; Refill Schedule</h3>
+              <p class="table-header-sub">Year-by-year withdrawals, growth-adjusted ending balances, and cascade refills</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="exportCsvBtn" type="button">Export CSV</button>
+          </div>
+          <div class="table-wrap" id="tableWrap"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">This projection is illustrative and pre-tax. · SD Wealth · Private Office</footer>
+
+  <script src="../shared-nav.js"></script>
+  <script>
+    injectSharedSidebar('retirementbucket', '../');
+    injectMobileDrawer('retirementbucket', '../');
+    initSharedClock();
+
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', () => toggleMobileDrawer());
+    if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => toggleMobileDrawer(true));
+    if (drawerOverlay) drawerOverlay.addEventListener('click', () => toggleMobileDrawer(true));
+  </script>
+
+  <script>
+    const DEFAULTS = {
+      corpus: 30000000,
+      startAge: 55,
+      endAge: 85,
+      monthlyExpense: 100000,
+      inflationRate: 6.0,
+      b1Years: 3,
+      b1Return: 5.5,
+      b2Years: 7,
+      b2Return: 7.5,
+      b3Return: 11.0,
+      refillStrategy: 'annual'
+    };
+
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    const savedTheme = localStorage.getItem('sd-wealth-theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      sunIcon.style.display = 'none';
+      moonIcon.style.display = 'block';
+    }
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      localStorage.setItem('sd-wealth-theme', isLight ? 'light' : 'dark');
+      sunIcon.style.display = isLight ? 'none' : 'block';
+      moonIcon.style.display = isLight ? 'block' : 'none';
+      updateChartColors();
+    });
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function getThemePalette() {
+      const isLight = document.body.classList.contains('light');
+      return {
+        b1: isLight ? '#6B7280' : '#9CA3AF',
+        b2: isLight ? '#0D9488' : '#06B6D4',
+        b3: isLight ? '#064E3B' : '#10B981',
+        totalLine: isLight ? '#111827' : '#F9FAFB',
+        textMuted: getCSSVar('--text-muted') || (isLight ? '#6B7280' : '#9CA3AF'),
+        textSecondary: getCSSVar('--text-secondary') || (isLight ? '#4B5563' : '#D1D5DB'),
+        grid: getCSSVar('--chart-grid') || (isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)'),
+        cardBg: isLight ? '#FFFFFF' : '#111827'
+      };
+    }
+
+    function formatIndianCompact(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return (amount / 10000000).toFixed(2) + ' Crore';
+      if (abs >= 100000) return (amount / 100000).toFixed(2) + ' Lakh';
+      if (abs >= 1000) return (amount / 1000).toFixed(1) + ' Thousand';
+      return Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatIndianShort(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '₹0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return '₹' + (amount / 10000000).toFixed(2) + ' Cr';
+      if (abs >= 100000) return '₹' + (amount / 100000).toFixed(2) + ' L';
+      if (abs >= 1000) return '₹' + (amount / 1000).toFixed(1) + ' K';
+      return '₹' + Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatCurrency(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '₹0';
+      return '₹' + Math.round(num).toLocaleString('en-IN');
+    }
+
+    function formatPercent(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '0.0%';
+      return num.toFixed(1) + '%';
+    }
+
+    function formatYears(value) {
+      const n = Math.round(Number(value) || 0);
+      return n === 1 ? '1 year' : n + ' years';
+    }
+
+    function formatAge(value) {
+      const n = Math.round(Number(value) || 0);
+      return 'Age ' + n;
+    }
+
+    function parseNonNegative(id, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const raw = el.value.trim();
+      if (raw === '') return 0;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.max(0, num);
+    }
+
+    function updateSliderProgress(rangeInput) {
+      const min = Number(rangeInput.min) || 0;
+      const max = Number(rangeInput.max) || 100;
+      const val = Number(rangeInput.value);
+      const clamped = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
+      const pct = max > min ? ((clamped - min) / (max - min)) * 100 : 0;
+      rangeInput.style.setProperty('--slider-progress', pct.toFixed(2) + '%');
+    }
+
+    const fieldConfigs = [
+      ['corpus', 'corpusRange', 'corpusValue', formatIndianCompact],
+      ['startAge', 'startAgeRange', 'startAgeValue', formatAge],
+      ['endAge', 'endAgeRange', 'endAgeValue', formatAge],
+      ['monthlyExpense', 'monthlyExpenseRange', 'monthlyExpenseValue', formatIndianCompact],
+      ['inflationRate', 'inflationRateRange', 'inflationRateValue', formatPercent],
+      ['b1Years', 'b1YearsRange', 'b1YearsValue', formatYears],
+      ['b1Return', 'b1ReturnRange', 'b1ReturnValue', formatPercent],
+      ['b2Years', 'b2YearsRange', 'b2YearsValue', formatYears],
+      ['b2Return', 'b2ReturnRange', 'b2ReturnValue', formatPercent],
+      ['b3Return', 'b3ReturnRange', 'b3ReturnValue', formatPercent]
+    ];
+
+    function bindFieldPair(numberId, rangeId, valueId, formatter) {
+      const numberEl = document.getElementById(numberId);
+      const rangeEl = document.getElementById(rangeId);
+      const labelEl = document.getElementById(valueId);
+
+      const syncFromNumber = () => {
+        const raw = numberEl.value.trim();
+        const num = raw === '' ? 0 : Number(raw);
+        if (!Number.isFinite(num)) return;
+        const min = Number(rangeEl.min);
+        const max = Number(rangeEl.max);
+        rangeEl.value = String(Math.min(max, Math.max(min, num)));
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(Math.max(0, num));
+        calculate();
+      };
+
+      const syncFromRange = () => {
+        numberEl.value = rangeEl.value;
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(Number(rangeEl.value));
+        calculate();
+      };
+
+      numberEl.addEventListener('input', syncFromNumber);
+      rangeEl.addEventListener('input', syncFromRange);
+
+      updateSliderProgress(rangeEl);
+      labelEl.textContent = formatter(Number(numberEl.value));
+    }
+
+    fieldConfigs.forEach(cfg => bindFieldPair(...cfg));
+    document.getElementById('refillStrategy').addEventListener('change', calculate);
+
+    let allocationChart = null;
+    let trajectoryChart = null;
+    let lastSimulation = null;
+
+    function runSimulation(params) {
+      const corpus = Math.max(0, Number.isFinite(params.corpus) ? params.corpus : 0);
+      const startAge = Math.max(0, Math.round(Number.isFinite(params.startAge) ? params.startAge : 55));
+      const rawEndAge = Math.round(Number.isFinite(params.endAge) ? params.endAge : 85);
+      const invalidAgeRange = rawEndAge <= startAge;
+      const years = Math.max(1, rawEndAge - startAge);
+      const endAge = startAge + years;
+      const monthlyExpense = Math.max(0, Number.isFinite(params.monthlyExpense) ? params.monthlyExpense : 0);
+      const inflation = Math.max(0, Number.isFinite(params.inflationRate) ? params.inflationRate : 0);
+      const b1Years = Math.max(1, Math.round(Number.isFinite(params.b1Years) ? params.b1Years : 3));
+      const r1 = Math.max(0, Number.isFinite(params.b1Return) ? params.b1Return : 0) / 100;
+      const b2Years = Math.max(1, Math.round(Number.isFinite(params.b2Years) ? params.b2Years : 7));
+      const r2 = Math.max(0, Number.isFinite(params.b2Return) ? params.b2Return : 0) / 100;
+      const r3 = Math.max(0, Number.isFinite(params.b3Return) ? params.b3Return : 0) / 100;
+      const strategy = params.refillStrategy || 'annual';
+
+      const expAt = (y) => monthlyExpense * 12 * Math.pow(1 + inflation / 100, y - 1);
+      const sumExpenses = (fromYear, count) => {
+        let total = 0;
+        const n = Math.max(0, count);
+        for (let t = fromYear; t < fromYear + n; t++) {
+          total += expAt(t);
+        }
+        return total;
+      };
+
+      const b1Target0 = sumExpenses(1, b1Years);
+      const b2Target0 = sumExpenses(1 + b1Years, b2Years);
+      let b1 = Math.min(corpus, b1Target0);
+      let b2 = Math.min(Math.max(0, corpus - b1), b2Target0);
+      let b3 = Math.max(0, corpus - b1 - b2);
+
+      const initial = { b1, b2, b3, b1Target0, b2Target0 };
+      const insufficientForTargets = corpus < b1Target0 + b2Target0;
+
+      const rows = [];
+      let totalWithdrawn = 0;
+      let depletionAge = null;
+      let depletionYear = null;
+
+      for (let y = 1; y <= years; y++) {
+        const age = startAge + y - 1;
+        const b1Start = Math.max(0, b1);
+        const b2Start = Math.max(0, b2);
+        const b3Start = Math.max(0, b3);
+        const expense = Math.max(0, expAt(y));
+
+        // Sequential withdrawal: B1 -> B2 -> B3
+        let remainingNeed = expense;
+        const fromB1 = Math.min(b1, remainingNeed);
+        b1 = Math.max(0, b1 - fromB1);
+        remainingNeed -= fromB1;
+
+        const fromB2 = Math.min(b2, remainingNeed);
+        b2 = Math.max(0, b2 - fromB2);
+        remainingNeed -= fromB2;
+
+        const fromB3 = Math.min(b3, remainingNeed);
+        b3 = Math.max(0, b3 - fromB3);
+        remainingNeed -= fromB3;
+
+        const actualWithdrawn = fromB1 + fromB2 + fromB3;
+        const shortfall = Math.max(0, expense - actualWithdrawn);
+        totalWithdrawn += actualWithdrawn;
+
+        if (depletionAge === null && shortfall > 1) {
+          depletionAge = age;
+          depletionYear = y;
+        }
+
+        // Apply annual returns to remaining balances
+        b1 = Math.max(0, b1 * (1 + r1));
+        b2 = Math.max(0, b2 * (1 + r2));
+        b3 = Math.max(0, b3 * (1 + r3));
+
+        // Year-end cascade refill (if y < years)
+        let b2ToB1 = 0;
+        let b3ToB2 = 0;
+        let b3ToB1 = 0;
+
+        if (y < years) {
+          const b1NextTarget = sumExpenses(y + 1, b1Years);
+          const b2NextTarget = sumExpenses(y + 1 + b1Years, b2Years);
+
+          let shouldRefillB1 = false;
+          let shouldRefillB2 = false;
+
+          if (strategy === 'annual') {
+            shouldRefillB1 = true;
+            shouldRefillB2 = true;
+          } else if (strategy === '2y') {
+            shouldRefillB1 = (y % 2 === 0);
+            shouldRefillB2 = (y % 2 === 0);
+          } else if (strategy === '3y') {
+            shouldRefillB1 = (y % 3 === 0);
+            shouldRefillB2 = (y % 3 === 0);
+          } else if (strategy === 'threshold') {
+            shouldRefillB1 = b1 < expAt(y + 1);
+            shouldRefillB2 = b2 < sumExpenses(y + 1 + b1Years, Math.min(3, b2Years));
+          }
+
+          if (shouldRefillB1) {
+            const b1Need = Math.max(0, b1NextTarget - b1);
+            b2ToB1 = Math.min(b2, b1Need);
+            b2 = Math.max(0, b2 - b2ToB1);
+            b1 = Math.max(0, b1 + b2ToB1);
+          }
+
+          if (shouldRefillB2) {
+            const b2Need = Math.max(0, b2NextTarget - b2);
+            b3ToB2 = Math.min(b3, b2Need);
+            b3 = Math.max(0, b3 - b3ToB2);
+            b2 = Math.max(0, b2 + b3ToB2);
+          }
+
+          // Fallback: prevent funds being stranded in B3 while B1 is dry and B2 is empty
+          if (shouldRefillB1 && b2 <= 1e-9 && b1 < b1NextTarget && b3 > 0) {
+            const directNeed = Math.max(0, b1NextTarget - b1);
+            b3ToB1 = Math.min(b3, directNeed);
+            b3 = Math.max(0, b3 - b3ToB1);
+            b1 = Math.max(0, b1 + b3ToB1);
+          }
+        }
+
+        const b1End = Math.max(0, b1);
+        const b2End = Math.max(0, b2);
+        const b3End = Math.max(0, b3);
+        const totalEnd = b1End + b2End + b3End;
+
+        rows.push({
+          year: y,
+          age,
+          expense,
+          actualWithdrawn,
+          shortfall,
+          b1Start,
+          b2Start,
+          b3Start,
+          b2ToB1,
+          b3ToB2,
+          b3ToB1,
+          b1End,
+          b2End,
+          b3End,
+          totalEnd
+        });
+      }
+
+      const lastRow = rows[rows.length - 1];
+      const finalCorpus = lastRow ? lastRow.totalEnd : 0;
+      const year1Expense = rows.length ? rows[0].expense : 0;
+      const finalYearExpense = lastRow ? lastRow.expense : 0;
+      const realFinalCorpus = finalCorpus / Math.pow(1 + inflation / 100, years);
+
+      return {
+        params: { ...params, corpus, startAge, rawEndAge, endAge, years, monthlyExpense, inflation, b1Years, b2Years, strategy },
+        invalidAgeRange,
+        insufficientForTargets,
+        initial,
+        rows,
+        totalWithdrawn,
+        depletionAge,
+        depletionYear,
+        finalCorpus,
+        realFinalCorpus,
+        year1Expense,
+        finalYearExpense
+      };
+    }
+
+    function renderAllocationChart(sim) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('allocationChart').getContext('2d');
+      const data = [Math.round(sim.initial.b1), Math.round(sim.initial.b2), Math.round(sim.initial.b3)];
+      const hasData = sim.params.corpus > 0;
+      const chartData = hasData ? data : [1];
+      const chartLabels = hasData
+        ? ['Bucket 1 (Liquid)', 'Bucket 2 (Debt & Hybrid)', 'Bucket 3 (Equity Growth)']
+        : ['No Corpus Entered'];
+      const chartColors = hasData
+        ? [palette.b1, palette.b2, palette.b3]
+        : [palette.grid];
+
+      if (allocationChart) allocationChart.destroy();
+
+      allocationChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: chartLabels,
+          datasets: [{
+            data: chartData,
+            backgroundColor: chartColors,
+            borderColor: palette.cardBg,
+            borderWidth: 2,
+            hoverOffset: hasData ? 8 : 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  if (!hasData) return 'Enter a corpus > ₹0';
+                  const value = Number(context.raw) || 0;
+                  const pct = sim.params.corpus > 0 ? (value / sim.params.corpus) * 100 : 0;
+                  return `${context.label}: ${formatCurrency(value)} (${pct.toFixed(1)}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTrajectoryChart(sim) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('trajectoryChart').getContext('2d');
+      const labels = sim.rows.map(r => `Age ${r.age + 1}`);
+      const b1Series = sim.rows.map(r => Math.round(r.b1End));
+      const b2Series = sim.rows.map(r => Math.round(r.b2End));
+      const b3Series = sim.rows.map(r => Math.round(r.b3End));
+      const totalSeries = sim.rows.map((r, i) => b1Series[i] + b2Series[i] + b3Series[i]);
+
+      if (trajectoryChart) trajectoryChart.destroy();
+
+      trajectoryChart = new Chart(ctx, {
+        data: {
+          labels,
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Bucket 1 (Liquid)',
+              data: b1Series,
+              backgroundColor: palette.b1,
+              pointStyle: 'rectRounded',
+              stack: 'buckets',
+              order: 2,
+              borderRadius: 0
+            },
+            {
+              type: 'bar',
+              label: 'Bucket 2 (Debt & Hybrid)',
+              data: b2Series,
+              backgroundColor: palette.b2,
+              pointStyle: 'rectRounded',
+              stack: 'buckets',
+              order: 2,
+              borderRadius: 0
+            },
+            {
+              type: 'bar',
+              label: 'Bucket 3 (Equity Growth)',
+              data: b3Series,
+              backgroundColor: palette.b3,
+              pointStyle: 'rectRounded',
+              stack: 'buckets',
+              order: 2,
+              borderRadius: 0
+            },
+            {
+              type: 'line',
+              label: 'Total Corpus',
+              data: totalSeries,
+              borderColor: palette.totalLine,
+              backgroundColor: palette.totalLine,
+              pointStyle: 'line',
+              borderWidth: 2,
+              borderDash: [5, 4],
+              tension: 0.25,
+              pointRadius: 2,
+              pointHoverRadius: 4,
+              fill: false,
+              order: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                usePointStyle: true,
+                boxWidth: 12,
+                boxHeight: 10,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  if (!items.length) return '';
+                  const row = sim.rows[items[0].dataIndex];
+                  return row ? `Year ${row.year} (Ending Age ${row.age + 1})` : items[0].label;
+                },
+                label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              ticks: {
+                color: palette.textMuted,
+                maxRotation: 45,
+                autoSkip: true,
+                maxTicksLimit: 14,
+                font: { family: 'IBM Plex Mono', size: 11 }
+              },
+              grid: { display: false }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChartColors() {
+      const palette = getThemePalette();
+
+      if (allocationChart) {
+        const hasData = lastSimulation && lastSimulation.params.corpus > 0;
+        allocationChart.data.datasets[0].backgroundColor = hasData
+          ? [palette.b1, palette.b2, palette.b3]
+          : [palette.grid];
+        allocationChart.data.datasets[0].borderColor = palette.cardBg;
+        allocationChart.options.plugins.legend.labels.color = palette.textSecondary;
+        allocationChart.update();
+      }
+
+      if (trajectoryChart) {
+        trajectoryChart.data.datasets[0].backgroundColor = palette.b1;
+        trajectoryChart.data.datasets[1].backgroundColor = palette.b2;
+        trajectoryChart.data.datasets[2].backgroundColor = palette.b3;
+        trajectoryChart.data.datasets[3].borderColor = palette.totalLine;
+        trajectoryChart.data.datasets[3].backgroundColor = palette.totalLine;
+        trajectoryChart.options.scales.x.ticks.color = palette.textMuted;
+        trajectoryChart.options.scales.y.ticks.color = palette.textMuted;
+        trajectoryChart.options.scales.y.grid.color = palette.grid;
+        trajectoryChart.options.plugins.legend.labels.color = palette.textSecondary;
+        trajectoryChart.update();
+      }
+    }
+
+    function renderKPIs(sim) {
+      const corpus = sim.params.corpus;
+      const pct = (val) => (corpus > 0 ? ((val / corpus) * 100).toFixed(1) : '0.0');
+
+      document.getElementById('kpiB1').textContent = formatCurrency(sim.initial.b1);
+      document.getElementById('kpiB1Sub').textContent = `${pct(sim.initial.b1)}% · Target ${formatIndianShort(sim.initial.b1Target0)}`;
+
+      document.getElementById('kpiB2').textContent = formatCurrency(sim.initial.b2);
+      document.getElementById('kpiB2Sub').textContent = `${pct(sim.initial.b2)}% · Target ${formatIndianShort(sim.initial.b2Target0)}`;
+
+      document.getElementById('kpiB3').textContent = formatCurrency(sim.initial.b3);
+      document.getElementById('kpiB3Sub').textContent = `${pct(sim.initial.b3)}% of corpus`;
+
+      const longevityEl = document.getElementById('kpiLongevity');
+      const longevitySubEl = document.getElementById('kpiLongevitySub');
+      if (sim.depletionAge !== null) {
+        const fundedYears = Math.max(0, sim.depletionYear - 1);
+        longevityEl.textContent = `${fundedYears} ${fundedYears === 1 ? 'Year' : 'Years'}`;
+        longevityEl.classList.add('value-danger');
+        longevitySubEl.textContent = `Shortfall at Age ${sim.depletionAge} (Y${sim.depletionYear})`;
+      } else {
+        longevityEl.textContent = `${sim.params.years}+ Years`;
+        longevityEl.classList.remove('value-danger');
+        longevitySubEl.textContent = `Sustainable to Age ${sim.params.endAge}`;
+      }
+
+      document.getElementById('kpiWithdrawn').textContent = formatCurrency(sim.totalWithdrawn);
+      document.getElementById('kpiWithdrawnSub').textContent = `across ${sim.params.years} ${sim.params.years === 1 ? 'year' : 'years'}`;
+
+      document.getElementById('kpiFinal').textContent = formatCurrency(sim.finalCorpus);
+      document.getElementById('kpiFinalSub').textContent = `at Age ${sim.params.endAge} (~${formatIndianShort(sim.realFinalCorpus)} today)`;
+
+      document.getElementById('kpiExpenseRange').textContent = `${formatIndianShort(sim.year1Expense)} → ${formatIndianShort(sim.finalYearExpense)}`;
+      document.getElementById('kpiExpenseRangeSub').textContent = `Year 1 vs Year ${sim.params.years} (${sim.params.inflation.toFixed(1)}% infl.)`;
+
+      document.getElementById('allocChartSub').textContent = corpus > 0
+        ? `Total corpus: ${formatIndianCompact(corpus)}`
+        : 'Enter a retirement corpus to view allocation';
+    }
+
+    function renderStatus(sim) {
+      const el = document.getElementById('statusMessage');
+      el.className = 'status';
+      const notes = [];
+
+      if (sim.invalidAgeRange) {
+        notes.push(`Plan Until Age (${sim.params.rawEndAge}) must be greater than Retirement Age (${sim.params.startAge}). Showing a safe 1-year simulation (Age ${sim.params.startAge} → ${sim.params.endAge}).`);
+      }
+
+      if (sim.insufficientForTargets) {
+        notes.push(`Initial corpus (${formatCurrency(sim.params.corpus)}) is below the combined B1 + B2 target of ${formatCurrency(sim.initial.b1Target0 + sim.initial.b2Target0)}. Buckets were funded sequentially (B1 first, then B2), leaving ${formatCurrency(sim.initial.b3)} in Bucket 3.`);
+      }
+
+      let primaryHtml = '';
+      if (sim.params.corpus <= 0) {
+        el.classList.add('status-danger');
+        primaryHtml = `<strong>Corpus is ₹0.</strong> Enter a positive retirement corpus to simulate withdrawals and refills.`;
+      } else if (sim.depletionAge !== null) {
+        el.classList.add('status-danger');
+        primaryHtml = `<strong>Depleted at Age ${sim.depletionAge} (Year ${sim.depletionYear}).</strong> Funds fall short of inflation-adjusted expenses before Age ${sim.params.endAge}. Consider lowering monthly expenses, increasing starting corpus, extending your equity allocation (shorter B1/B2 years), or revising the horizon.`;
+      } else if (sim.insufficientForTargets || sim.invalidAgeRange) {
+        el.classList.add('status-warning');
+        primaryHtml = `<strong>Sustainable through Age ${sim.params.endAge} with review noted.</strong> Projected legacy corpus is <strong>${formatCurrency(sim.finalCorpus)}</strong> (${formatIndianShort(sim.realFinalCorpus)} in today's purchasing power).`;
+      } else {
+        primaryHtml = `<strong>Sustainable through Age ${sim.params.endAge}.</strong> Your 3-bucket plan funds all inflation-adjusted expenses and leaves a projected legacy corpus of <strong>${formatCurrency(sim.finalCorpus)}</strong> (~${formatIndianShort(sim.realFinalCorpus)} in today's purchasing power).`;
+      }
+
+      const notesHtml = notes.map(n => `<div class="status-note">• ${n}</div>`).join('');
+      el.innerHTML = primaryHtml + notesHtml;
+    }
+
+    function renderTable(sim) {
+      const wrap = document.getElementById('tableWrap');
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Age / Year</th>
+              <th>Annual Expense</th>
+              <th>Withdrawn</th>
+              <th>B1 Start</th>
+              <th>B2→B1 Refill</th>
+              <th>B1 End</th>
+              <th>B2 End</th>
+              <th>B3→B2 Refill</th>
+              <th>B3→B1</th>
+              <th>B3 End</th>
+              <th>Total Corpus</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      sim.rows.forEach(r => {
+        const hasShortfall = r.shortfall > 1;
+        const rowClass = hasShortfall ? ' class="shortfall-row"' : '';
+        const dispB1End = Math.round(r.b1End);
+        const dispB2End = Math.round(r.b2End);
+        const dispB3End = Math.round(r.b3End);
+        const dispTotal = dispB1End + dispB2End + dispB3End;
+        const badge = hasShortfall ? '<span class="shortfall-badge">Shortfall</span>' : '';
+
+        html += `
+          <tr${rowClass}>
+            <td>Age ${r.age} · Y${r.year}${badge}</td>
+            <td>${formatCurrency(r.expense)}</td>
+            <td class="col-withdrawn">${formatCurrency(r.actualWithdrawn)}</td>
+            <td>${formatCurrency(r.b1Start)}</td>
+            <td class="${r.b2ToB1 >= 1 ? 'refill-active' : ''}">${r.b2ToB1 >= 1 ? formatCurrency(r.b2ToB1) : '—'}</td>
+            <td>${formatCurrency(dispB1End)}</td>
+            <td>${formatCurrency(dispB2End)}</td>
+            <td class="${r.b3ToB2 >= 1 ? 'refill-active' : ''}">${r.b3ToB2 >= 1 ? formatCurrency(r.b3ToB2) : '—'}</td>
+            <td class="${r.b3ToB1 >= 1 ? 'refill-active' : ''}">${r.b3ToB1 >= 1 ? formatCurrency(r.b3ToB1) : '—'}</td>
+            <td>${formatCurrency(dispB3End)}</td>
+            <td class="col-total">${formatCurrency(dispTotal)}</td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    function exportCSV() {
+      if (!lastSimulation || !lastSimulation.rows.length) return;
+      const headers = [
+        'Age',
+        'Year',
+        'Annual Expense (INR)',
+        'Withdrawn (INR)',
+        'Shortfall (INR)',
+        'B1 Start (INR)',
+        'B2 to B1 Refill (INR)',
+        'B1 End (INR)',
+        'B2 End (INR)',
+        'B3 to B2 Refill (INR)',
+        'B3 to B1 Direct (INR)',
+        'B3 End (INR)',
+        'Total Corpus (INR)'
+      ];
+      const csvRows = [headers.join(',')];
+      lastSimulation.rows.forEach(r => {
+        const b1End = Math.round(r.b1End);
+        const b2End = Math.round(r.b2End);
+        const b3End = Math.round(r.b3End);
+        const total = b1End + b2End + b3End;
+        csvRows.push([
+          r.age,
+          r.year,
+          Math.round(r.expense),
+          Math.round(r.actualWithdrawn),
+          Math.round(r.shortfall),
+          Math.round(r.b1Start),
+          Math.round(r.b2ToB1),
+          b1End,
+          b2End,
+          Math.round(r.b3ToB2),
+          Math.round(r.b3ToB1),
+          b3End,
+          total
+        ].join(','));
+      });
+
+      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'sd-wealth-3-bucket-retirement.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function calculate() {
+      const params = {
+        corpus: parseNonNegative('corpus', DEFAULTS.corpus),
+        startAge: parseNonNegative('startAge', DEFAULTS.startAge),
+        endAge: parseNonNegative('endAge', DEFAULTS.endAge),
+        monthlyExpense: parseNonNegative('monthlyExpense', DEFAULTS.monthlyExpense),
+        inflationRate: parseNonNegative('inflationRate', DEFAULTS.inflationRate),
+        b1Years: Math.max(1, parseNonNegative('b1Years', DEFAULTS.b1Years)),
+        b1Return: parseNonNegative('b1Return', DEFAULTS.b1Return),
+        b2Years: Math.max(1, parseNonNegative('b2Years', DEFAULTS.b2Years)),
+        b2Return: parseNonNegative('b2Return', DEFAULTS.b2Return),
+        b3Return: parseNonNegative('b3Return', DEFAULTS.b3Return),
+        refillStrategy: document.getElementById('refillStrategy').value || DEFAULTS.refillStrategy
+      };
+
+      const sim = runSimulation(params);
+      lastSimulation = sim;
+      renderKPIs(sim);
+      renderStatus(sim);
+      renderAllocationChart(sim);
+      renderTrajectoryChart(sim);
+      renderTable(sim);
+    }
+
+    function resetDefaults() {
+      fieldConfigs.forEach(([numId, rangeId, valueId, formatter]) => {
+        const val = DEFAULTS[numId];
+        const numEl = document.getElementById(numId);
+        const rangeEl = document.getElementById(rangeId);
+        numEl.value = String(val);
+        rangeEl.value = String(val);
+        updateSliderProgress(rangeEl);
+        document.getElementById(valueId).textContent = formatter(val);
+      });
+      document.getElementById('refillStrategy').value = DEFAULTS.refillStrategy;
+      calculate();
+    }
+
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+    document.getElementById('resetBtn').addEventListener('click', resetDefaults);
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+
+    calculate();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (trajectoryChart) trajectoryChart.update('none');
+        if (allocationChart) allocationChart.update('none');
+      });
+    }
+  </script>
+</body>
+</html>
