@@ -314,156 +314,28 @@
     <main class="main-content">
       <section class="hero">
         <h1>Wealth Projection Studio</h1>
-        <p>Explore our suite of financial calculators — model decades of disciplined investing with lumpsum, SIPs, annual step-ups, and withdrawal phases in a single, deliberate view.</p>
+        <p>Your one-stop suite of financial calculators — plan investments, retirement withdrawals, loans, and long-term wealth goals in one deliberate view.</p>
       </section>
 
-      <!-- Calculator cards -->
-      <section class="card-grid">
-        <!-- Wealth Projection -->
-        <div class="calc-card">
-          <div class="calc-card-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 17l6-6 4 4 8-8" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M14 7h7v7" />
+      <section class="catalog-toolbar" aria-label="Filter calculators">
+        <div class="catalog-search-row">
+          <div class="catalog-search-wrap">
+            <svg class="catalog-search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 110-15 7.5 7.5 0 010 15z" />
             </svg>
+            <input type="search" id="catalogSearch" class="catalog-search" placeholder="Search calculators by name, goal, or keyword (e.g. SIP, EMI, retirement, tax)..." aria-label="Search calculators" autocomplete="off" />
+            <button type="button" id="catalogSearchClear" class="catalog-search-clear" aria-label="Clear search" hidden>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
-          <h2>SD Wealth Projection</h2>
-          <p>Model lumpsum, SIP with step-up, compounding phase, and SWP withdrawals with live charts and downloadable report.</p>
-          <a href="./wealth-projection/">Open Calculator</a>
+          <span id="catalogCount" class="catalog-count" aria-live="polite"></span>
         </div>
-
-        <!-- SIP Calculator -->
-        <div class="calc-card">
-          <div class="calc-card-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <h2>SIP Calculator</h2>
-          <p>Calculate future value of monthly SIP investments with annual step-up.</p>
-          <a href="./sip-calculator/">Open Calculator</a>
-        </div>
-
-        <!-- Lumpsum Calculator -->
-        <div class="calc-card">
-          <div class="calc-card-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <h2>Lumpsum Calculator</h2>
-          <p>Calculate the future value of a one-time investment over time.</p>
-          <a href="./lumpsum-calculator/">Open Calculator</a>
-        </div>
-
-        <!-- SWP Calculator -->
-        <div class="calc-card">
-          <div class="calc-card-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z" />
-            </svg>
-          </div>
-          <h2>SWP Calculator</h2>
-          <p>Plan systematic withdrawals from your investment corpus.</p>
-          <a href="./swp-calculator/">Open Calculator</a>
-        </div>
-
-        <!-- Stock Average Calculator -->
-        <div class="calc-card">
-          <div class="calc-card-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
-          </div>
-          <h2>Stock Average Calculator</h2>
-          <p>Compute average price after multiple stock purchases.</p>
-          <a href="./stock-average-calculator/">Open Calculator</a>
-        </div>
-
-        <!-- EMI Calculator -->
-        <div class="calc-card">
-          <div class="calc-card-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-            </svg>
-          </div>
-          <h2>EMI Calculator</h2>
-          <p>Calculate monthly EMI, total interest, and total payment for loans.</p>
-          <a href="./emi-calculator/">Open Calculator</a>
-        </div>
-
-        <!-- XIRR Calculator -->
-        <div class="calc-card">
-          <div class="calc-card-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-            </svg>
-          </div>
-          <h2>XIRR Calculator</h2>
-          <p>Calculate annualized returns for irregular cash flows.</p>
-          <a href="./xirr-calculator/">Open Calculator</a>
-        </div>
-
-        <!-- Goal Based Calculator -->
-        <div class="calc-card">
-          <div class="calc-card-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <h2>Goal Based Calculator</h2>
-          <p>Calculate the monthly SIP or lumpsum required to achieve a specific financial goal.</p>
-          <a href="./goal-calculator/">Open Calculator</a>
-        </div>
-
-        <!-- Home Loan Repayment Calculator -->
-        <div class="calc-card">
-          <div class="calc-card-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-            </svg>
-          </div>
-          <h2>Home Loan Repayment</h2>
-          <p>Calculate your monthly EMI, total interest payable, and view a full amortization schedule with prepayment options.</p>
-          <a href="./home-loan-calculator/">Open Calculator</a>
-        </div>        
-
-        <!-- Home Affordability Calculator -->
-        <div class="calc-card">
-          <div class="calc-card-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 10l9-7 9 7M5 9v10h14V9M9 19v-6h6v6" />
-            </svg>
-          </div>
-          <h2>Home Affordability</h2>
-          <p>Estimate a responsible home price using your income, existing EMIs, down payment, rate, and tenure.</p>
-          <a href="./home-affordability-calculator/">Open Calculator</a>
-        </div>
-
-        <!-- NPS Calculator -->
-        <div class="calc-card">
-          <div class="calc-card-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <h2>NPS Calculator</h2>
-          <p>Estimate your retirement corpus and monthly pension using the National Pension System.</p>
-          <a href="./nps-calculator/">Open Calculator</a>
-        </div>
-
-        <!-- 3-Bucket Retirement Calculator -->
-        <div class="calc-card">
-          <div class="calc-card-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 17h4v4H4v-4zm6-6h4v10h-4V11zm6-6h4v16h-4V5z" />
-            </svg>
-          </div>
-          <h2>3-Bucket Retirement</h2>
-          <p>Plan retirement withdrawals across Liquid, Debt, and Equity buckets with inflation-adjusted refills.</p>
-          <a href="./retirement-bucket-calculator/">Open Calculator</a>
-        </div>
+        <div id="categoryFilters" class="category-filters" role="group" aria-label="Calculator categories"></div>
       </section>
+
+      <div id="calculatorCatalog"></div>
     </main>
 
     <!-- Footer -->
@@ -506,6 +378,18 @@
     });
   </script>
   <script src="shared-nav.js"></script>
-  <script>initSharedClock();</script>
+  <script>
+    initSharedClock();
+    if (typeof injectHomeCatalog === 'function') {
+      injectHomeCatalog({
+        catalogId: 'calculatorCatalog',
+        filtersId: 'categoryFilters',
+        searchId: 'catalogSearch',
+        countId: 'catalogCount',
+        clearId: 'catalogSearchClear',
+        rootPath: './'
+      });
+    }
+  </script>
 </body>
 </html>

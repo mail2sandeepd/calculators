@@ -1,124 +1,533 @@
 // shared-nav.js
-// Central navigation data for all calculators.
+// Central category taxonomy, navigation data, and shared UI helpers for all calculators.
+
+const calculatorCategories = [
+  {
+    id: 'wealth',
+    label: 'Wealth & Investing',
+    description: 'Grow, plan, and track market investments across timelines and goals.'
+  },
+  {
+    id: 'retirement',
+    label: 'Retirement & Pension',
+    description: 'Build retirement income streams and model sustainable withdrawal strategies.'
+  },
+  {
+    id: 'fixed-income',
+    label: 'Fixed Income & Schemes',
+    description: 'Safe compounding deposits and government-backed small savings schemes.'
+  },
+  {
+    id: 'loans',
+    label: 'Loans & Real Estate',
+    description: 'Compare EMIs, prepayment savings, affordability, and housing decisions.'
+  },
+  {
+    id: 'tax',
+    label: 'Tax & Salary',
+    description: 'India FY 2026–27 income tax, capital gains, and salary take-home planners.'
+  },
+  {
+    id: 'foundations',
+    label: 'Protection & Foundations',
+    description: 'Core financial resilience tools for reserves, insurance, and net worth.'
+  }
+];
+
 const sharedCalculators = [
   {
     id: 'wealth',
     label: 'Wealth Projection',
+    title: 'SD Wealth Projection',
+    category: 'wealth',
+    badge: 'Studio',
     href: 'wealth-projection/',
+    description: 'Model lumpsum, SIP with step-up, compounding phase, and SWP withdrawals with live charts and downloadable report.',
+    keywords: ['wealth', 'projection', 'studio', 'sip', 'lumpsum', 'swp', 'step-up', 'compounding', 'retirement', 'corpus', 'portfolio', 'report'],
     icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" /><path stroke-linecap="round" stroke-linejoin="round" d="M14 7h7v7" /></svg>`
   },
   {
     id: 'sip',
     label: 'SIP Calculator',
+    title: 'SIP Calculator',
+    category: 'wealth',
+    badge: 'Quick',
     href: 'sip-calculator/',
+    description: 'Quickly calculate the future value of monthly SIP investments with annual step-up.',
+    keywords: ['sip', 'systematic investment plan', 'monthly', 'mutual fund', 'step-up', 'stepup', 'compounding', 'future value', 'quick'],
     icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`
-  },
-  {
-    id: 'swp',
-    label: 'SWP Calculator',
-    href: 'swp-calculator/',
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z" /></svg>`
-  },
-  {
-    id: 'emi',
-    label: 'EMI Calculator',
-    href: 'emi-calculator/',
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>`
   },
   {
     id: 'lumpsum',
     label: 'Lumpsum Calculator',
+    title: 'Lumpsum Calculator',
+    category: 'wealth',
+    badge: 'Quick',
     href: 'lumpsum-calculator/',
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`
+    description: 'Quickly calculate the future value of a one-time investment over time.',
+    keywords: ['lumpsum', 'one-time', 'cagr', 'compounding', 'future value', 'mutual fund', 'investment', 'quick'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 12l8-4.5M12 12v9M12 12L4 7.5" /></svg>`
   },
   {
     id: 'goal',
     label: 'Goal Based',
+    title: 'Goal Based Calculator',
+    category: 'wealth',
     href: 'goal-calculator/',
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`
-  },  
-  {
-    id: 'homeloan',
-    label: 'Home Loan',
-    href: 'home-loan-calculator/',
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>`
-  },  
-  {
-    id: 'homeaffordability',
-    label: 'Home Affordability',
-    href: 'home-affordability-calculator/',
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-7 9 7M5 9v10h14V9M9 19v-6h6v6" /></svg>`
-  },
-  {
-  id: 'nps',
-  label: 'NPS Calculator',
-  href: 'nps-calculator/',
-  icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`
-  },
-  {
-    id: 'retirementbucket',
-    label: '3-Bucket Retirement',
-    href: 'retirement-bucket-calculator/',
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 17h4v4H4v-4zm6-6h4v10h-4V11zm6-6h4v16h-4V5z" /></svg>`
+    description: 'Calculate the monthly SIP or lumpsum required to achieve a specific financial goal.',
+    keywords: ['goal', 'target', 'corpus', 'sip', 'lumpsum', 'education', 'marriage', 'milestone', 'financial planning'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" /></svg>`
   },
   {
     id: 'stock',
     label: 'Stock Average',
+    title: 'Stock Average Calculator',
+    category: 'wealth',
     href: 'stock-average-calculator/',
+    description: 'Compute average price after multiple stock purchases.',
+    keywords: ['stock', 'average', 'equity', 'shares', 'buy price', 'cost basis', 'dca', 'trading'],
     icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>`
-  }, 
+  },
   {
     id: 'xirr',
     label: 'XIRR Calculator',
+    title: 'XIRR Calculator',
+    category: 'wealth',
     href: 'xirr-calculator/',
+    description: 'Calculate annualized returns for irregular cash flows.',
+    keywords: ['xirr', 'irr', 'annualized return', 'cashflow', 'cash flow', 'portfolio', 'mutual fund', 'returns'],
     icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>`
-  },  
+  },
+  {
+    id: 'swp',
+    label: 'SWP Calculator',
+    title: 'SWP Calculator',
+    category: 'retirement',
+    badge: 'Quick',
+    href: 'swp-calculator/',
+    description: 'Quickly plan systematic monthly withdrawals from your investment corpus.',
+    keywords: ['swp', 'systematic withdrawal plan', 'withdrawal', 'retirement', 'monthly income', 'pension', 'corpus', 'quick'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z" /></svg>`
+  },
+  {
+    id: 'nps',
+    label: 'NPS Calculator',
+    title: 'NPS Calculator',
+    category: 'retirement',
+    href: 'nps-calculator/',
+    description: 'Estimate your retirement corpus and monthly pension using the National Pension System.',
+    keywords: ['nps', 'national pension system', 'pension', 'annuity', 'retirement', 'tier 1', 'tax', '80ccd'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" /><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" /></svg>`
+  },
+  {
+    id: 'retirementbucket',
+    label: '3-Bucket Retirement',
+    title: '3-Bucket Retirement',
+    category: 'retirement',
+    href: 'retirement-bucket-calculator/',
+    description: 'Plan retirement withdrawals across Liquid, Debt, and Equity buckets with inflation-adjusted refills.',
+    keywords: ['bucket', '3-bucket', 'retirement', 'withdrawal', 'liquid', 'debt', 'equity', 'inflation', 'refill', 'sequence risk'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 17h4v4H4v-4zm6-6h4v10h-4V11zm6-6h4v16h-4V5z" /></svg>`
+  },
+  {
+    id: 'emi',
+    label: 'EMI Calculator',
+    title: 'EMI Calculator',
+    category: 'loans',
+    badge: 'Quick',
+    href: 'emi-calculator/',
+    description: 'Quickly calculate monthly EMI, total interest, and total payment for home, car, or personal loans.',
+    keywords: ['emi', 'loan', 'car loan', 'personal loan', 'home loan', 'interest', 'tenure', 'monthly payment', 'quick'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>`
+  },
+  {
+    id: 'homeloan',
+    label: 'Home Loan',
+    title: 'Home Loan Repayment',
+    category: 'loans',
+    href: 'home-loan-calculator/',
+    description: 'Calculate your monthly EMI, total interest payable, and view a full amortization schedule with prepayment options.',
+    keywords: ['home loan', 'mortgage', 'repayment', 'prepayment', 'amortization', 'schedule', 'interest savings', 'tenure', 'emi'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6M9 16h4" /></svg>`
+  },
+  {
+    id: 'homeaffordability',
+    label: 'Home Affordability',
+    title: 'Home Affordability',
+    category: 'loans',
+    href: 'home-affordability-calculator/',
+    description: 'Estimate a responsible home price using your income, existing EMIs, down payment, rate, and tenure.',
+    keywords: ['home affordability', 'house', 'real estate', 'budget', 'down payment', 'foir', 'dti', 'income', 'emi'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-7 9 7M5 9v10h14V9M9 19v-6h6v6" /></svg>`
+  }
 ];
 
+function escapeHTML(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function escapeAttr(value) {
+  return escapeHTML(value).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function getPopulatedCalculatorCategories() {
+  return calculatorCategories
+    .map(cat => ({
+      ...cat,
+      items: sharedCalculators.filter(calc => calc.category === cat.id)
+    }))
+    .filter(cat => cat.items.length > 0);
+}
+
+function buildSearchText(calc, categoryLabel) {
+  const parts = [
+    calc.label,
+    calc.title || '',
+    categoryLabel || '',
+    calc.description || '',
+    calc.badge || '',
+    ...(Array.isArray(calc.keywords) ? calc.keywords : [])
+  ];
+  return parts.join(' ').toLowerCase();
+}
+
+function matchesSearchTokens(haystack, query) {
+  const tokens = String(query || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!tokens.length) return true;
+  return tokens.every(token => haystack.includes(token));
+}
+
+function getChevronSVG() {
+  return `<svg class="sidebar-group-chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" /></svg>`;
+}
+
+function getHomeIconSVG() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>`;
+}
+
+function getSidebarSearchHTML() {
+  return `<div class="sidebar-search-wrap"><input type="search" class="sidebar-search" placeholder="Search calculators..." aria-label="Search calculators" autocomplete="off" /></div>`;
+}
+
 /**
- * Builds the navigation HTML (without container wrappers).
+ * Builds the grouped navigation HTML (without container wrappers).
  */
-function getSharedNavHTML(activeId, rootPath) {
+function getSharedNavHTML(activeId, rootPath = '') {
+  const safeRoot = rootPath || '';
+  const groups = getPopulatedCalculatorCategories();
+  const activeGroup = groups.find(group => group.items.some(calc => calc.id === activeId));
+  const defaultOpenId = activeGroup ? activeGroup.id : (groups[0] ? groups[0].id : null);
+
   let html = '';
-  sharedCalculators.forEach(calc => {
-    const activeClass = calc.id === activeId ? 'active' : '';
-    html += `<a href="${rootPath}${calc.href}" class="sidebar-link ${activeClass}" data-testid="sidebar-${calc.id}"><span class="sidebar-icon">${calc.icon}</span>${calc.label}</a>`;
+  groups.forEach(group => {
+    const isOpen = group.id === defaultOpenId;
+    html += `<div class="sidebar-group${isOpen ? ' open' : ''}" data-category="${escapeAttr(group.id)}">`;
+    html += `<button type="button" class="sidebar-group-toggle" aria-expanded="${isOpen ? 'true' : 'false'}">`;
+    html += `<span class="sidebar-group-title">${escapeHTML(group.label)}</span>`;
+    html += `<span class="sidebar-group-count">${group.items.length}</span>`;
+    html += getChevronSVG();
+    html += `</button>`;
+    html += `<div class="sidebar-group-items">`;
+    group.items.forEach(calc => {
+      const activeClass = calc.id === activeId ? 'active' : '';
+      const searchText = escapeAttr(buildSearchText(calc, group.label));
+      const badgeHTML = calc.badge
+        ? `<span class="sidebar-badge">${escapeHTML(calc.badge)}</span>`
+        : '';
+      html += `<a href="${escapeAttr(safeRoot + calc.href)}" class="sidebar-link ${activeClass}" data-testid="sidebar-${escapeAttr(calc.id)}" data-search="${searchText}"><span class="sidebar-icon">${calc.icon}</span><span class="sidebar-label">${escapeHTML(calc.label)}</span>${badgeHTML}</a>`;
+    });
+    html += `</div></div>`;
   });
+
+  html += `<div class="sidebar-empty" hidden>No calculators match your search.</div>`;
   return html;
+}
+
+/**
+ * Wires accordion toggling and live search filtering within a sidebar or drawer container.
+ */
+function bindSidebarInteractions(container) {
+  if (!container) return;
+
+  const groups = [...container.querySelectorAll('.sidebar-group')];
+  const searchInput = container.querySelector('.sidebar-search');
+  const emptyNotice = container.querySelector('.sidebar-empty');
+
+  const savedOpenState = new Map();
+  groups.forEach(group => {
+    savedOpenState.set(group.dataset.category, group.classList.contains('open'));
+  });
+
+  const setGroupOpen = (group, isOpen) => {
+    group.classList.toggle('open', isOpen);
+    const toggle = group.querySelector('.sidebar-group-toggle');
+    if (toggle) toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  };
+
+  groups.forEach(group => {
+    const toggle = group.querySelector('.sidebar-group-toggle');
+    if (!toggle) return;
+    toggle.addEventListener('click', () => {
+      const nextOpen = !group.classList.contains('open');
+      setGroupOpen(group, nextOpen);
+      if (!searchInput || !searchInput.value.trim()) {
+        savedOpenState.set(group.dataset.category, nextOpen);
+      }
+    });
+  });
+
+  if (searchInput) {
+    const applyFilter = () => {
+      const query = searchInput.value.trim();
+      const isSearching = query.length > 0;
+      let totalMatches = 0;
+
+      groups.forEach(group => {
+        const links = [...group.querySelectorAll('.sidebar-link')];
+        let groupMatches = 0;
+
+        links.forEach(link => {
+          const haystack = (link.dataset.search || link.textContent || '').toLowerCase();
+          const matched = !isSearching || matchesSearchTokens(haystack, query);
+          link.hidden = !matched;
+          if (matched) groupMatches += 1;
+        });
+
+        totalMatches += groupMatches;
+        const countEl = group.querySelector('.sidebar-group-count');
+        if (countEl) countEl.textContent = String(isSearching ? groupMatches : links.length);
+
+        if (isSearching) {
+          group.hidden = groupMatches === 0;
+          if (groupMatches > 0) setGroupOpen(group, true);
+        } else {
+          group.hidden = false;
+          setGroupOpen(group, Boolean(savedOpenState.get(group.dataset.category)));
+        }
+      });
+
+      if (emptyNotice) {
+        emptyNotice.hidden = !(isSearching && totalMatches === 0);
+      }
+    };
+
+    searchInput.addEventListener('input', applyFilter);
+    searchInput.addEventListener('search', applyFilter);
+    searchInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && searchInput.value) {
+        searchInput.value = '';
+        applyFilter();
+      }
+    });
+  }
 }
 
 /**
  * Injects the shared sidebar into the element with id "shared-sidebar".
  */
-function injectSharedSidebar(activeId, rootPath) {
+function injectSharedSidebar(activeId, rootPath = '') {
   const container = document.getElementById('shared-sidebar');
   if (!container) return;
 
-  let html = '<nav class="sidebar-nav">';
-  html += `<a href="${rootPath}" class="sidebar-link sidebar-home" data-testid="sidebar-home"><span class="sidebar-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg></span>Home</a>`;
-  html += getSharedNavHTML(activeId, rootPath);
+  const safeRoot = rootPath || '';
+  let html = getSidebarSearchHTML();
+  html += '<nav class="sidebar-nav">';
+  html += `<a href="${escapeAttr(safeRoot)}" class="sidebar-link sidebar-home" data-testid="sidebar-home"><span class="sidebar-icon">${getHomeIconSVG()}</span><span class="sidebar-label">Home</span></a>`;
+  html += getSharedNavHTML(activeId, safeRoot);
   html += '</nav>';
   container.innerHTML = html;
+  bindSidebarInteractions(container);
 }
 
 /**
  * Injects the shared navigation into a mobile drawer element.
- * Includes a close button.
+ * Includes a close button and keeps #drawerCloseBtn compatibility.
  */
-function injectMobileDrawer(activeId, rootPath) {
+function injectMobileDrawer(activeId, rootPath = '') {
   const drawer = document.getElementById('mobileDrawer');
   if (!drawer) return;
 
+  const safeRoot = rootPath || '';
   let html = `
     <button class="drawer-close" id="drawerCloseBtn" aria-label="Close navigation menu">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
     </button>
-    <nav class="sidebar-nav">
   `;
-  html += `<a href="${rootPath}" class="sidebar-link sidebar-home" data-testid="drawer-home"><span class="sidebar-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg></span>Home</a>`;
-  html += getSharedNavHTML(activeId, rootPath);
+  html += getSidebarSearchHTML();
+  html += '<nav class="sidebar-nav">';
+  html += `<a href="${escapeAttr(safeRoot)}" class="sidebar-link sidebar-home" data-testid="drawer-home"><span class="sidebar-icon">${getHomeIconSVG()}</span><span class="sidebar-label">Home</span></a>`;
+  html += getSharedNavHTML(activeId, safeRoot);
   html += '</nav>';
   drawer.innerHTML = html;
+
+  const closeBtn = drawer.querySelector('#drawerCloseBtn');
+  if (closeBtn && closeBtn.dataset.closeBound !== 'true') {
+    closeBtn.dataset.closeBound = 'true';
+    closeBtn.addEventListener('click', () => toggleMobileDrawer(true));
+  }
+
+  bindSidebarInteractions(drawer);
+}
+
+/**
+ * Renders and wires the grouped, searchable calculator catalog on the home page.
+ */
+function injectHomeCatalog(options = {}) {
+  const {
+    catalogId = 'calculatorCatalog',
+    filtersId = 'categoryFilters',
+    searchId = 'catalogSearch',
+    countId = 'catalogCount',
+    clearId = 'catalogSearchClear',
+    rootPath = './'
+  } = options;
+
+  const catalogEl = document.getElementById(catalogId);
+  if (!catalogEl) return;
+
+  const filtersEl = document.getElementById(filtersId);
+  const searchEl = document.getElementById(searchId);
+  const countEl = document.getElementById(countId);
+  const clearEl = document.getElementById(clearId);
+  const safeRoot = rootPath || './';
+  const populatedCategories = getPopulatedCalculatorCategories();
+  const totalCount = sharedCalculators.length;
+
+  let activeCategory = 'all';
+  let searchQuery = searchEl ? searchEl.value : '';
+
+  const renderFilters = () => {
+    if (!filtersEl) return;
+    const pills = [
+      { id: 'all', label: 'All', count: totalCount },
+      ...populatedCategories.map(cat => ({ id: cat.id, label: cat.label, count: cat.items.length }))
+    ];
+
+    filtersEl.innerHTML = pills.map(pill => {
+      const isActive = pill.id === activeCategory;
+      return `<button type="button" class="category-pill${isActive ? ' active' : ''}" data-category="${escapeAttr(pill.id)}" aria-pressed="${isActive ? 'true' : 'false'}">${escapeHTML(pill.label)} <span class="category-pill-count">${pill.count}</span></button>`;
+    }).join('');
+  };
+
+  const renderCard = (calc) => {
+    const badgeHTML = calc.badge
+      ? `<span class="card-badge badge-${escapeAttr(calc.badge.toLowerCase())}">${escapeHTML(calc.badge)}</span>`
+      : '';
+    return `
+      <div class="calc-card" data-calculator-id="${escapeAttr(calc.id)}" data-category="${escapeAttr(calc.category)}">
+        <div class="calc-card-top">
+          <div class="calc-card-icon">${calc.icon}</div>
+          ${badgeHTML}
+        </div>
+        <h2>${escapeHTML(calc.title || calc.label)}</h2>
+        <p>${escapeHTML(calc.description)}</p>
+        <a href="${escapeAttr(safeRoot + calc.href)}">Open Calculator</a>
+      </div>
+    `;
+  };
+
+  const renderCatalog = () => {
+    const trimmedQuery = searchQuery.trim();
+    const sections = populatedCategories
+      .filter(cat => activeCategory === 'all' || cat.id === activeCategory)
+      .map(cat => ({
+        ...cat,
+        visibleItems: cat.items.filter(calc => matchesSearchTokens(buildSearchText(calc, cat.label), trimmedQuery))
+      }))
+      .filter(cat => cat.visibleItems.length > 0);
+
+    const visibleCount = sections.reduce((sum, cat) => sum + cat.visibleItems.length, 0);
+
+    if (countEl) {
+      countEl.textContent = `Showing ${visibleCount} of ${totalCount} calculator${totalCount === 1 ? '' : 's'}`;
+    }
+
+    if (clearEl) {
+      clearEl.hidden = trimmedQuery.length === 0;
+    }
+
+    if (visibleCount === 0) {
+      catalogEl.innerHTML = `
+        <div class="catalog-empty">
+          <p>No calculators match your current search or category filter.</p>
+          <button type="button" class="btn btn-outline catalog-empty-btn">Reset Filters</button>
+        </div>
+      `;
+      const resetBtn = catalogEl.querySelector('.catalog-empty-btn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          activeCategory = 'all';
+          searchQuery = '';
+          if (searchEl) searchEl.value = '';
+          renderFilters();
+          renderCatalog();
+          if (searchEl) searchEl.focus();
+        });
+      }
+      return;
+    }
+
+    catalogEl.innerHTML = sections.map(cat => `
+      <section class="category-section" data-category="${escapeAttr(cat.id)}">
+        <div class="category-section-header">
+          <div class="category-section-title-row">
+            <h2 class="category-section-title">${escapeHTML(cat.label)}</h2>
+            <span class="category-section-meta">${cat.visibleItems.length} ${cat.visibleItems.length === 1 ? 'tool' : 'tools'}</span>
+          </div>
+          <p class="category-section-desc">${escapeHTML(cat.description)}</p>
+        </div>
+        <div class="card-grid">
+          ${cat.visibleItems.map(renderCard).join('')}
+        </div>
+      </section>
+    `).join('');
+  };
+
+  if (filtersEl && filtersEl.dataset.catalogBound !== 'true') {
+    filtersEl.dataset.catalogBound = 'true';
+    filtersEl.addEventListener('click', (event) => {
+      const pill = event.target.closest('.category-pill');
+      if (!pill || !filtersEl.contains(pill)) return;
+      activeCategory = pill.dataset.category || 'all';
+      renderFilters();
+      renderCatalog();
+    });
+  }
+
+  if (searchEl && searchEl.dataset.catalogBound !== 'true') {
+    searchEl.dataset.catalogBound = 'true';
+    const handleSearch = () => {
+      searchQuery = searchEl.value;
+      renderCatalog();
+    };
+    searchEl.addEventListener('input', handleSearch);
+    searchEl.addEventListener('search', handleSearch);
+    searchEl.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && searchEl.value) {
+        searchEl.value = '';
+        searchQuery = '';
+        renderCatalog();
+      }
+    });
+  }
+
+  if (clearEl && clearEl.dataset.catalogBound !== 'true') {
+    clearEl.dataset.catalogBound = 'true';
+    clearEl.addEventListener('click', () => {
+      searchQuery = '';
+      if (searchEl) {
+        searchEl.value = '';
+        searchEl.focus();
+      }
+      renderCatalog();
+    });
+  }
+
+  renderFilters();
+  renderCatalog();
 }
 
 /**
