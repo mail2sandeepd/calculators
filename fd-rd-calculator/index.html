@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FD &amp; RD Calculator · SD Wealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin></script>
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --bg-input: rgba(255, 255, 255, 0.05);
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --text-primary: #F9FAFB;
+      --text-secondary: #D1D5DB;
+      --text-muted: #9CA3AF;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-light: rgba(255, 255, 255, 0.06);
+      --accent: #10B981;
+      --accent-dark: #047857;
+      --accent-glow: rgba(16, 185, 129, 0.3);
+      --accent-secondary: #06D6A0;
+      --neutral: #9CA3AF;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --body-gradient: radial-gradient(ellipse at 20% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+      --principal-color: #06B6D4;
+      --interest-color: #10B981;
+      --tax-color: #F59E0B;
+      --total-line-color: #F9FAFB;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #FCD34D;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.45);
+      --danger-text: #FCA5A5;
+      --milestone-bg: rgba(16, 185, 129, 0.12);
+      --milestone-border: rgba(16, 185, 129, 0.4);
+      --milestone-row-bg: rgba(16, 185, 129, 0.07);
+      --tds-row-bg: rgba(245, 158, 11, 0.06);
+    }
+
+    body.light {
+      --bg-primary: #ffffff;
+      --bg-secondary: #F9FAFB;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-input: rgba(0, 0, 0, 0.04);
+      --bg-hover: rgba(17, 24, 39, 0.04);
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --border: rgba(17, 24, 39, 0.1);
+      --border-light: rgba(17, 24, 39, 0.06);
+      --accent: #064E3B;
+      --accent-dark: #047857;
+      --accent-glow: rgba(6, 78, 59, 0.15);
+      --accent-secondary: #10B981;
+      --chart-grid: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --body-gradient: none;
+      --principal-color: #0D9488;
+      --interest-color: #064E3B;
+      --tax-color: #D97706;
+      --total-line-color: #111827;
+      --warn-bg: rgba(217, 119, 6, 0.09);
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400E;
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.4);
+      --danger-text: #991B1B;
+      --milestone-bg: rgba(6, 78, 59, 0.08);
+      --milestone-border: rgba(6, 78, 59, 0.3);
+      --milestone-row-bg: rgba(6, 78, 59, 0.05);
+      --tds-row-bg: rgba(217, 119, 6, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      background-image: var(--body-gradient);
+      color: var(--text-primary);
+      font-family: 'Work Sans', sans-serif;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .logo-link { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; flex: 1 1 auto; min-width: 0; }
+    .icon-square { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--accent); border-radius: 12px; color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 15px var(--accent-glow); transition: all 0.3s; }
+    .icon-square svg { width: 24px; height: 24px; }
+    .logo-link:hover .icon-square { background: var(--accent); color: #fff; box-shadow: 0 0 20px var(--accent-glow); }
+    .wordmark { font-weight: 600; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-actions, .action-left, .action-right { display: flex; align-items: center; gap: 12px; }
+    .header-actions { flex-shrink: 0; }
+    .home-btn, .theme-toggle, .hamburger-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; text-decoration: none; transition: all 0.3s; }
+    .home-btn svg, .theme-toggle svg, .hamburger-btn svg { width: 20px; height: 20px; }
+    .home-btn:hover, .theme-toggle:hover, .hamburger-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .hamburger-btn { display: none; }
+
+    .layout { max-width: 1440px; margin: 0 auto; padding: 24px 32px; display: flex; gap: 32px; align-items: flex-start; }
+    #shared-sidebar { flex: 0 0 240px; position: sticky; top: 90px; align-self: flex-start; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-link { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+    .sidebar-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link.active { border-color: var(--accent); color: #fff; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link .sidebar-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent); }
+    .sidebar-link .sidebar-icon svg { width: 16px; height: 16px; }
+    .sidebar-link.active .sidebar-icon { color: #fff; }
+    .sidebar-home { font-weight: 600; text-align: center; }
+
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 30; }
+    .drawer-overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; left: -80%; width: 80%; max-width: 300px; height: 100vh; padding: 24px; overflow-y: auto; background: var(--bg-primary); border-right: 1px solid var(--border); z-index: 40; transition: left 0.3s ease; }
+    .drawer.open { left: 0; }
+    .drawer-close { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+    .drawer-close svg { width: 18px; height: 18px; }
+    .drawer .sidebar-link { margin-bottom: 8px; }
+
+    .main-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+    .card { border: 1px solid var(--border); border-radius: 16px; padding: 28px; background: var(--bg-card); backdrop-filter: blur(16px); box-shadow: var(--shadow-card); transition: background 0.3s, border-color 0.3s; }
+    .card h2 { font: 700 28px 'Cormorant Garamond', serif; margin-bottom: 6px; color: var(--text-primary); }
+    .card-description { color: var(--text-secondary); font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
+    .rule-note { margin: 0 0 22px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg-hover); color: var(--text-secondary); font-size: 12.5px; line-height: 1.55; }
+    .rule-note strong { color: var(--text-primary); }
+
+    /* Tab Switcher */
+    .tab-bar {
+      display: inline-flex;
+      gap: 6px;
+      padding: 5px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-input);
+      max-width: 100%;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      font: 600 13.5px 'Work Sans', sans-serif;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.22s ease;
+    }
+    .tab-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .tab-btn:hover { color: var(--text-primary); background: var(--bg-hover); }
+    .tab-btn:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .tab-panel[hidden] { display: none; }
+
+    .input-section-title {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-light);
+      margin-top: 6px;
+    }
+    .input-section-title:first-child { margin-top: 0; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px 20px; }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    .field[hidden] { display: none; }
+    .field label { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .label-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font: 500 10.5px 'IBM Plex Mono', monospace;
+      color: var(--accent);
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+    }
+    .label-pill.muted {
+      color: var(--text-muted);
+      border-color: var(--border);
+      background: var(--bg-input);
+    }
+
+    .field-slider-row input[type=number],
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font: 500 14px 'IBM Plex Mono', monospace;
+      transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+    }
+    .field select {
+      font-family: 'Work Sans', sans-serif;
+      font-size: 13.5px;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 36px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 13px) calc(50% - 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    .field select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .field select option {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    .field-slider-row input[type=number]:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .slider-value { min-height: 16px; color: var(--text-muted); font: 500 12px 'IBM Plex Mono', monospace; }
+    .field-hint { color: var(--text-muted); font-size: 11px; line-height: 1.4; }
+    .field-notice {
+      margin-top: 2px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+    .field-notice[hidden] { display: none; }
+
+    /* Toggle Card for Senior Citizen & Cess */
+    .toggle-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-input);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      user-select: none;
+    }
+    .toggle-card:hover { border-color: var(--accent); background: var(--bg-hover); }
+    .toggle-card.active {
+      border-color: var(--accent);
+      background: var(--milestone-bg);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .toggle-card input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .toggle-card-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .toggle-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .toggle-card-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .inline-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+    .inline-check input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+    .btn { padding: 11px 20px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font: 600 13.5px 'Work Sans', sans-serif; letter-spacing: 0.02em; cursor: pointer; transition: all 0.25s; }
+    .btn:hover { background: var(--accent-dark); box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-outline { background: transparent; color: var(--accent); }
+    .btn-outline:hover { background: var(--accent); color: #fff; }
+    .btn-sm { padding: 8px 14px; font-size: 12.5px; }
+
+    .status {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent-glow);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .status strong { color: var(--accent); }
+    .status.status-warning {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--text-primary);
+    }
+    .status.status-warning strong { color: var(--warn-text); }
+    .status-note { margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .result-item {
+      padding: 16px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .result-item.highlight { border-color: var(--accent); background: var(--accent-glow); }
+    .result-label { color: var(--text-muted); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .result-value { color: var(--accent); font: 600 18px 'IBM Plex Mono', monospace; word-break: break-word; font-variant-numeric: tabular-nums; }
+    .result-value.value-principal { color: var(--principal-color); }
+    .result-value.value-interest { color: var(--interest-color); }
+    .result-value.value-tax { color: var(--tax-color); }
+    .result-sub { color: var(--text-muted); font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; line-height: 1.35; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .chart-card h3 {
+      font: 700 20px 'Cormorant Garamond', serif;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+    .chart-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 310px;
+      width: 100%;
+    }
+    .chart-canvas-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .table-container { margin-top: 28px; }
+    .table-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .table-header-row h3 {
+      font: 700 22px 'Cormorant Garamond', serif;
+      color: var(--text-primary);
+    }
+    .table-header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .table-wrap {
+      max-height: 440px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      min-width: 720px;
+    }
+    .table-wrap thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-secondary);
+      z-index: 2;
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .table-wrap thead th:first-child,
+    .table-wrap tbody td:first-child,
+    .table-wrap thead th:last-child,
+    .table-wrap tbody td:last-child {
+      text-align: left;
+    }
+    .table-wrap tbody td {
+      text-align: right;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .table-wrap tbody td.col-interest {
+      color: var(--interest-color);
+      font-weight: 500;
+    }
+    .table-wrap tbody td.col-tax {
+      color: var(--tax-color);
+      font-weight: 500;
+    }
+    .table-wrap tbody td.col-total {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .table-wrap tbody tr:hover td { background: var(--bg-hover); }
+    .table-wrap tbody tr.tds-row td { background: var(--tds-row-bg); }
+    .table-wrap tbody tr.milestone-row td { background: var(--milestone-row-bg); }
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font: 500 10px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.03em;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: var(--bg-input);
+    }
+    .status-pill.accent {
+      border-color: var(--milestone-border);
+      background: var(--milestone-bg);
+      color: var(--accent);
+    }
+    .status-pill.warn {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 980px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 16px; flex-direction: column; align-items: stretch; gap: 12px; }
+      .logo-link { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .action-left { order: 0; }
+      .action-right { order: 1; }
+      .hamburger-btn { display: flex; }
+      .layout { flex-direction: column; padding: 16px; gap: 16px; }
+      #shared-sidebar { display: none; }
+      .main-content { width: 100%; }
+      .card { padding: 16px; }
+      .tab-bar { display: flex; width: 100%; }
+      .tab-btn { flex: 1 1 0; justify-content: center; padding: 10px 10px; font-size: 12.5px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
+      .chart-canvas-wrap { height: 260px; }
+    }
+  </style>
+  <link rel="stylesheet" href="../shared-theme.css" />
+</head>
+<body>
+  <header class="header">
+    <a href="../index.html" class="logo-link">
+      <div class="icon-square">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z" /><circle cx="12" cy="14" r="2" /></svg>
+      </div>
+      <p class="wordmark">SD Wealth · FD &amp; RD</p>
+      <span class="system-time" id="systemTime" aria-live="polite"></span>
+    </a>
+    <div class="header-actions">
+      <div class="action-left">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+      </div>
+      <div class="action-right">
+        <a href="../index.html" class="home-btn" aria-label="Home">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        </a>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open navigation menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <div class="drawer" id="mobileDrawer"></div>
+
+  <div class="layout">
+    <aside id="shared-sidebar" aria-label="Calculator navigation"></aside>
+    <main class="main-content">
+      <div class="card">
+        <h2>Fixed Deposit (FD) &amp; Recurring Deposit (RD) Calculator</h2>
+        <p class="card-description">Model cumulative or payout FDs and quarterly-compounded Indian bank RDs with exact post-tax effective yield and FY 2026–27 TDS alerts.</p>
+
+        <div class="tab-bar" role="tablist" aria-label="Deposit type selector">
+          <button type="button" class="tab-btn active" id="tabBtnFd" role="tab" aria-selected="true" aria-controls="panelFd" data-tab="fd">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z" /></svg>
+            Fixed Deposit (FD)
+          </button>
+          <button type="button" class="tab-btn" id="tabBtnRd" role="tab" aria-selected="false" aria-controls="panelRd" data-tab="rd">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+            Recurring Deposit (RD)
+          </button>
+        </div>
+
+        <div class="rule-note" id="ruleNoteBox"></div>
+
+        <!-- TAB 1: FIXED DEPOSIT (FD) -->
+        <section class="tab-panel" id="panelFd" role="tabpanel" aria-labelledby="tabBtnFd">
+          <div class="form-grid">
+            <div class="input-section-title">FD Deposit Details</div>
+
+            <div class="field">
+              <label for="fdPrincipal">Principal Deposit (₹)</label>
+              <div class="field-slider-row">
+                <input type="number" id="fdPrincipal" value="500000" min="1000" max="100000000" step="1000" />
+                <span class="slider-value" id="fdPrincipalValue">5.00 Lakh</span>
+                <input type="range" id="fdPrincipalRange" min="1000" max="100000000" value="500000" step="1000" aria-label="FD principal deposit slider" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="fdRate">
+                <span>Annual Interest Rate (% p.a.)</span>
+                <span class="label-pill" id="fdEffectiveRatePill">Eff. 6.75%</span>
+              </label>
+              <div class="field-slider-row">
+                <input type="number" id="fdRate" value="6.75" min="0" max="15" step="0.05" />
+                <span class="slider-value" id="fdRateValue">6.75% p.a.</span>
+                <input type="range" id="fdRateRange" min="1" max="15" value="6.75" step="0.05" aria-label="FD annual interest rate slider" />
+              </div>
+              <span class="field-hint">Base card rate before senior citizen bonus. Enter 0 for zero-return check.</span>
+            </div>
+
+            <div class="field">
+              <label for="fdYears">Tenure — Years</label>
+              <div class="field-slider-row">
+                <input type="number" id="fdYears" value="5" min="0" max="25" step="1" />
+                <span class="slider-value" id="fdYearsValue">5 years</span>
+                <input type="range" id="fdYearsRange" min="0" max="25" value="5" step="1" aria-label="FD tenure years slider" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="fdMonths">Tenure — Additional Months</label>
+              <div class="field-slider-row">
+                <input type="number" id="fdMonths" value="0" min="0" max="11" step="1" />
+                <span class="slider-value" id="fdMonthsValue">0 months (60 mo total)</span>
+                <input type="range" id="fdMonthsRange" min="0" max="11" value="0" step="1" aria-label="FD tenure months slider" />
+              </div>
+              <div class="field-notice" id="fdTenureNotice" hidden></div>
+            </div>
+
+            <div class="input-section-title">Payout, Compounding &amp; Tax</div>
+
+            <div class="field">
+              <label for="fdPayoutMode">Interest Payout Mode</label>
+              <select id="fdPayoutMode" aria-label="FD interest payout mode">
+                <option value="cumulative" selected>Cumulative (Reinvested · Paid at Maturity)</option>
+                <option value="monthly">Monthly Payout (Discounted Non-Cumulative)</option>
+                <option value="quarterly">Quarterly Payout (Non-Cumulative)</option>
+                <option value="half-yearly">Half-Yearly Payout (Non-Cumulative)</option>
+                <option value="annual">Annual Payout (Non-Cumulative)</option>
+              </select>
+              <span class="field-hint" id="fdPayoutHint">Interest compounds and is paid along with principal on maturity.</span>
+            </div>
+
+            <div class="field">
+              <label for="fdCompounding">
+                <span>Compounding Frequency</span>
+                <span class="label-pill muted" id="fdCompPill">Active</span>
+              </label>
+              <select id="fdCompounding" aria-label="FD compounding frequency">
+                <option value="4" selected>Quarterly (Standard Indian Bank FD)</option>
+                <option value="12">Monthly</option>
+                <option value="2">Half-Yearly</option>
+                <option value="1">Annual</option>
+              </select>
+              <span class="field-hint" id="fdCompHint">Applies to cumulative FDs; most Indian banks compound quarterly.</span>
+            </div>
+
+            <div class="field">
+              <label for="fdTaxSlab">Marginal Tax Slab</label>
+              <select id="fdTaxSlab" aria-label="FD marginal tax slab">
+                <option value="0">0% (Below taxable limit / Rebate)</option>
+                <option value="5">5% Slab</option>
+                <option value="10">10% Slab</option>
+                <option value="15">15% Slab</option>
+                <option value="20">20% Slab</option>
+                <option value="25">25% Slab</option>
+                <option value="30" selected>30% Slab</option>
+              </select>
+              <label class="inline-check" for="fdIncludeCess">
+                <input type="checkbox" id="fdIncludeCess" checked />
+                <span id="fdCessLabel">Include 4% Health &amp; Education Cess (Eff. 31.20%)</span>
+              </label>
+            </div>
+
+            <div class="field">
+              <label>Depositor Category</label>
+              <label class="toggle-card" id="fdSeniorCard" for="fdSenior">
+                <input type="checkbox" id="fdSenior" />
+                <div class="toggle-card-body">
+                  <span class="toggle-card-title">
+                    Senior Citizen (60+)
+                    <span class="label-pill">+0.50% p.a.</span>
+                  </span>
+                  <span class="toggle-card-sub">Adds +0.50% bonus rate &amp; raises FY 2026–27 TDS threshold from ₹50,000 to ₹1,00,000.</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button class="btn" id="fdCalcBtn" type="button">Recalculate FD</button>
+            <button class="btn btn-outline" id="fdResetBtn" type="button">Reset Defaults</button>
+          </div>
+        </section>
+
+        <!-- TAB 2: RECURRING DEPOSIT (RD) -->
+        <section class="tab-panel" id="panelRd" role="tabpanel" aria-labelledby="tabBtnRd" hidden>
+          <div class="form-grid">
+            <div class="input-section-title">RD Installment Plan</div>
+
+            <div class="field">
+              <label for="rdMonthly">Monthly Deposit (₹)</label>
+              <div class="field-slider-row">
+                <input type="number" id="rdMonthly" value="10000" min="500" max="1000000" step="500" />
+                <span class="slider-value" id="rdMonthlyValue">10.0 Thousand / mo</span>
+                <input type="range" id="rdMonthlyRange" min="500" max="1000000" value="10000" step="500" aria-label="RD monthly deposit slider" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="rdRate">
+                <span>Annual Interest Rate (% p.a.)</span>
+                <span class="label-pill" id="rdEffectiveRatePill">Eff. 6.75%</span>
+              </label>
+              <div class="field-slider-row">
+                <input type="number" id="rdRate" value="6.75" min="0" max="15" step="0.05" />
+                <span class="slider-value" id="rdRateValue">6.75% p.a.</span>
+                <input type="range" id="rdRateRange" min="1" max="15" value="6.75" step="0.05" aria-label="RD annual interest rate slider" />
+              </div>
+              <span class="field-hint">Compounded quarterly per SBI / HDFC / ICICI / Post Office RD convention.</span>
+            </div>
+
+            <div class="field">
+              <label for="rdYears">Tenure — Years</label>
+              <div class="field-slider-row">
+                <input type="number" id="rdYears" value="5" min="0" max="25" step="1" />
+                <span class="slider-value" id="rdYearsValue">5 years</span>
+                <input type="range" id="rdYearsRange" min="0" max="25" value="5" step="1" aria-label="RD tenure years slider" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="rdMonths">Tenure — Additional Months</label>
+              <div class="field-slider-row">
+                <input type="number" id="rdMonths" value="0" min="0" max="11" step="1" />
+                <span class="slider-value" id="rdMonthsValue">0 months (60 mo total)</span>
+                <input type="range" id="rdMonthsRange" min="0" max="11" value="0" step="1" aria-label="RD tenure months slider" />
+              </div>
+              <div class="field-notice" id="rdTenureNotice" hidden></div>
+            </div>
+
+            <div class="input-section-title">Tax &amp; Senior Benefit</div>
+
+            <div class="field">
+              <label for="rdTaxSlab">Marginal Tax Slab</label>
+              <select id="rdTaxSlab" aria-label="RD marginal tax slab">
+                <option value="0">0% (Below taxable limit / Rebate)</option>
+                <option value="5">5% Slab</option>
+                <option value="10">10% Slab</option>
+                <option value="15">15% Slab</option>
+                <option value="20">20% Slab</option>
+                <option value="25">25% Slab</option>
+                <option value="30" selected>30% Slab</option>
+              </select>
+              <label class="inline-check" for="rdIncludeCess">
+                <input type="checkbox" id="rdIncludeCess" checked />
+                <span id="rdCessLabel">Include 4% Health &amp; Education Cess (Eff. 31.20%)</span>
+              </label>
+            </div>
+
+            <div class="field">
+              <label>Depositor Category</label>
+              <label class="toggle-card" id="rdSeniorCard" for="rdSenior">
+                <input type="checkbox" id="rdSenior" />
+                <div class="toggle-card-body">
+                  <span class="toggle-card-title">
+                    Senior Citizen (60+)
+                    <span class="label-pill">+0.50% p.a.</span>
+                  </span>
+                  <span class="toggle-card-sub">Adds +0.50% bonus rate &amp; raises FY 2026–27 TDS threshold from ₹50,000 to ₹1,00,000.</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button class="btn" id="rdCalcBtn" type="button">Recalculate RD</button>
+            <button class="btn btn-outline" id="rdResetBtn" type="button">Reset Defaults</button>
+          </div>
+        </section>
+
+        <!-- SHARED DYNAMIC OUTPUTS -->
+        <div class="status" id="statusMessage" role="status" aria-live="polite"></div>
+
+        <div class="results-grid">
+          <div class="result-item highlight">
+            <div class="result-label" id="kpi1Label">Maturity Value</div>
+            <div class="result-value" id="kpi1Value">₹0</div>
+            <div class="result-sub" id="kpi1Sub">pre-tax total</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="kpi2Label">Total Invested</div>
+            <div class="result-value value-principal" id="kpi2Value">₹0</div>
+            <div class="result-sub" id="kpi2Sub">principal amount</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="kpi3Label">Total Interest Earned</div>
+            <div class="result-value value-interest" id="kpi3Value">₹0</div>
+            <div class="result-sub" id="kpi3Sub">pre-tax interest</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="kpi4Label">Post-Tax Return</div>
+            <div class="result-value" id="kpi4Value">₹0</div>
+            <div class="result-sub" id="kpi4Sub">after est. tax</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="kpi5Label">Post-Tax Effective Yield</div>
+            <div class="result-value value-tax" id="kpi5Value">0.00%</div>
+            <div class="result-sub" id="kpi5Sub">annualized CAGR</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="kpi6Label">Avg. Annual Interest</div>
+            <div class="result-value" id="kpi6Value">₹0</div>
+            <div class="result-sub" id="kpi6Sub">TDS check</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Principal, Interest &amp; Tax Split</h3>
+            <p class="chart-sub" id="splitChartSub">Breakdown of total pre-tax proceeds</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="splitChart" aria-label="Principal, net interest, and estimated tax doughnut chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Year-by-Year Growth Trajectory</h3>
+            <p class="chart-sub" id="trajectoryChartSub">Stacked principal, net interest, and tax drag with total balance overlay</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="trajectoryChart" aria-label="Year-by-year deposit growth trajectory chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header-row">
+            <div>
+              <h3 id="tableTitle">Year-by-Year FD Schedule</h3>
+              <p class="table-header-sub" id="tableSub">Opening balance, deposits, interest earned, estimated tax, closing value, and FY 2026–27 TDS check</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="exportCsvBtn" type="button">Export CSV</button>
+          </div>
+          <div class="table-wrap" id="tableWrap"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">Illustrative estimates using standard Indian banking compounding conventions &amp; FY 2026–27 TDS thresholds (bank TDS aggregates across deposits per PAN). · SD Wealth · Private Office</footer>
+
+  <script src="../shared-nav.js"></script>
+  <script>
+    document.querySelectorAll('input[type="number"]').forEach((input) => {
+      input.dataset.amountWordsReady = 'true';
+    });
+    injectSharedSidebar('fdrd', '../');
+    injectMobileDrawer('fdrd', '../');
+    initSharedClock();
+
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', () => toggleMobileDrawer());
+    if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => toggleMobileDrawer(true));
+    if (drawerOverlay) drawerOverlay.addEventListener('click', () => toggleMobileDrawer(true));
+  </script>
+
+  <script>
+    const SENIOR_BONUS_PCT = 0.50;
+    const TDS_THRESHOLD_GENERAL = 50000;
+    const TDS_THRESHOLD_SENIOR = 100000;
+    const TDS_RATE = 0.10;
+    const CESS_RATE = 0.04;
+
+    const FD_DEFAULTS = {
+      principal: 500000,
+      rate: 6.75,
+      years: 5,
+      months: 0,
+      payoutMode: 'cumulative',
+      compounding: 4,
+      taxSlab: 30,
+      includeCess: true,
+      senior: false
+    };
+
+    const RD_DEFAULTS = {
+      monthlyDeposit: 10000,
+      rate: 6.75,
+      years: 5,
+      months: 0,
+      taxSlab: 30,
+      includeCess: true,
+      senior: false
+    };
+
+    const PAYOUT_META = {
+      cumulative: { label: 'At Maturity', periodsPerYear: 0, hint: 'Interest compounds and is paid along with principal on maturity.' },
+      monthly: { label: 'Monthly Payout', periodsPerYear: 12, hint: 'Discounted monthly payout: P × [(1 + r/4)^(1/3) − 1], matching quarterly effective yield.' },
+      quarterly: { label: 'Quarterly Payout', periodsPerYear: 4, hint: 'Simple quarterly payout on principal: P × (r / 4) every 3 months.' },
+      'half-yearly': { label: 'Half-Yearly Payout', periodsPerYear: 2, hint: 'Simple half-yearly payout on principal: P × (r / 2) every 6 months.' },
+      annual: { label: 'Annual Payout', periodsPerYear: 1, hint: 'Simple annual payout on principal: P × r every 12 months.' }
+    };
+
+    const COMP_LABELS = {
+      1: 'Annual',
+      2: 'Half-Yearly',
+      4: 'Quarterly',
+      12: 'Monthly'
+    };
+
+    let activeTab = 'fd';
+    let splitChart = null;
+    let trajectoryChart = null;
+    let lastState = null;
+
+    // Theme wiring
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    const savedTheme = localStorage.getItem('sd-wealth-theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      sunIcon.style.display = 'none';
+      moonIcon.style.display = 'block';
+    }
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      localStorage.setItem('sd-wealth-theme', isLight ? 'light' : 'dark');
+      sunIcon.style.display = isLight ? 'none' : 'block';
+      moonIcon.style.display = isLight ? 'block' : 'none';
+      updateChartColors();
+    });
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function getThemePalette() {
+      const isLight = document.body.classList.contains('light');
+      return {
+        principal: isLight ? '#0D9488' : '#06B6D4',
+        interest: isLight ? '#064E3B' : '#10B981',
+        tax: isLight ? '#D97706' : '#F59E0B',
+        totalLine: isLight ? '#111827' : '#F9FAFB',
+        textMuted: getCSSVar('--text-muted') || (isLight ? '#6B7280' : '#9CA3AF'),
+        textSecondary: getCSSVar('--text-secondary') || (isLight ? '#4B5563' : '#D1D5DB'),
+        grid: getCSSVar('--chart-grid') || (isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)'),
+        cardBg: isLight ? '#FFFFFF' : '#111827'
+      };
+    }
+
+    function formatCurrency(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '₹0';
+      const sign = num < 0 ? '-' : '';
+      return sign + '₹' + Math.round(Math.abs(num)).toLocaleString('en-IN');
+    }
+
+    function formatIndianCompact(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return (amount / 10000000).toFixed(2) + ' Crore';
+      if (abs >= 100000) return (amount / 100000).toFixed(2) + ' Lakh';
+      if (abs >= 1000) return (amount / 1000).toFixed(1) + ' Thousand';
+      return Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatIndianShort(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '₹0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return '₹' + (amount / 10000000).toFixed(2) + ' Cr';
+      if (abs >= 100000) return '₹' + (amount / 100000).toFixed(2) + ' L';
+      if (abs >= 1000) return '₹' + (amount / 1000).toFixed(1) + ' K';
+      return '₹' + Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatTenureText(totalMonths) {
+      const m = Math.max(0, Math.round(totalMonths));
+      const yrs = Math.floor(m / 12);
+      const rem = m % 12;
+      const parts = [];
+      if (yrs > 0) parts.push(`${yrs} yr${yrs === 1 ? '' : 's'}`);
+      if (rem > 0 || !parts.length) parts.push(`${rem} mo`);
+      return parts.join(' ');
+    }
+
+    function parseNonNegative(id, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const raw = el.value.trim();
+      if (raw === '') return 0;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.max(0, num);
+    }
+
+    function updateSliderProgress(rangeInput) {
+      const min = Number(rangeInput.min) || 0;
+      const max = Number(rangeInput.max) || 100;
+      const val = Number(rangeInput.value);
+      const clamped = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
+      const pct = max > min ? ((clamped - min) / (max - min)) * 100 : 0;
+      rangeInput.style.setProperty('--slider-progress', pct.toFixed(2) + '%');
+    }
+
+    function getEffectiveTaxRate(slabPct, includeCess) {
+      const slab = Math.max(0, Number.isFinite(slabPct) ? slabPct : 0) / 100;
+      return includeCess ? slab * (1 + CESS_RATE) : slab;
+    }
+
+    function getEffectiveDepositRate(baseRatePct, isSenior) {
+      const base = Math.max(0, Number.isFinite(baseRatePct) ? baseRatePct : 0);
+      return base + (isSenior ? SENIOR_BONUS_PCT : 0);
+    }
+
+    /**
+     * Exact monthly IRR/XIRR solver via bisection for uniform monthly deposits D
+     * made at the beginning of each month k = 0..M-1 yielding endValue at t = M months.
+     * Returns annualized effective percentage rate.
+     */
+    function solveMonthlyXIRR(monthlyDeposit, totalMonths, endValue) {
+      if (monthlyDeposit <= 0 || totalMonths <= 0 || endValue <= 0) return 0;
+      const totalInvested = monthlyDeposit * totalMonths;
+      if (Math.abs(endValue - totalInvested) < 1e-6) return 0;
+
+      const fvAtRate = (g) => {
+        if (Math.abs(g) < 1e-12) return totalInvested;
+        return monthlyDeposit * ((Math.pow(1 + g, totalMonths) - 1) / g) * (1 + g);
+      };
+
+      let low = -0.5;
+      let high = 0.5;
+      while (fvAtRate(high) < endValue && high < 10) high *= 2;
+      if (fvAtRate(low) > endValue) return 0;
+
+      for (let i = 0; i < 100; i++) {
+        const mid = (low + high) / 2;
+        const val = fvAtRate(mid);
+        if (Math.abs(val - endValue) < 1e-6) {
+          low = mid;
+          high = mid;
+          break;
+        }
+        if (val < endValue) low = mid;
+        else high = mid;
+      }
+
+      const g = (low + high) / 2;
+      return (Math.pow(1 + g, 12) - 1) * 100;
+    }
+
+    /**
+     * Exact Fixed Deposit simulation engine.
+     * - Cumulative: M = P * (1 + r/n)^(n * t) where t = totalMonths / 12
+     * - Non-cumulative:
+     *   - quarterly: P * (r/4)
+     *   - half-yearly: P * (r/2)
+     *   - annual: P * r
+     *   - monthly: discounted P * ((1 + r/4)^(1/3) - 1) matching quarterly effective yield
+     */
+    function simulateFD({
+      principal,
+      baseRatePct,
+      totalMonths,
+      payoutMode,
+      compoundingFreq,
+      isSenior,
+      taxSlabPct,
+      includeCess
+    }) {
+      const P = Math.max(0, Number.isFinite(principal) ? principal : 0);
+      const months = Math.max(0, Math.round(Number.isFinite(totalMonths) ? totalMonths : 0));
+      const t = months / 12;
+      const effectiveRatePct = getEffectiveDepositRate(baseRatePct, Boolean(isSenior));
+      const r = effectiveRatePct / 100;
+      const n = Math.max(1, Number(compoundingFreq) || 4);
+      const mode = PAYOUT_META[payoutMode] ? payoutMode : 'cumulative';
+      const isCumulative = mode === 'cumulative';
+      const effectiveTaxRate = getEffectiveTaxRate(taxSlabPct, Boolean(includeCess));
+      const tdsThreshold = isSenior ? TDS_THRESHOLD_SENIOR : TDS_THRESHOLD_GENERAL;
+
+      if (months === 0 || P === 0) {
+        return {
+          mode: 'fd',
+          payoutMode: mode,
+          isCumulative,
+          principal: P,
+          totalInvested: P,
+          baseRatePct: Math.max(0, Number(baseRatePct) || 0),
+          effectiveRatePct,
+          compoundingFreq: n,
+          totalMonths: months,
+          totalYearsFloat: t,
+          isSenior: Boolean(isSenior),
+          tdsThreshold,
+          taxSlabPct: Math.max(0, Number(taxSlabPct) || 0),
+          includeCess: Boolean(includeCess),
+          effectiveTaxRate,
+          periodicPayout: 0,
+          payoutPeriodLabel: PAYOUT_META[mode].label,
+          maturityCorpus: P,
+          totalPreTaxProceeds: P,
+          totalInterest: 0,
+          totalTax: 0,
+          netInterest: 0,
+          postTaxProceeds: P,
+          preTaxYieldPct: 0,
+          postTaxYieldPct: 0,
+          avgAnnualInterest: 0,
+          peakAnnualInterest: 0,
+          tdsTriggered: false,
+          tdsYears: 0,
+          estAnnualTdsPeak: 0,
+          rows: []
+        };
+      }
+
+      let periodicPayout = 0;
+      let totalInterest = 0;
+      let maturityCorpus = P;
+      let preTaxYieldPct = 0;
+
+      if (isCumulative) {
+        maturityCorpus = r === 0 ? P : P * Math.pow(1 + r / n, n * t);
+        totalInterest = maturityCorpus - P;
+        preTaxYieldPct = r === 0 ? 0 : (Math.pow(1 + r / n, n) - 1) * 100;
+      } else {
+        if (mode === 'monthly') {
+          const monthlyFactor = r === 0 ? 0 : Math.pow(1 + r / 4, 1 / 3) - 1;
+          periodicPayout = P * monthlyFactor;
+          totalInterest = periodicPayout * months;
+          preTaxYieldPct = r === 0 ? 0 : (Math.pow(1 + monthlyFactor, 12) - 1) * 100;
+        } else if (mode === 'quarterly') {
+          periodicPayout = P * (r / 4);
+          totalInterest = P * r * t;
+          preTaxYieldPct = effectiveRatePct;
+        } else if (mode === 'half-yearly') {
+          periodicPayout = P * (r / 2);
+          totalInterest = P * r * t;
+          preTaxYieldPct = effectiveRatePct;
+        } else {
+          periodicPayout = P * r;
+          totalInterest = P * r * t;
+          preTaxYieldPct = effectiveRatePct;
+        }
+        maturityCorpus = P;
+      }
+
+      const totalPreTaxProceeds = P + totalInterest;
+      const totalTax = totalInterest * effectiveTaxRate;
+      const netInterest = totalInterest - totalTax;
+      const postTaxProceeds = P + netInterest;
+
+      const postTaxYieldPct = isCumulative
+        ? (t > 0 && P > 0 ? (Math.pow(postTaxProceeds / P, 1 / t) - 1) * 100 : 0)
+        : (t > 0 && P > 0 ? (netInterest / (P * t)) * 100 : 0);
+
+      // Build year-by-year schedule (handles partial final year cleanly)
+      const numRows = Math.ceil(months / 12);
+      const rows = [];
+      let prevBal = P;
+      let cumInterest = 0;
+      let cumTax = 0;
+      let cumNetInterest = 0;
+      let peakAnnualInterest = 0;
+      let tdsYears = 0;
+
+      for (let y = 1; y <= numRows; y++) {
+        const mStart = (y - 1) * 12;
+        const mEnd = Math.min(y * 12, months);
+        const periodMonths = mEnd - mStart;
+        const periodT = periodMonths / 12;
+        const endT = mEnd / 12;
+
+        let opening = prevBal;
+        let yearInterest = 0;
+        let closing = prevBal;
+
+        if (isCumulative) {
+          closing = r === 0 ? P : P * Math.pow(1 + r / n, n * endT);
+          yearInterest = closing - opening;
+        } else {
+          if (mode === 'monthly') {
+            yearInterest = periodicPayout * periodMonths;
+          } else {
+            yearInterest = P * r * periodT;
+          }
+          closing = P;
+        }
+
+        const yearTax = yearInterest * effectiveTaxRate;
+        const yearNetInterest = yearInterest - yearTax;
+        cumInterest += yearInterest;
+        cumTax += yearTax;
+        cumNetInterest += yearNetInterest;
+        prevBal = closing;
+
+        if (yearInterest > peakAnnualInterest) peakAnnualInterest = yearInterest;
+        const yearTdsTriggered = yearInterest > tdsThreshold;
+        if (yearTdsTriggered) tdsYears += 1;
+
+        rows.push({
+          year: y,
+          periodLabel: periodMonths === 12 ? '12 mo' : `${periodMonths} mo`,
+          periodMonths,
+          opening,
+          deposit: y === 1 ? P : 0,
+          cumulativePrincipal: P,
+          interest: yearInterest,
+          cumulativeInterest: cumInterest,
+          tax: yearTax,
+          cumulativeTax: cumTax,
+          netInterest: yearNetInterest,
+          cumulativeNetInterest: cumNetInterest,
+          closing: isCumulative ? closing : P + cumInterest,
+          principalClosing: P,
+          tdsTriggered: yearTdsTriggered
+        });
+      }
+
+      const avgAnnualInterest = t > 0 ? totalInterest / t : 0;
+      const tdsTriggered = peakAnnualInterest > tdsThreshold;
+
+      return {
+        mode: 'fd',
+        payoutMode: mode,
+        isCumulative,
+        principal: P,
+        totalInvested: P,
+        baseRatePct: Math.max(0, Number(baseRatePct) || 0),
+        effectiveRatePct,
+        compoundingFreq: n,
+        totalMonths: months,
+        totalYearsFloat: t,
+        isSenior: Boolean(isSenior),
+        tdsThreshold,
+        taxSlabPct: Math.max(0, Number(taxSlabPct) || 0),
+        includeCess: Boolean(includeCess),
+        effectiveTaxRate,
+        periodicPayout,
+        payoutPeriodLabel: PAYOUT_META[mode].label,
+        maturityCorpus,
+        totalPreTaxProceeds,
+        totalInterest,
+        totalTax,
+        netInterest,
+        postTaxProceeds,
+        preTaxYieldPct,
+        postTaxYieldPct,
+        avgAnnualInterest,
+        peakAnnualInterest,
+        tdsTriggered,
+        tdsYears,
+        estAnnualTdsPeak: tdsTriggered ? peakAnnualInterest * TDS_RATE : 0,
+        rows
+      };
+    }
+
+    /**
+     * Exact Indian Bank Recurring Deposit simulation (quarterly compounding).
+     * Each monthly installment k = 1..M compounds quarterly for (M - k + 1) / 12 years:
+     *   FV(k) = D * (1 + r/4)^(4 * ((M - k + 1) / 12)) = D * (1 + r/4)^((M - k + 1) / 3)
+     */
+    function simulateRD({
+      monthlyDeposit,
+      baseRatePct,
+      totalMonths,
+      isSenior,
+      taxSlabPct,
+      includeCess
+    }) {
+      const D = Math.max(0, Number.isFinite(monthlyDeposit) ? monthlyDeposit : 0);
+      const months = Math.max(0, Math.round(Number.isFinite(totalMonths) ? totalMonths : 0));
+      const t = months / 12;
+      const effectiveRatePct = getEffectiveDepositRate(baseRatePct, Boolean(isSenior));
+      const r = effectiveRatePct / 100;
+      const effectiveTaxRate = getEffectiveTaxRate(taxSlabPct, Boolean(includeCess));
+      const tdsThreshold = isSenior ? TDS_THRESHOLD_SENIOR : TDS_THRESHOLD_GENERAL;
+
+      const rdBalanceAtMonth = (mEnd) => {
+        if (D === 0 || mEnd <= 0) return 0;
+        if (r === 0) return D * mEnd;
+        let sum = 0;
+        const qBase = 1 + r / 4;
+        for (let k = 1; k <= mEnd; k++) {
+          sum += D * Math.pow(qBase, (mEnd - k + 1) / 3);
+        }
+        return sum;
+      };
+
+      const totalInvested = D * months;
+      const maturityValue = rdBalanceAtMonth(months);
+      const totalInterest = maturityValue - totalInvested;
+      const totalTax = totalInterest * effectiveTaxRate;
+      const netInterest = totalInterest - totalTax;
+      const postTaxProceeds = totalInvested + netInterest;
+
+      const preTaxYieldPct = solveMonthlyXIRR(D, months, maturityValue);
+      const postTaxYieldPct = solveMonthlyXIRR(D, months, postTaxProceeds);
+
+      const numRows = Math.ceil(months / 12);
+      const rows = [];
+      let prevClosing = 0;
+      let cumPrincipal = 0;
+      let cumInterest = 0;
+      let cumTax = 0;
+      let cumNetInterest = 0;
+      let peakAnnualInterest = 0;
+      let tdsYears = 0;
+
+      for (let y = 1; y <= numRows; y++) {
+        const mStart = (y - 1) * 12;
+        const mEnd = Math.min(y * 12, months);
+        const periodMonths = mEnd - mStart;
+        const deposits = D * periodMonths;
+        const closing = rdBalanceAtMonth(mEnd);
+        const interest = closing - prevClosing - deposits;
+        const tax = interest * effectiveTaxRate;
+        const netInt = interest - tax;
+
+        cumPrincipal += deposits;
+        cumInterest += interest;
+        cumTax += tax;
+        cumNetInterest += netInt;
+
+        if (interest > peakAnnualInterest) peakAnnualInterest = interest;
+        const yearTdsTriggered = interest > tdsThreshold;
+        if (yearTdsTriggered) tdsYears += 1;
+
+        rows.push({
+          year: y,
+          periodLabel: periodMonths === 12 ? '12 mo' : `${periodMonths} mo`,
+          periodMonths,
+          opening: prevClosing,
+          deposit: deposits,
+          cumulativePrincipal: cumPrincipal,
+          interest,
+          cumulativeInterest: cumInterest,
+          tax,
+          cumulativeTax: cumTax,
+          netInterest: netInt,
+          cumulativeNetInterest: cumNetInterest,
+          closing,
+          tdsTriggered: yearTdsTriggered
+        });
+
+        prevClosing = closing;
+      }
+
+      const avgAnnualInterest = t > 0 ? totalInterest / t : 0;
+      const tdsTriggered = peakAnnualInterest > tdsThreshold;
+
+      return {
+        mode: 'rd',
+        monthlyDeposit: D,
+        totalInvested,
+        baseRatePct: Math.max(0, Number(baseRatePct) || 0),
+        effectiveRatePct,
+        totalMonths: months,
+        totalYearsFloat: t,
+        isSenior: Boolean(isSenior),
+        tdsThreshold,
+        taxSlabPct: Math.max(0, Number(taxSlabPct) || 0),
+        includeCess: Boolean(includeCess),
+        effectiveTaxRate,
+        maturityCorpus: maturityValue,
+        totalPreTaxProceeds: maturityValue,
+        totalInterest,
+        totalTax,
+        netInterest,
+        postTaxProceeds,
+        preTaxYieldPct,
+        postTaxYieldPct,
+        avgAnnualInterest,
+        peakAnnualInterest,
+        tdsTriggered,
+        tdsYears,
+        estAnnualTdsPeak: tdsTriggered ? peakAnnualInterest * TDS_RATE : 0,
+        rows
+      };
+    }
+
+    // Bind input elements
+    const el = (id) => document.getElementById(id);
+
+    const fdEls = {
+      principal: el('fdPrincipal'),
+      principalRange: el('fdPrincipalRange'),
+      principalVal: el('fdPrincipalValue'),
+      rate: el('fdRate'),
+      rateRange: el('fdRateRange'),
+      rateVal: el('fdRateValue'),
+      ratePill: el('fdEffectiveRatePill'),
+      years: el('fdYears'),
+      yearsRange: el('fdYearsRange'),
+      yearsVal: el('fdYearsValue'),
+      months: el('fdMonths'),
+      monthsRange: el('fdMonthsRange'),
+      monthsVal: el('fdMonthsValue'),
+      tenureNotice: el('fdTenureNotice'),
+      payoutMode: el('fdPayoutMode'),
+      payoutHint: el('fdPayoutHint'),
+      compounding: el('fdCompounding'),
+      compPill: el('fdCompPill'),
+      compHint: el('fdCompHint'),
+      taxSlab: el('fdTaxSlab'),
+      includeCess: el('fdIncludeCess'),
+      cessLabel: el('fdCessLabel'),
+      senior: el('fdSenior'),
+      seniorCard: el('fdSeniorCard')
+    };
+
+    const rdEls = {
+      monthly: el('rdMonthly'),
+      monthlyRange: el('rdMonthlyRange'),
+      monthlyVal: el('rdMonthlyValue'),
+      rate: el('rdRate'),
+      rateRange: el('rdRateRange'),
+      rateVal: el('rdRateValue'),
+      ratePill: el('rdEffectiveRatePill'),
+      years: el('rdYears'),
+      yearsRange: el('rdYearsRange'),
+      yearsVal: el('rdYearsValue'),
+      months: el('rdMonths'),
+      monthsRange: el('rdMonthsRange'),
+      monthsVal: el('rdMonthsValue'),
+      tenureNotice: el('rdTenureNotice'),
+      taxSlab: el('rdTaxSlab'),
+      includeCess: el('rdIncludeCess'),
+      cessLabel: el('rdCessLabel'),
+      senior: el('rdSenior'),
+      seniorCard: el('rdSeniorCard')
+    };
+
+    function bindPair(numEl, rangeEl, labelEl, formatter) {
+      const syncFromNumber = () => {
+        const raw = numEl.value.trim();
+        const num = raw === '' ? 0 : Number(raw);
+        if (!Number.isFinite(num)) return;
+        const rMin = Number(rangeEl.min);
+        const rMax = Number(rangeEl.max);
+        rangeEl.value = String(Math.min(rMax, Math.max(rMin, num)));
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(Math.max(0, num));
+        calculate();
+      };
+      const syncFromRange = () => {
+        numEl.value = rangeEl.value;
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(Number(rangeEl.value));
+        calculate();
+      };
+      numEl.addEventListener('input', syncFromNumber);
+      rangeEl.addEventListener('input', syncFromRange);
+      updateSliderProgress(rangeEl);
+      labelEl.textContent = formatter(Math.max(0, Number(numEl.value) || 0));
+    }
+
+    function updateFDControlsUI() {
+      const mode = fdEls.payoutMode.value;
+      const isCum = mode === 'cumulative';
+      fdEls.compounding.disabled = !isCum;
+      fdEls.compPill.textContent = isCum ? 'Active' : 'Payout Mode';
+      fdEls.payoutHint.textContent = PAYOUT_META[mode].hint;
+      fdEls.compHint.textContent = isCum
+        ? 'Applies to cumulative FDs; most Indian banks compound quarterly.'
+        : 'Non-cumulative FDs pay interest periodically instead of compounding.';
+
+      const baseRate = parseNonNegative('fdRate', FD_DEFAULTS.rate);
+      const effRate = getEffectiveDepositRate(baseRate, fdEls.senior.checked);
+      fdEls.ratePill.textContent = `Eff. ${effRate.toFixed(2)}%`;
+      fdEls.seniorCard.classList.toggle('active', fdEls.senior.checked);
+
+      const slab = Number(fdEls.taxSlab.value) || 0;
+      const effTaxPct = getEffectiveTaxRate(slab, fdEls.includeCess.checked) * 100;
+      fdEls.cessLabel.textContent = `Include 4% Health & Education Cess (Eff. ${effTaxPct.toFixed(2)}%)`;
+
+      const y = Math.round(parseNonNegative('fdYears', FD_DEFAULTS.years));
+      const m = Math.min(11, Math.round(parseNonNegative('fdMonths', FD_DEFAULTS.months)));
+      const rawTotal = y * 12 + m;
+      const clampedTotal = Math.max(1, rawTotal);
+      fdEls.monthsVal.textContent = `${m} month${m === 1 ? '' : 's'} (${clampedTotal} mo total)`;
+      if (rawTotal < 1) {
+        fdEls.tenureNotice.hidden = false;
+        fdEls.tenureNotice.textContent = 'Minimum FD tenure is 1 month; clamped to 1 month for calculation.';
+      } else {
+        fdEls.tenureNotice.hidden = true;
+      }
+    }
+
+    function updateRDControlsUI() {
+      const baseRate = parseNonNegative('rdRate', RD_DEFAULTS.rate);
+      const effRate = getEffectiveDepositRate(baseRate, rdEls.senior.checked);
+      rdEls.ratePill.textContent = `Eff. ${effRate.toFixed(2)}%`;
+      rdEls.seniorCard.classList.toggle('active', rdEls.senior.checked);
+
+      const slab = Number(rdEls.taxSlab.value) || 0;
+      const effTaxPct = getEffectiveTaxRate(slab, rdEls.includeCess.checked) * 100;
+      rdEls.cessLabel.textContent = `Include 4% Health & Education Cess (Eff. ${effTaxPct.toFixed(2)}%)`;
+
+      const y = Math.round(parseNonNegative('rdYears', RD_DEFAULTS.years));
+      const m = Math.min(11, Math.round(parseNonNegative('rdMonths', RD_DEFAULTS.months)));
+      const rawTotal = y * 12 + m;
+      const clampedTotal = Math.max(3, rawTotal);
+      rdEls.monthsVal.textContent = `${m} month${m === 1 ? '' : 's'} (${clampedTotal} mo total)`;
+      if (rawTotal < 3) {
+        rdEls.tenureNotice.hidden = false;
+        rdEls.tenureNotice.textContent = 'Minimum RD tenure is 3 months; clamped to 3 months for calculation.';
+      } else {
+        rdEls.tenureNotice.hidden = true;
+      }
+    }
+
+    function renderRuleNote(mode) {
+      const box = el('ruleNoteBox');
+      if (mode === 'fd') {
+        box.innerHTML = `<strong>FD Rules &amp; FY 2026–27 TDS:</strong> Cumulative FDs use <strong>M = P × (1 + r/n)<sup>n×t</sup></strong> (quarterly compounding is standard in India). Non-cumulative payouts: Quarterly = <strong>P × r/4</strong>, Half-Yearly = <strong>P × r/2</strong>, Annual = <strong>P × r</strong>, Monthly = discounted <strong>P × [(1 + r/4)<sup>1/3</sup> − 1]</strong>. Under <strong>Sec 393 of the Income-tax Act, 2025</strong> (formerly Sec 194A), banks deduct <strong>10% TDS</strong> if annual interest exceeds <strong>₹50,000</strong> (general) or <strong>₹1,00,000</strong> (senior citizen). From <strong>1 Apr 2026</strong>, <strong>Form 121</strong> replaces Form 15G/15H for self-declaration of nil TDS.`;
+      } else {
+        box.innerHTML = `<strong>RD Rules &amp; FY 2026–27 TDS:</strong> Matches SBI, HDFC, ICICI &amp; India Post <strong>quarterly-compounded RD</strong> convention: each monthly installment <em>k</em> compounds for its remaining tenure <em>(M − k + 1)/12</em> years, i.e., <strong>D × (1 + r/4)<sup>(M−k+1)/3</sup></strong>. Under <strong>Sec 393 of the Income-tax Act, 2025</strong> (formerly Sec 194A), <strong>10% TDS</strong> applies if annual interest across bank deposits exceeds <strong>₹50,000</strong> (general) or <strong>₹1,00,000</strong> (senior citizen). From <strong>1 Apr 2026</strong>, submit <strong>Form 121</strong> (replacing Form 15G/15H) if total income is below taxable limits.`;
+      }
+    }
+
+    function renderStatus(sim) {
+      const box = el('statusMessage');
+      box.className = 'status';
+      const thresholdText = sim.isSenior ? '₹1,00,000 (Senior)' : '₹50,000 (General)';
+      const effTaxPct = (sim.effectiveTaxRate * 100).toFixed(2);
+      const tenureStr = formatTenureText(sim.totalMonths);
+      const seniorNote = sim.isSenior ? ` (includes +0.50% senior bonus)` : '';
+
+      let primaryHtml = '';
+      if (sim.mode === 'fd') {
+        if (sim.isCumulative) {
+          primaryHtml = `At <strong>${sim.effectiveRatePct.toFixed(2)}% p.a.</strong>${seniorNote} compounded ${COMP_LABELS[sim.compoundingFreq].toLowerCase()}, your <strong>${formatCurrency(sim.principal)}</strong> FD matures at <strong>${formatCurrency(sim.maturityCorpus)}</strong> after ${tenureStr} (<strong>${formatCurrency(sim.postTaxProceeds)}</strong> post-tax at ${effTaxPct}% eff. tax · <strong>${sim.postTaxYieldPct.toFixed(2)}%</strong> post-tax CAGR).`;
+        } else {
+          primaryHtml = `Your <strong>${formatCurrency(sim.principal)}</strong> FD at <strong>${sim.effectiveRatePct.toFixed(2)}% p.a.</strong>${seniorNote} pays <strong>${formatCurrency(sim.periodicPayout)}</strong> (${sim.payoutPeriodLabel.toLowerCase()}) — totaling <strong>${formatCurrency(sim.totalInterest)}</strong> pre-tax interest over ${tenureStr} (<strong>${formatCurrency(sim.netInterest)}</strong> post-tax · <strong>${sim.postTaxYieldPct.toFixed(2)}% p.a.</strong> post-tax yield).`;
+        }
+      } else {
+        primaryHtml = `Saving <strong>${formatCurrency(sim.monthlyDeposit)}/mo</strong> at <strong>${sim.effectiveRatePct.toFixed(2)}% p.a.</strong>${seniorNote} (quarterly compounded) grows to <strong>${formatCurrency(sim.maturityCorpus)}</strong> after ${tenureStr} — <strong>${formatCurrency(sim.postTaxProceeds)}</strong> post-tax at ${effTaxPct}% eff. tax (<strong>${sim.postTaxYieldPct.toFixed(2)}%</strong> post-tax XIRR).`;
+      }
+
+      const notes = [];
+      if (sim.tdsTriggered) {
+        box.classList.add('status-warning');
+        notes.push(`<strong>FY 2026–27 TDS Triggered (Sec 393 / old 194A):</strong> Peak annual interest (<strong>${formatCurrency(sim.peakAnnualInterest)}</strong>) exceeds the <strong>${thresholdText}</strong> threshold in <strong>${sim.tdsYears} of ${sim.rows.length}</strong> year${sim.rows.length === 1 ? '' : 's'}. Bank deducts 10% TDS (est. <strong>${formatCurrency(sim.estAnnualTdsPeak)}</strong> in peak year); adjust excess or shortfall against actual slab tax.`);
+      } else {
+        notes.push(`<strong>Below FY 2026–27 TDS Threshold (Sec 393 / old 194A):</strong> Peak annual interest (<strong>${formatCurrency(sim.peakAnnualInterest)}</strong>) is within the <strong>${thresholdText}</strong> annual limit for this deposit alone. Interest remains taxable at your slab (${effTaxPct}%) and banks aggregate all deposits under one PAN.`);
+      }
+
+      notes.push(`<strong>Form 121 (from 1 Apr 2026):</strong> Form 121 replaces Form 15G/15H for claiming nil TDS when total annual tax liability is zero.`);
+
+      box.innerHTML = primaryHtml + notes.map(n => `<div class="status-note">• ${n}</div>`).join('');
+    }
+
+    function renderKPIs(sim) {
+      const tenureStr = formatTenureText(sim.totalMonths);
+      const effTaxPct = (sim.effectiveTaxRate * 100).toFixed(1);
+
+      if (sim.mode === 'fd' && !sim.isCumulative) {
+        el('kpi1Label').textContent = 'Total Pre-Tax Proceeds';
+        el('kpi1Value').textContent = formatCurrency(sim.totalPreTaxProceeds);
+        el('kpi1Sub').textContent = `${formatIndianShort(sim.principal)} + payouts (${tenureStr})`;
+      } else {
+        el('kpi1Label').textContent = 'Maturity Value';
+        el('kpi1Value').textContent = formatCurrency(sim.maturityCorpus);
+        el('kpi1Sub').textContent = `after ${tenureStr} · ${formatIndianShort(sim.maturityCorpus)}`;
+      }
+
+      el('kpi2Label').textContent = 'Total Invested';
+      el('kpi2Value').textContent = formatCurrency(sim.totalInvested);
+      el('kpi2Sub').textContent = sim.mode === 'fd'
+        ? 'one-time principal'
+        : `${sim.totalMonths} × ${formatIndianShort(sim.monthlyDeposit)}/mo`;
+
+      el('kpi3Label').textContent = 'Total Interest Earned';
+      el('kpi3Value').textContent = formatCurrency(sim.totalInterest);
+      el('kpi3Sub').textContent = `pre-tax yield ${sim.preTaxYieldPct.toFixed(2)}% p.a.`;
+
+      el('kpi4Label').textContent = 'Post-Tax Return';
+      el('kpi4Value').textContent = formatCurrency(sim.postTaxProceeds);
+      el('kpi4Sub').textContent = `est. tax: ${formatCurrency(sim.totalTax)} (${effTaxPct}%)`;
+
+      el('kpi5Label').textContent = sim.mode === 'rd'
+        ? 'Post-Tax Effective XIRR'
+        : (sim.isCumulative ? 'Post-Tax Effective CAGR' : 'Post-Tax Annual Yield');
+      el('kpi5Value').textContent = `${sim.postTaxYieldPct.toFixed(2)}%`;
+      el('kpi5Sub').textContent = sim.isSenior
+        ? `base ${sim.baseRatePct.toFixed(2)}% + 0.50% senior`
+        : `vs. ${sim.effectiveRatePct.toFixed(2)}% nominal p.a.`;
+
+      if (sim.mode === 'fd' && !sim.isCumulative) {
+        el('kpi6Label').textContent = sim.payoutPeriodLabel;
+        el('kpi6Value').textContent = formatCurrency(sim.periodicPayout);
+        el('kpi6Sub').textContent = `avg ${formatIndianShort(sim.avgAnnualInterest)}/yr pre-tax`;
+      } else {
+        el('kpi6Label').textContent = 'Avg. Annual Interest';
+        el('kpi6Value').textContent = formatCurrency(sim.avgAnnualInterest);
+        el('kpi6Sub').textContent = `peak yr ${formatIndianShort(sim.peakAnnualInterest)} · TDS ${sim.tdsTriggered ? 'Yes' : 'No'}`;
+      }
+
+      el('splitChartSub').textContent = `Total pre-tax value: ${formatIndianCompact(sim.totalPreTaxProceeds)}`;
+      el('trajectoryChartSub').textContent = sim.mode === 'fd' && !sim.isCumulative
+        ? 'Principal plus cumulative payouts received (net interest & tax drag)'
+        : 'Stacked principal, cumulative net interest, and estimated tax with total balance line';
+    }
+
+    function renderSplitChart(sim) {
+      const palette = getThemePalette();
+      const ctx = el('splitChart').getContext('2d');
+      const total = sim.totalPreTaxProceeds;
+      const hasData = total > 0;
+      const labels = [];
+      const data = [];
+      const colors = [];
+
+      if (!hasData) {
+        labels.push('No Deposit');
+        data.push(1);
+        colors.push(palette.grid);
+      } else {
+        labels.push('Total Invested');
+        data.push(Math.round(sim.totalInvested));
+        colors.push(palette.principal);
+
+        labels.push(sim.totalTax > 0 ? 'Net Interest (Post-Tax)' : 'Total Interest Earned');
+        data.push(Math.round(sim.netInterest));
+        colors.push(palette.interest);
+
+        if (sim.totalTax > 0) {
+          labels.push('Est. Income Tax');
+          data.push(Math.round(sim.totalTax));
+          colors.push(palette.tax);
+        }
+      }
+
+      if (splitChart) splitChart.destroy();
+
+      splitChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data,
+            backgroundColor: colors,
+            borderColor: palette.cardBg,
+            borderWidth: 2,
+            hoverOffset: hasData ? 8 : 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  if (!hasData) return 'Enter a deposit amount';
+                  const value = Number(context.raw) || 0;
+                  const pct = total > 0 ? (value / total) * 100 : 0;
+                  return `${context.label}: ${formatCurrency(value)} (${pct.toFixed(1)}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTrajectoryChart(sim) {
+      const palette = getThemePalette();
+      const ctx = el('trajectoryChart').getContext('2d');
+      const labels = sim.rows.map(r => r.periodMonths === 12 ? `Y${r.year}` : `Y${r.year} (${r.periodMonths}m)`);
+
+      const principalSeries = sim.rows.map(r => Math.round(r.cumulativePrincipal));
+      const netInterestSeries = sim.rows.map(r => Math.round(r.cumulativeNetInterest));
+      const taxSeries = sim.rows.map(r => Math.round(r.cumulativeTax));
+      const totalSeries = sim.rows.map(r => Math.round(r.closing));
+
+      const hasTax = sim.totalTax > 0;
+      const datasets = [
+        {
+          type: 'bar',
+          label: 'Total Invested',
+          data: principalSeries,
+          backgroundColor: palette.principal,
+          pointStyle: 'rectRounded',
+          stack: 'fdrd',
+          order: 2,
+          borderRadius: 0
+        },
+        {
+          type: 'bar',
+          label: hasTax ? 'Cumulative Net Interest' : 'Cumulative Interest',
+          data: netInterestSeries,
+          backgroundColor: palette.interest,
+          pointStyle: 'rectRounded',
+          stack: 'fdrd',
+          order: 2,
+          borderRadius: 0
+        }
+      ];
+
+      if (hasTax) {
+        datasets.push({
+          type: 'bar',
+          label: 'Cumulative Est. Tax',
+          data: taxSeries,
+          backgroundColor: palette.tax,
+          pointStyle: 'rectRounded',
+          stack: 'fdrd',
+          order: 2,
+          borderRadius: 0
+        });
+      }
+
+      datasets.push({
+        type: 'line',
+        label: sim.mode === 'fd' && !sim.isCumulative ? 'Principal + Cum. Payouts' : 'Total Balance',
+        data: totalSeries,
+        borderColor: palette.totalLine,
+        backgroundColor: palette.totalLine,
+        pointStyle: 'line',
+        borderWidth: 2,
+        borderDash: [5, 4],
+        tension: 0.25,
+        pointRadius: 2,
+        pointHoverRadius: 4,
+        fill: false,
+        order: 1
+      });
+
+      if (trajectoryChart) trajectoryChart.destroy();
+
+      trajectoryChart = new Chart(ctx, {
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                usePointStyle: true,
+                boxWidth: 12,
+                boxHeight: 10,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  if (!items.length) return '';
+                  const row = sim.rows[items[0].dataIndex];
+                  return row ? `Year ${row.year} (${row.periodLabel})` : items[0].label;
+                },
+                label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              ticks: {
+                color: palette.textMuted,
+                maxRotation: 45,
+                autoSkip: true,
+                maxTicksLimit: 18,
+                font: { family: 'IBM Plex Mono', size: 11 }
+              },
+              grid: { display: false }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChartColors() {
+      const palette = getThemePalette();
+
+      if (splitChart && lastState) {
+        const hasData = lastState.totalPreTaxProceeds > 0;
+        const colors = [];
+        if (!hasData) {
+          colors.push(palette.grid);
+        } else {
+          colors.push(palette.principal, palette.interest);
+          if (lastState.totalTax > 0) colors.push(palette.tax);
+        }
+        splitChart.data.datasets[0].backgroundColor = colors;
+        splitChart.data.datasets[0].borderColor = palette.cardBg;
+        splitChart.options.plugins.legend.labels.color = palette.textSecondary;
+        splitChart.update();
+      }
+
+      if (trajectoryChart && lastState) {
+        const hasTax = lastState.totalTax > 0;
+        let idx = 0;
+        trajectoryChart.data.datasets[idx++].backgroundColor = palette.principal;
+        trajectoryChart.data.datasets[idx++].backgroundColor = palette.interest;
+        if (hasTax) {
+          trajectoryChart.data.datasets[idx++].backgroundColor = palette.tax;
+        }
+        trajectoryChart.data.datasets[idx].borderColor = palette.totalLine;
+        trajectoryChart.data.datasets[idx].backgroundColor = palette.totalLine;
+        trajectoryChart.options.scales.x.ticks.color = palette.textMuted;
+        trajectoryChart.options.scales.y.ticks.color = palette.textMuted;
+        trajectoryChart.options.scales.y.grid.color = palette.grid;
+        trajectoryChart.options.plugins.legend.labels.color = palette.textSecondary;
+        trajectoryChart.update();
+      }
+    }
+
+    function renderTable(sim) {
+      const isNonCumFd = sim.mode === 'fd' && !sim.isCumulative;
+      el('tableTitle').textContent = sim.mode === 'fd'
+        ? 'Year-by-Year FD Schedule'
+        : 'Year-by-Year RD Schedule';
+      el('tableSub').textContent = isNonCumFd
+        ? `Annual payouts on ${formatCurrency(sim.principal)} principal, estimated tax, cumulative proceeds, and FY 2026–27 TDS check`
+        : 'Opening balance, deposits, interest earned, estimated tax, closing value, and FY 2026–27 TDS check';
+
+      const wrap = el('tableWrap');
+      const thresholdShort = sim.isSenior ? '₹1L' : '₹50k';
+      const thirdColHeader = sim.mode === 'fd' ? 'Principal Added' : 'Deposits';
+      const fourthColHeader = isNonCumFd ? 'Interest Paid Out' : 'Interest Earned';
+      const sixthColHeader = isNonCumFd ? 'Principal + Cum. Int.' : 'Closing Balance';
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Year / Period</th>
+              <th>Opening</th>
+              <th>${thirdColHeader}</th>
+              <th>${fourthColHeader}</th>
+              <th>Est. Tax</th>
+              <th>${sixthColHeader}</th>
+              <th>TDS Status</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      sim.rows.forEach((r, idx) => {
+        const isLast = idx === sim.rows.length - 1;
+        const rowClass = r.tdsTriggered
+          ? ' class="tds-row"'
+          : (isLast ? ' class="milestone-row"' : '');
+        const pillHtml = r.tdsTriggered
+          ? `<span class="status-pill warn">TDS &gt;${thresholdShort}</span>`
+          : (isLast ? '<span class="status-pill accent">Maturity</span>' : '<span class="status-pill">Below Limit</span>');
+
+        html += `
+          <tr${rowClass}>
+            <td>Y${r.year} · ${r.periodLabel}</td>
+            <td>${formatCurrency(r.opening)}</td>
+            <td>${formatCurrency(r.deposit)}</td>
+            <td class="col-interest">${formatCurrency(r.interest)}</td>
+            <td class="col-tax">${formatCurrency(r.tax)}</td>
+            <td class="col-total">${formatCurrency(r.closing)}</td>
+            <td>${pillHtml}</td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    function exportCSV() {
+      if (!lastState || !lastState.rows.length) return;
+      const isNonCumFd = lastState.mode === 'fd' && !lastState.isCumulative;
+      const headers = [
+        'Year',
+        'Period',
+        'Opening (INR)',
+        lastState.mode === 'fd' ? 'Principal Added (INR)' : 'Deposits (INR)',
+        isNonCumFd ? 'Interest Paid Out (INR)' : 'Interest Earned (INR)',
+        'Estimated Tax (INR)',
+        'Net Interest (INR)',
+        isNonCumFd ? 'Principal + Cum Interest (INR)' : 'Closing Balance (INR)',
+        'TDS Triggered'
+      ];
+      const csvRows = [headers.join(',')];
+      lastState.rows.forEach(r => {
+        csvRows.push([
+          r.year,
+          `"${r.periodLabel}"`,
+          Math.round(r.opening),
+          Math.round(r.deposit),
+          Math.round(r.interest),
+          Math.round(r.tax),
+          Math.round(r.netInterest),
+          Math.round(r.closing),
+          r.tdsTriggered ? 'Yes' : 'No'
+        ].join(','));
+      });
+
+      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = lastState.mode === 'fd' ? 'sd-wealth-fd-schedule.csv' : 'sd-wealth-rd-schedule.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function calculate() {
+      renderRuleNote(activeTab);
+      let sim;
+      if (activeTab === 'fd') {
+        updateFDControlsUI();
+        const principal = parseNonNegative('fdPrincipal', FD_DEFAULTS.principal);
+        const baseRatePct = parseNonNegative('fdRate', FD_DEFAULTS.rate);
+        const y = Math.round(parseNonNegative('fdYears', FD_DEFAULTS.years));
+        const m = Math.min(11, Math.round(parseNonNegative('fdMonths', FD_DEFAULTS.months)));
+        const totalMonths = Math.max(1, y * 12 + m);
+        sim = simulateFD({
+          principal,
+          baseRatePct,
+          totalMonths,
+          payoutMode: fdEls.payoutMode.value,
+          compoundingFreq: Number(fdEls.compounding.value) || 4,
+          isSenior: fdEls.senior.checked,
+          taxSlabPct: Number(fdEls.taxSlab.value) || 0,
+          includeCess: fdEls.includeCess.checked
+        });
+      } else {
+        updateRDControlsUI();
+        const monthlyDeposit = parseNonNegative('rdMonthly', RD_DEFAULTS.monthlyDeposit);
+        const baseRatePct = parseNonNegative('rdRate', RD_DEFAULTS.rate);
+        const y = Math.round(parseNonNegative('rdYears', RD_DEFAULTS.years));
+        const m = Math.min(11, Math.round(parseNonNegative('rdMonths', RD_DEFAULTS.months)));
+        const totalMonths = Math.max(3, y * 12 + m);
+        sim = simulateRD({
+          monthlyDeposit,
+          baseRatePct,
+          totalMonths,
+          isSenior: rdEls.senior.checked,
+          taxSlabPct: Number(rdEls.taxSlab.value) || 0,
+          includeCess: rdEls.includeCess.checked
+        });
+      }
+
+      lastState = sim;
+      renderStatus(sim);
+      renderKPIs(sim);
+      renderSplitChart(sim);
+      renderTrajectoryChart(sim);
+      renderTable(sim);
+    }
+
+    function switchTab(nextTab) {
+      if (nextTab !== 'fd' && nextTab !== 'rd') return;
+      activeTab = nextTab;
+      const isFd = nextTab === 'fd';
+      el('tabBtnFd').classList.toggle('active', isFd);
+      el('tabBtnFd').setAttribute('aria-selected', isFd ? 'true' : 'false');
+      el('tabBtnRd').classList.toggle('active', !isFd);
+      el('tabBtnRd').setAttribute('aria-selected', !isFd ? 'true' : 'false');
+      el('panelFd').hidden = !isFd;
+      el('panelRd').hidden = isFd;
+
+      calculate();
+      requestAnimationFrame(() => {
+        if (splitChart) { splitChart.resize(); splitChart.update('none'); }
+        if (trajectoryChart) { trajectoryChart.resize(); trajectoryChart.update('none'); }
+      });
+    }
+
+    function setPairValue(numEl, rangeEl, labelEl, value, formatter) {
+      numEl.value = String(value);
+      const rMin = Number(rangeEl.min);
+      const rMax = Number(rangeEl.max);
+      rangeEl.value = String(Math.min(rMax, Math.max(rMin, value)));
+      updateSliderProgress(rangeEl);
+      labelEl.textContent = formatter(value);
+    }
+
+    function resetFDDefaults() {
+      setPairValue(fdEls.principal, fdEls.principalRange, fdEls.principalVal, FD_DEFAULTS.principal, formatIndianCompact);
+      setPairValue(fdEls.rate, fdEls.rateRange, fdEls.rateVal, FD_DEFAULTS.rate, v => `${Number(v).toFixed(2)}% p.a.`);
+      setPairValue(fdEls.years, fdEls.yearsRange, fdEls.yearsVal, FD_DEFAULTS.years, v => `${v} year${v === 1 ? '' : 's'}`);
+      setPairValue(fdEls.months, fdEls.monthsRange, fdEls.monthsVal, FD_DEFAULTS.months, v => `${v} month${v === 1 ? '' : 's'}`);
+      fdEls.payoutMode.value = FD_DEFAULTS.payoutMode;
+      fdEls.compounding.value = String(FD_DEFAULTS.compounding);
+      fdEls.taxSlab.value = String(FD_DEFAULTS.taxSlab);
+      fdEls.includeCess.checked = FD_DEFAULTS.includeCess;
+      fdEls.senior.checked = FD_DEFAULTS.senior;
+      calculate();
+    }
+
+    function resetRDDefaults() {
+      setPairValue(rdEls.monthly, rdEls.monthlyRange, rdEls.monthlyVal, RD_DEFAULTS.monthlyDeposit, v => `${formatIndianCompact(v)} / mo`);
+      setPairValue(rdEls.rate, rdEls.rateRange, rdEls.rateVal, RD_DEFAULTS.rate, v => `${Number(v).toFixed(2)}% p.a.`);
+      setPairValue(rdEls.years, rdEls.yearsRange, rdEls.yearsVal, RD_DEFAULTS.years, v => `${v} year${v === 1 ? '' : 's'}`);
+      setPairValue(rdEls.months, rdEls.monthsRange, rdEls.monthsVal, RD_DEFAULTS.months, v => `${v} month${v === 1 ? '' : 's'}`);
+      rdEls.taxSlab.value = String(RD_DEFAULTS.taxSlab);
+      rdEls.includeCess.checked = RD_DEFAULTS.includeCess;
+      rdEls.senior.checked = RD_DEFAULTS.senior;
+      calculate();
+    }
+
+    // Bind sliders
+    bindPair(fdEls.principal, fdEls.principalRange, fdEls.principalVal, formatIndianCompact);
+    bindPair(fdEls.rate, fdEls.rateRange, fdEls.rateVal, v => `${Number(v).toFixed(2)}% p.a.`);
+    bindPair(fdEls.years, fdEls.yearsRange, fdEls.yearsVal, v => `${v} year${v === 1 ? '' : 's'}`);
+    bindPair(fdEls.months, fdEls.monthsRange, fdEls.monthsVal, v => `${v} month${v === 1 ? '' : 's'}`);
+
+    bindPair(rdEls.monthly, rdEls.monthlyRange, rdEls.monthlyVal, v => `${formatIndianCompact(v)} / mo`);
+    bindPair(rdEls.rate, rdEls.rateRange, rdEls.rateVal, v => `${Number(v).toFixed(2)}% p.a.`);
+    bindPair(rdEls.years, rdEls.yearsRange, rdEls.yearsVal, v => `${v} year${v === 1 ? '' : 's'}`);
+    bindPair(rdEls.months, rdEls.monthsRange, rdEls.monthsVal, v => `${v} month${v === 1 ? '' : 's'}`);
+
+    // Bind selects & toggles
+    [fdEls.payoutMode, fdEls.compounding, fdEls.taxSlab, fdEls.includeCess, fdEls.senior].forEach(node => {
+      node.addEventListener('change', calculate);
+    });
+    [rdEls.taxSlab, rdEls.includeCess, rdEls.senior].forEach(node => {
+      node.addEventListener('change', calculate);
+    });
+
+    // Tab buttons
+    el('tabBtnFd').addEventListener('click', () => switchTab('fd'));
+    el('tabBtnRd').addEventListener('click', () => switchTab('rd'));
+
+    // Action buttons
+    el('fdCalcBtn').addEventListener('click', calculate);
+    el('fdResetBtn').addEventListener('click', resetFDDefaults);
+    el('rdCalcBtn').addEventListener('click', calculate);
+    el('rdResetBtn').addEventListener('click', resetRDDefaults);
+    el('exportCsvBtn').addEventListener('click', exportCSV);
+
+    // Initial render
+    calculate();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (trajectoryChart) trajectoryChart.update('none');
+        if (splitChart) splitChart.update('none');
+      });
+    }
+  </script>
+</body>
+</html>

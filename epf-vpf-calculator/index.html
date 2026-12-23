@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EPF, VPF &amp; Gratuity Calculator · SD Wealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin></script>
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --bg-input: rgba(255, 255, 255, 0.05);
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --text-primary: #F9FAFB;
+      --text-secondary: #D1D5DB;
+      --text-muted: #9CA3AF;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-light: rgba(255, 255, 255, 0.06);
+      --accent: #10B981;
+      --accent-dark: #047857;
+      --accent-glow: rgba(16, 185, 129, 0.3);
+      --accent-secondary: #06D6A0;
+      --neutral: #9CA3AF;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --body-gradient: radial-gradient(ellipse at 20% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+      --opening-color: #9CA3AF;
+      --emp-color: #06B6D4;
+      --employer-color: #818CF8;
+      --interest-color: #10B981;
+      --total-line-color: #F9FAFB;
+      --taxable-color: #F59E0B;
+      --cap-line-color: #F87171;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #FCD34D;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.45);
+      --danger-text: #FCA5A5;
+      --milestone-bg: rgba(16, 185, 129, 0.12);
+      --milestone-border: rgba(16, 185, 129, 0.4);
+      --milestone-row-bg: rgba(16, 185, 129, 0.07);
+      --warn-row-bg: rgba(245, 158, 11, 0.07);
+    }
+
+    body.light {
+      --bg-primary: #ffffff;
+      --bg-secondary: #F9FAFB;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-input: rgba(0, 0, 0, 0.04);
+      --bg-hover: rgba(17, 24, 39, 0.04);
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --border: rgba(17, 24, 39, 0.1);
+      --border-light: rgba(17, 24, 39, 0.06);
+      --accent: #064E3B;
+      --accent-dark: #047857;
+      --accent-glow: rgba(6, 78, 59, 0.15);
+      --accent-secondary: #10B981;
+      --chart-grid: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --body-gradient: none;
+      --opening-color: #6B7280;
+      --emp-color: #0D9488;
+      --employer-color: #4F46E5;
+      --interest-color: #064E3B;
+      --total-line-color: #111827;
+      --taxable-color: #D97706;
+      --cap-line-color: #DC2626;
+      --warn-bg: rgba(217, 119, 6, 0.09);
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400E;
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.4);
+      --danger-text: #991B1B;
+      --milestone-bg: rgba(6, 78, 59, 0.08);
+      --milestone-border: rgba(6, 78, 59, 0.3);
+      --milestone-row-bg: rgba(6, 78, 59, 0.05);
+      --warn-row-bg: rgba(217, 119, 6, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      background-image: var(--body-gradient);
+      color: var(--text-primary);
+      font-family: 'Work Sans', sans-serif;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .logo-link { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; flex: 1 1 auto; min-width: 0; }
+    .icon-square { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--accent); border-radius: 12px; color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 15px var(--accent-glow); transition: all 0.3s; }
+    .icon-square svg { width: 24px; height: 24px; }
+    .logo-link:hover .icon-square { background: var(--accent); color: #fff; box-shadow: 0 0 20px var(--accent-glow); }
+    .wordmark { font-weight: 600; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-actions, .action-left, .action-right { display: flex; align-items: center; gap: 12px; }
+    .header-actions { flex-shrink: 0; }
+    .home-btn, .theme-toggle, .hamburger-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; text-decoration: none; transition: all 0.3s; }
+    .home-btn svg, .theme-toggle svg, .hamburger-btn svg { width: 20px; height: 20px; }
+    .home-btn:hover, .theme-toggle:hover, .hamburger-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .hamburger-btn { display: none; }
+
+    .layout { max-width: 1440px; margin: 0 auto; padding: 24px 32px; display: flex; gap: 32px; align-items: flex-start; }
+    #shared-sidebar { flex: 0 0 240px; position: sticky; top: 90px; align-self: flex-start; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-link { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+    .sidebar-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link.active { border-color: var(--accent); color: #fff; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link .sidebar-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent); }
+    .sidebar-link .sidebar-icon svg { width: 16px; height: 16px; }
+    .sidebar-link.active .sidebar-icon { color: #fff; }
+    .sidebar-home { font-weight: 600; text-align: center; }
+
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 30; }
+    .drawer-overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; left: -80%; width: 80%; max-width: 300px; height: 100vh; padding: 24px; overflow-y: auto; background: var(--bg-primary); border-right: 1px solid var(--border); z-index: 40; transition: left 0.3s ease; }
+    .drawer.open { left: 0; }
+    .drawer-close { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+    .drawer-close svg { width: 18px; height: 18px; }
+    .drawer .sidebar-link { margin-bottom: 8px; }
+
+    .main-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+    .card { border: 1px solid var(--border); border-radius: 16px; padding: 28px; background: var(--bg-card); backdrop-filter: blur(16px); box-shadow: var(--shadow-card); transition: background 0.3s, border-color 0.3s; }
+    .card-top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+    .card h2 { font: 700 28px 'Cormorant Garamond', serif; margin-bottom: 6px; color: var(--text-primary); }
+    .card-description { color: var(--text-secondary); font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
+    .rule-note { margin: 0 0 24px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg-hover); color: var(--text-secondary); font-size: 12.5px; line-height: 1.55; }
+    .rule-note strong { color: var(--text-primary); }
+
+    /* Tab Switcher */
+    .tab-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-input);
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      font: 600 13.5px 'Work Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .tab-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .tab-btn:hover { color: var(--text-primary); background: var(--bg-hover); }
+    .tab-btn:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .tab-panel[hidden] { display: none; }
+
+    .input-section-title {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-light);
+      margin-top: 6px;
+    }
+    .input-section-title:first-child { margin-top: 0; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px 20px; }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    .field[hidden] { display: none; }
+    .field label { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .label-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font: 500 10.5px 'IBM Plex Mono', monospace;
+      color: var(--accent);
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+    }
+
+    .field-slider-row input[type=number],
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font: 500 14px 'IBM Plex Mono', monospace;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field select {
+      font-family: 'Work Sans', sans-serif;
+      font-size: 13.5px;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 36px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 13px) calc(50% - 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    .field select option {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    .field-slider-row input[type=number]:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .slider-value { min-height: 16px; color: var(--text-muted); font: 500 12px 'IBM Plex Mono', monospace; }
+    .field-hint { color: var(--text-muted); font-size: 11px; line-height: 1.4; }
+    .field-notice {
+      margin-top: 2px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+    .field-notice[hidden] { display: none; }
+
+    /* Segmented toggle for EPF wage basis */
+    .segmented-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+    }
+    .seg-btn {
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-secondary);
+      font: 500 12px 'Work Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .seg-btn:hover { color: var(--text-primary); background: var(--bg-hover); }
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+      font-weight: 600;
+    }
+
+    /* Switch / Checkbox control */
+    .toggle-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .toggle-card:hover { border-color: var(--accent); background: var(--bg-hover); }
+    .toggle-card input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      border-radius: 999px;
+      background: var(--border);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s;
+      border: 1px solid var(--border);
+    }
+    .toggle-card input[type="checkbox"]::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+    .toggle-card input[type="checkbox"]:checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .toggle-card input[type="checkbox"]:checked::after {
+      transform: translateX(16px);
+    }
+    .toggle-card input[type="checkbox"]:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .toggle-card-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .toggle-card-title { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+    .toggle-card-desc { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+    .btn { padding: 11px 20px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font: 600 13.5px 'Work Sans', sans-serif; letter-spacing: 0.02em; cursor: pointer; transition: all 0.25s; }
+    .btn:hover { background: var(--accent-dark); box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-outline { background: transparent; color: var(--accent); }
+    .btn-outline:hover { background: var(--accent); color: #fff; }
+    .btn-sm { padding: 8px 14px; font-size: 12.5px; }
+
+    .status {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent-glow);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .status strong { color: var(--accent); }
+    .status.status-warning {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--text-primary);
+    }
+    .status.status-warning strong { color: var(--warn-text); }
+    .status-note { margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .result-item {
+      padding: 16px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .result-item.highlight { border-color: var(--accent); background: var(--accent-glow); }
+    .result-label { color: var(--text-muted); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 6px; line-height: 1.3; }
+    .result-value { color: var(--accent); font: 600 18px 'IBM Plex Mono', monospace; word-break: break-word; font-variant-numeric: tabular-nums; }
+    .result-value.value-emp { color: var(--emp-color); }
+    .result-value.value-employer { color: var(--employer-color); }
+    .result-value.value-interest { color: var(--interest-color); }
+    .result-value.value-muted { color: var(--text-secondary); }
+    .result-value.value-warn { color: var(--warn-text); }
+    .result-value.value-danger { color: var(--danger-text); }
+    .result-sub { color: var(--text-muted); font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; line-height: 1.35; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .charts-grid-single {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .chart-card h3 {
+      font: 700 20px 'Cormorant Garamond', serif;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+    .chart-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 310px;
+      width: 100%;
+    }
+    .chart-canvas-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .table-container { margin-top: 28px; }
+    .table-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .table-header-row h3 {
+      font: 700 22px 'Cormorant Garamond', serif;
+      color: var(--text-primary);
+    }
+    .table-header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .table-wrap {
+      max-height: 440px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      min-width: 780px;
+    }
+    .table-wrap table.compact-table {
+      min-width: 620px;
+    }
+    .table-wrap thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-secondary);
+      z-index: 2;
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .table-wrap thead th:first-child,
+    .table-wrap tbody td:first-child,
+    .table-wrap thead th:last-child,
+    .table-wrap tbody td:last-child {
+      text-align: left;
+    }
+    .table-wrap table.compact-table thead th:nth-child(2),
+    .table-wrap table.compact-table tbody td:nth-child(2) {
+      text-align: left;
+    }
+    .table-wrap tbody td {
+      text-align: right;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .table-wrap table.compact-table tbody td.formula-cell {
+      white-space: normal;
+      min-width: 200px;
+      font-family: 'Work Sans', sans-serif;
+      font-size: 12px;
+    }
+    .table-wrap tbody td.col-interest {
+      color: var(--interest-color);
+      font-weight: 500;
+    }
+    .table-wrap tbody td.col-total {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .table-wrap tbody tr:hover td { background: var(--bg-hover); }
+    .table-wrap tbody tr.milestone-row td { background: var(--milestone-row-bg); }
+    .table-wrap tbody tr.warn-row td { background: var(--warn-row-bg); }
+    .milestone-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font: 500 10px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.03em;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: var(--bg-input);
+      white-space: nowrap;
+    }
+    .milestone-pill.accent {
+      border-color: var(--milestone-border);
+      background: var(--milestone-bg);
+      color: var(--accent);
+    }
+    .milestone-pill.solid {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+    .milestone-pill.warn {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .milestone-pill.danger {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 980px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 16px; flex-direction: column; align-items: stretch; gap: 12px; }
+      .logo-link { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+      .wordmark { white-space: normal; font-size: 14px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .action-left { order: 0; }
+      .action-right { order: 1; }
+      .hamburger-btn { display: flex; }
+      .layout { flex-direction: column; padding: 16px; gap: 16px; }
+      #shared-sidebar { display: none; }
+      .main-content { width: 100%; }
+      .card { padding: 16px; }
+      .tab-bar { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+      .tab-btn { justify-content: center; padding: 10px 12px; font-size: 13px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
+      .chart-canvas-wrap { height: 260px; }
+    }
+  </style>
+  <link rel="stylesheet" href="../shared-theme.css" />
+</head>
+<body>
+  <header class="header">
+    <a href="../index.html" class="logo-link">
+      <div class="icon-square">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+      </div>
+      <p class="wordmark">SD Wealth · EPF, VPF &amp; Gratuity</p>
+      <span class="system-time" id="systemTime" aria-live="polite"></span>
+    </a>
+    <div class="header-actions">
+      <div class="action-left">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+      </div>
+      <div class="action-right">
+        <a href="../index.html" class="home-btn" aria-label="Home">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        </a>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open navigation menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <div class="drawer" id="mobileDrawer"></div>
+
+  <div class="layout">
+    <aside id="shared-sidebar" aria-label="Calculator navigation"></aside>
+    <main class="main-content">
+      <div class="card">
+        <div class="card-top-row">
+          <div>
+            <h2>EPF, VPF &amp; Gratuity Calculator</h2>
+            <p class="card-description">Estimate your retirement EPF + VPF corpus with exact monthly running-balance interest, EPS diversion, and taxable-interest caps — or compute your statutory Gratuity payout and tax exemption.</p>
+          </div>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="Calculator mode">
+          <button type="button" class="tab-btn active" id="tabBtnEpf" role="tab" aria-selected="true" aria-controls="panelEpf" tabindex="0">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
+            <span>EPF &amp; VPF</span>
+          </button>
+          <button type="button" class="tab-btn" id="tabBtnGratuity" role="tab" aria-selected="false" aria-controls="panelGratuity" tabindex="-1">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span>Gratuity</span>
+          </button>
+        </div>
+
+        <!-- ==================== TAB 1: EPF & VPF ==================== -->
+        <section class="tab-panel" id="panelEpf" role="tabpanel" aria-labelledby="tabBtnEpf">
+          <div class="rule-note">
+            <strong>EPFO Rules (FY 2025–26 / 2026–27):</strong> Latest notified EPF interest rate is <strong>8.25% p.a.</strong> (computed on monthly running balance, credited annually at FY end). Employer's EPS share is <strong>8.33%</strong> of min(EPF wage, ₹15,000), capped at <strong>₹1,250/month</strong> (stops at age 58). Under Rule 9D, interest on employee + VPF contributions exceeding <strong>₹2,50,000/FY</strong> (₹5L/FY if no employer share) is taxable at your slab rate. Combined employer contributions to EPF + NPS + Superannuation above <strong>₹7,50,000/FY</strong> are taxable as perquisite.
+          </div>
+
+          <div class="form-grid">
+            <div class="input-section-title">Career &amp; Salary Profile</div>
+
+            <div class="field">
+              <label for="epfCurrentAge">Current Age (Years)</label>
+              <div class="field-slider-row">
+                <input type="number" id="epfCurrentAge" value="30" min="18" max="59" step="1" />
+                <span class="slider-value" id="epfCurrentAgeValue">30 yrs</span>
+                <input type="range" id="epfCurrentAgeRange" min="18" max="59" value="30" step="1" aria-label="Current age slider" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="epfRetirementAge">Retirement Age (Years)</label>
+              <div class="field-slider-row">
+                <input type="number" id="epfRetirementAge" value="58" min="30" max="65" step="1" />
+                <span class="slider-value" id="epfRetirementAgeValue">58 yrs (28 yrs left)</span>
+                <input type="range" id="epfRetirementAgeRange" min="30" max="65" value="58" step="1" aria-label="Retirement age slider" />
+              </div>
+              <div class="field-notice" id="epfAgeNotice" hidden></div>
+            </div>
+
+            <div class="field">
+              <label for="epfMonthlyBasic">Monthly Basic Salary + DA (₹)</label>
+              <div class="field-slider-row">
+                <input type="number" id="epfMonthlyBasic" value="60000" min="5000" max="1000000" step="1000" />
+                <span class="slider-value" id="epfMonthlyBasicValue">₹60.0 K / mo</span>
+                <input type="range" id="epfMonthlyBasicRange" min="5000" max="1000000" value="60000" step="1000" aria-label="Monthly basic salary plus DA slider" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="epfSalaryHike">Annual Salary Hike (%)</label>
+              <div class="field-slider-row">
+                <input type="number" id="epfSalaryHike" value="7.0" min="0" max="25" step="0.5" />
+                <span class="slider-value" id="epfSalaryHikeValue">7.0% / yr</span>
+                <input type="range" id="epfSalaryHikeRange" min="0" max="25" value="7.0" step="0.5" aria-label="Annual salary hike slider" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="epfExistingBalance">Existing EPF Balance (₹)</label>
+              <div class="field-slider-row">
+                <input type="number" id="epfExistingBalance" value="500000" min="0" max="100000000" step="10000" />
+                <span class="slider-value" id="epfExistingBalanceValue">5.00 Lakh</span>
+                <input type="range" id="epfExistingBalanceRange" min="0" max="100000000" value="500000" step="10000" aria-label="Existing EPF balance slider" />
+              </div>
+              <span class="field-hint">Current passbook balance (exempt bucket assumed).</span>
+            </div>
+
+            <div class="field">
+              <label for="epfRate">
+                <span>EPF Interest Rate (% p.a.)</span>
+                <span class="label-pill">EPFO 8.25%</span>
+              </label>
+              <div class="field-slider-row">
+                <input type="number" id="epfRate" value="8.25" min="4.0" max="12.0" step="0.05" />
+                <span class="slider-value" id="epfRateValue">8.25% p.a.</span>
+                <input type="range" id="epfRateRange" min="4.0" max="12.0" value="8.25" step="0.05" aria-label="EPF interest rate slider" />
+              </div>
+              <span class="field-hint">Latest notified EPFO rate (reviewed annually).</span>
+            </div>
+
+            <div class="input-section-title">Contribution &amp; Tax Settings</div>
+
+            <div class="field">
+              <label>Employee &amp; Employer EPF Wage Basis</label>
+              <div class="segmented-toggle" role="group" aria-label="EPF wage basis">
+                <button type="button" class="seg-btn active" id="basisActualBtn" data-basis="actual" aria-pressed="true">Actual Basic<br /><small>12% of Basic+DA</small></button>
+                <button type="button" class="seg-btn" id="basisCappedBtn" data-basis="capped" aria-pressed="false">Statutory Cap<br /><small>₹1,800 / mo max</small></button>
+              </div>
+              <span class="field-hint" id="basisHint">Both employee &amp; employer contribute 12% of full Basic+DA (minus EPS).</span>
+            </div>
+
+            <div class="field">
+              <label for="epfVpfPct">
+                <span>VPF Extra Contribution (% of Basic+DA)</span>
+                <span class="label-pill">Voluntary</span>
+              </label>
+              <div class="field-slider-row">
+                <input type="number" id="epfVpfPct" value="0" min="0" max="88" step="1" />
+                <span class="slider-value" id="epfVpfPctValue">0% (₹0 / mo)</span>
+                <input type="range" id="epfVpfPctRange" min="0" max="88" value="0" step="1" aria-label="VPF extra contribution percentage slider" />
+              </div>
+              <span class="field-hint">Optional employee-only boost; counts toward ₹2.5L/FY tax-free interest cap.</span>
+            </div>
+
+            <div class="field">
+              <label for="epfEpsToggle">EPS Membership (Pension Diversion)</label>
+              <label class="toggle-card" for="epfEpsToggle">
+                <input type="checkbox" id="epfEpsToggle" checked />
+                <span class="toggle-card-copy">
+                  <span class="toggle-card-title">Enrolled in EPS-95</span>
+                  <span class="toggle-card-desc">8.33% of min(Basic, ₹15k) = max ₹1,250/mo goes to EPS; balance employer share to EPF. Uncheck if joined post-Sep 2014 above ₹15k.</span>
+                </span>
+              </label>
+            </div>
+
+            <div class="field">
+              <label for="epfTaxSlab">Marginal Income Tax Slab (%)</label>
+              <select id="epfTaxSlab" aria-label="Marginal income tax slab">
+                <option value="0">0% (Below basic exemption / Rebate)</option>
+                <option value="5">5%</option>
+                <option value="10">10%</option>
+                <option value="15">15%</option>
+                <option value="20">20%</option>
+                <option value="25">25%</option>
+                <option value="30" selected>30% (Default — High bracket)</option>
+              </select>
+              <span class="field-hint">Used to estimate annual tax drag on interest earned on employee+VPF &gt; ₹2.5L/FY (excl. surcharge &amp; cess).</span>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button class="btn" id="epfCalcBtn" type="button">Recalculate</button>
+            <button class="btn btn-outline" id="epfResetBtn" type="button">Reset Defaults</button>
+          </div>
+
+          <div class="status" id="epfStatus" role="status" aria-live="polite"></div>
+
+          <div class="results-grid">
+            <div class="result-item highlight">
+              <div class="result-label">EPF + VPF Corpus at Retirement</div>
+              <div class="result-value" id="kpiEpfCorpus">₹0</div>
+              <div class="result-sub" id="kpiEpfCorpusSub">at age 58</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Existing + Employee / VPF</div>
+              <div class="result-value value-emp" id="kpiEpfEmpTotal">₹0</div>
+              <div class="result-sub" id="kpiEpfEmpSub">your contributions + opening</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Employer EPF Contributed</div>
+              <div class="result-value value-employer" id="kpiEpfErTotal">₹0</div>
+              <div class="result-sub" id="kpiEpfErSub">after EPS diversion</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Total Interest Earned</div>
+              <div class="result-value value-interest" id="kpiEpfInterest">₹0</div>
+              <div class="result-sub" id="kpiEpfInterestSub">annual FY-end credit</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Total EPS Diverted</div>
+              <div class="result-value value-muted" id="kpiEpfEps">₹0</div>
+              <div class="result-sub" id="kpiEpfEpsSub">non-EPF pension pool</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Est. Taxable Interest (&gt;₹2.5L/yr)</div>
+              <div class="result-value" id="kpiEpfTaxable">₹0</div>
+              <div class="result-sub" id="kpiEpfTaxableSub">fully tax-free bucket</div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="chart-card">
+              <h3>Corpus Composition</h3>
+              <p class="chart-sub" id="epfSplitSub">Breakdown of EPF + VPF retirement corpus</p>
+              <div class="chart-canvas-wrap">
+                <canvas id="epfSplitChart" aria-label="EPF and VPF corpus composition doughnut chart"></canvas>
+              </div>
+            </div>
+            <div class="chart-card">
+              <h3>Year-by-Year Growth Trajectory</h3>
+              <p class="chart-sub">Stacked principal components and cumulative interest with total balance line</p>
+              <div class="chart-canvas-wrap">
+                <canvas id="epfTrajectoryChart" aria-label="EPF and VPF year-by-year growth trajectory chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <div class="table-header-row">
+              <div>
+                <h3>Financial Year Passbook Projection</h3>
+                <p class="table-header-sub">Monthly running-balance interest credited annually at FY end · Separate Exempt &amp; Taxable (&gt;₹2.5L/yr) buckets</p>
+              </div>
+              <button class="btn btn-outline btn-sm" id="epfExportCsvBtn" type="button">Export CSV</button>
+            </div>
+            <div class="table-wrap" id="epfTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: GRATUITY ==================== -->
+        <section class="tab-panel" id="panelGratuity" role="tabpanel" aria-labelledby="tabBtnGratuity" hidden>
+          <div class="rule-note">
+            <strong>Payment of Gratuity Act &amp; Tax Rules (FY 2025–26 / 2026–27):</strong> Minimum <strong>5 years of continuous service</strong> is normally required (except death/disablement, or <strong>1 year for fixed-term employees</strong> under the Code on Social Security). Tax exemption ceiling under Sec 10(10) is <strong>₹20,00,000 lifetime</strong> for Private/PSU employees (applicable in <strong>both Old &amp; New Regimes</strong>). Central Government employees are <strong>100% tax-exempt</strong> with a <strong>₹25,00,000</strong> retirement payout cap.
+          </div>
+
+          <div class="form-grid">
+            <div class="input-section-title">Gratuity Parameters</div>
+
+            <div class="field field-wide">
+              <label for="gratCategory">Employee Category</label>
+              <select id="gratCategory" aria-label="Employee category for gratuity">
+                <option value="covered" selected>Private / PSU — Covered under Payment of Gratuity Act (Basic+DA × 15 × Yrs ÷ 26)</option>
+                <option value="not-covered">Private — Not Covered under the Act (Basic+DA × 0.5 × Completed Yrs)</option>
+                <option value="govt">Government Employee (Basic+DA × 0.25 × Completed 6-Month Periods · ₹25L Cap)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="gratSalary">Last Drawn Monthly Basic + DA (₹)</label>
+              <div class="field-slider-row">
+                <input type="number" id="gratSalary" value="80000" min="5000" max="2000000" step="1000" />
+                <span class="slider-value" id="gratSalaryValue">₹80.0 K / mo</span>
+                <input type="range" id="gratSalaryRange" min="5000" max="2000000" value="80000" step="1000" aria-label="Last drawn monthly basic plus DA slider" />
+              </div>
+              <span class="field-hint">Basic salary plus Dearness Allowance (excludes HRA, bonus, allowances).</span>
+            </div>
+
+            <div class="field">
+              <label for="gratYears">Completed Years of Service</label>
+              <div class="field-slider-row">
+                <input type="number" id="gratYears" value="10" min="0" max="45" step="1" />
+                <span class="slider-value" id="gratYearsValue">10 yrs</span>
+                <input type="range" id="gratYearsRange" min="0" max="45" value="10" step="1" aria-label="Completed years of service slider" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="gratMonths">Additional Months of Service</label>
+              <div class="field-slider-row">
+                <input type="number" id="gratMonths" value="7" min="0" max="11" step="1" />
+                <span class="slider-value" id="gratMonthsValue">7 mos</span>
+                <input type="range" id="gratMonthsRange" min="0" max="11" value="7" step="1" aria-label="Additional months of service slider" />
+              </div>
+              <span class="field-hint" id="gratMonthsHint">&ge; 6 extra months round up to the next full year under the Act.</span>
+            </div>
+
+            <div class="field">
+              <label for="gratPrevExempt">
+                <span>Previous Exempt Gratuity Claimed (₹)</span>
+                <span class="label-pill">₹20L Lifetime</span>
+              </label>
+              <div class="field-slider-row">
+                <input type="number" id="gratPrevExempt" value="0" min="0" max="2000000" step="10000" />
+                <span class="slider-value" id="gratPrevExemptValue">₹0 claimed</span>
+                <input type="range" id="gratPrevExemptRange" min="0" max="2000000" value="0" step="10000" aria-label="Previous exempt gratuity claimed slider" />
+              </div>
+              <span class="field-hint" id="gratPrevHint">Applies to Private / PSU ₹20L lifetime tax-exemption ceiling only.</span>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button class="btn" id="gratCalcBtn" type="button">Recalculate</button>
+            <button class="btn btn-outline" id="gratResetBtn" type="button">Reset Defaults</button>
+          </div>
+
+          <div class="status" id="gratStatus" role="status" aria-live="polite"></div>
+
+          <div class="results-grid">
+            <div class="result-item highlight">
+              <div class="result-label">Gratuity Payable</div>
+              <div class="result-value" id="kpiGratPayable">₹0</div>
+              <div class="result-sub" id="kpiGratPayableSub">statutory formula</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Tax-Exempt Amount</div>
+              <div class="result-value value-interest" id="kpiGratExempt">₹0</div>
+              <div class="result-sub" id="kpiGratExemptSub">u/s 10(10) · both regimes</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Taxable Excess</div>
+              <div class="result-value" id="kpiGratTaxable">₹0</div>
+              <div class="result-sub" id="kpiGratTaxableSub">taxed at slab rate</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label" id="kpiGratCountLabel">Years Counted</div>
+              <div class="result-value value-emp" id="kpiGratCount">0 yrs</div>
+              <div class="result-sub" id="kpiGratCountSub">after rounding rule</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Remaining Lifetime Exemption</div>
+              <div class="result-value value-muted" id="kpiGratRemaining">₹20,00,000</div>
+              <div class="result-sub" id="kpiGratRemainingSub">after this claim</div>
+            </div>
+          </div>
+
+          <div class="charts-grid-single">
+            <div class="chart-card">
+              <h3>Gratuity Projection by Tenure (5–30 Years)</h3>
+              <p class="chart-sub" id="gratChartSub">Tax-exempt vs. taxable gratuity at your current Basic + DA with statutory exemption ceiling line</p>
+              <div class="chart-canvas-wrap">
+                <canvas id="gratProjectionChart" aria-label="Gratuity projection bar chart across 5 to 30 years"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <div class="table-header-row">
+              <div>
+                <h3>Formula Comparison (Same Salary &amp; Tenure)</h3>
+                <p class="table-header-sub">Side-by-side comparison across Covered, Not Covered, and Government employee categories</p>
+              </div>
+            </div>
+            <div class="table-wrap" id="gratCompareWrap"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">Projections assume constant interest rate &amp; current FY 2025–26 / 2026–27 statutory limits; confirm passbook and HR policy specifics. · SD Wealth · Private Office</footer>
+
+  <script src="../shared-nav.js"></script>
+  <script>
+    // Mark all numeric inputs before initSharedClock() so shared-nav.js does not inject duplicate amount-words labels.
+    document.querySelectorAll('input[type="number"]').forEach((input) => {
+      input.dataset.amountWordsReady = 'true';
+    });
+
+    injectSharedSidebar('epfvpf', '../');
+    injectMobileDrawer('epfvpf', '../');
+    initSharedClock();
+
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', () => toggleMobileDrawer());
+    if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => toggleMobileDrawer(true));
+    if (drawerOverlay) drawerOverlay.addEventListener('click', () => toggleMobileDrawer(true));
+  </script>
+
+  <script>
+    // ==================== STATUTORY CONSTANTS ====================
+    const EPF_STATUTORY_WAGE_CAP = 15000;
+    const EPF_RATE_PCT = 0.12;
+    const EPS_RATE_PCT = 0.0833;
+    const EPS_MONTHLY_CAP = 1250;
+    const EPS_AGE_LIMIT = 58;
+    const EPF_TAXABLE_EMP_CAP = 250000;
+    const EPF_EMPLOYER_CAP = 750000;
+
+    const GRATUITY_PRIVATE_EXEMPTION_CAP = 2000000;
+    const GRATUITY_GOVT_PAYOUT_CAP = 2500000;
+    const GRATUITY_MIN_YEARS = 5;
+    const GRATUITY_PROJECTION_YEARS = [5, 10, 15, 20, 25, 30];
+
+    const EPF_DEFAULTS = {
+      currentAge: 30,
+      retirementAge: 58,
+      monthlyBasic: 60000,
+      salaryHike: 7.0,
+      existingBalance: 500000,
+      wageBasis: 'actual',
+      vpfPct: 0,
+      ratePct: 8.25,
+      epsEnrolled: true,
+      taxSlabPct: 30
+    };
+
+    const GRAT_DEFAULTS = {
+      category: 'covered',
+      salary: 80000,
+      years: 10,
+      months: 7,
+      prevExempt: 0
+    };
+
+    // ==================== THEME SETUP ====================
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    const savedTheme = localStorage.getItem('sd-wealth-theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      sunIcon.style.display = 'none';
+      moonIcon.style.display = 'block';
+    }
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      localStorage.setItem('sd-wealth-theme', isLight ? 'light' : 'dark');
+      sunIcon.style.display = isLight ? 'none' : 'block';
+      moonIcon.style.display = isLight ? 'block' : 'none';
+      updateChartColors();
+    });
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function getThemePalette() {
+      const isLight = document.body.classList.contains('light');
+      return {
+        opening: isLight ? '#6B7280' : '#9CA3AF',
+        emp: isLight ? '#0D9488' : '#06B6D4',
+        employer: isLight ? '#4F46E5' : '#818CF8',
+        interest: isLight ? '#064E3B' : '#10B981',
+        totalLine: isLight ? '#111827' : '#F9FAFB',
+        taxable: isLight ? '#D97706' : '#F59E0B',
+        capLine: isLight ? '#DC2626' : '#F87171',
+        textMuted: getCSSVar('--text-muted') || (isLight ? '#6B7280' : '#9CA3AF'),
+        textSecondary: getCSSVar('--text-secondary') || (isLight ? '#4B5563' : '#D1D5DB'),
+        grid: getCSSVar('--chart-grid') || (isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)'),
+        cardBg: isLight ? '#FFFFFF' : '#111827'
+      };
+    }
+
+    // ==================== FORMATTERS ====================
+    function getCurrentFYStart() {
+      const now = new Date();
+      return now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+    }
+
+    function formatFY(fyStartYear) {
+      const nextTwo = String((fyStartYear + 1) % 100).padStart(2, '0');
+      return `FY ${fyStartYear}–${nextTwo}`;
+    }
+
+    function formatIndianCompact(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return (amount / 10000000).toFixed(2) + ' Crore';
+      if (abs >= 100000) return (amount / 100000).toFixed(2) + ' Lakh';
+      if (abs >= 1000) return (amount / 1000).toFixed(1) + ' Thousand';
+      return Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatIndianShort(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '₹0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return '₹' + (amount / 10000000).toFixed(2) + ' Cr';
+      if (abs >= 100000) return '₹' + (amount / 100000).toFixed(2) + ' L';
+      if (abs >= 1000) return '₹' + (amount / 1000).toFixed(1) + ' K';
+      return '₹' + Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatCurrency(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '₹0';
+      const sign = num < 0 ? '-' : '';
+      return sign + '₹' + Math.round(Math.abs(num)).toLocaleString('en-IN');
+    }
+
+    function parseNonNegative(id, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const raw = el.value.trim();
+      if (raw === '') return 0;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.max(0, num);
+    }
+
+    function updateSliderProgress(rangeInput) {
+      const min = Number(rangeInput.min) || 0;
+      const max = Number(rangeInput.max) || 100;
+      const val = Number(rangeInput.value);
+      const clamped = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
+      const pct = max > min ? ((clamped - min) / (max - min)) * 100 : 0;
+      rangeInput.style.setProperty('--slider-progress', pct.toFixed(2) + '%');
+    }
+
+    function bindGenericPair(numEl, rangeEl, labelEl, formatter, onChange) {
+      const syncFromNumber = () => {
+        const raw = numEl.value.trim();
+        const num = raw === '' ? 0 : Number(raw);
+        if (!Number.isFinite(num)) return;
+        const rMin = Number(rangeEl.min);
+        const rMax = Number(rangeEl.max);
+        rangeEl.value = String(Math.min(rMax, Math.max(rMin, num)));
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(Math.max(0, num));
+        onChange();
+      };
+      const syncFromRange = () => {
+        numEl.value = rangeEl.value;
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(Number(rangeEl.value));
+        onChange();
+      };
+      numEl.addEventListener('input', syncFromNumber);
+      rangeEl.addEventListener('input', syncFromRange);
+      updateSliderProgress(rangeEl);
+      labelEl.textContent = formatter(Number(numEl.value));
+    }
+
+    // ==================== PURE CALCULATION ENGINES ====================
+    /**
+     * Exact monthly EPFO running-balance simulation with annual FY-end interest credit
+     * and separate Rule 9D Exempt vs. Taxable (>₹2,50,000/yr employee+VPF) buckets.
+     */
+    function simulateEPF({
+      currentAge,
+      retirementAge,
+      monthlyBasic,
+      salaryHikePct,
+      existingBalance,
+      wageBasis,
+      vpfPct,
+      ratePct,
+      epsEnrolled,
+      taxSlabPct,
+      startFY
+    }) {
+      const curAge = Math.max(18, Math.round(Number.isFinite(currentAge) ? currentAge : EPF_DEFAULTS.currentAge));
+      const retAge = Math.max(0, Math.round(Number.isFinite(retirementAge) ? retirementAge : EPF_DEFAULTS.retirementAge));
+      const baseBasic = Math.max(0, Number.isFinite(monthlyBasic) ? monthlyBasic : 0);
+      const hikePct = Math.max(0, Number.isFinite(salaryHikePct) ? salaryHikePct : 0);
+      const openingInit = Math.max(0, Number.isFinite(existingBalance) ? existingBalance : 0);
+      const rate = Math.max(0, Number.isFinite(ratePct) ? ratePct : 0);
+      const monthlyRate = (rate / 100) / 12;
+      const vpfRate = Math.max(0, Math.min(100, Number.isFinite(vpfPct) ? vpfPct : 0)) / 100;
+      const slabRate = Math.max(0, Math.min(100, Number.isFinite(taxSlabPct) ? taxSlabPct : 0)) / 100;
+      const fy0 = Number.isFinite(startFY) ? startFY : getCurrentFYStart();
+      const years = Math.max(0, retAge - curAge);
+
+      let exemptBal = openingInit;
+      let taxableBal = 0;
+
+      let totalEmpEPF = 0;
+      let totalVPF = 0;
+      let totalErEPF = 0;
+      let totalEPS = 0;
+      let totalExemptInterest = 0;
+      let totalTaxableInterest = 0;
+      let firstTaxableYear = null;
+      let firstEmployerCapYear = null;
+      let year1Excess = 0;
+
+      const rows = [];
+
+      for (let y = 1; y <= years; y++) {
+        const ageStart = curAge + y - 1;
+        const fy = formatFY(fy0 + y - 1);
+        const fyMonthlyBasic = baseBasic * Math.pow(1 + hikePct / 100, y - 1);
+        const epfWage = wageBasis === 'capped'
+          ? Math.min(fyMonthlyBasic, EPF_STATUTORY_WAGE_CAP)
+          : fyMonthlyBasic;
+
+        const empEPFMonthly = epfWage * EPF_RATE_PCT;
+        const vpfMonthly = fyMonthlyBasic * vpfRate;
+        const empTotalMonthly = empEPFMonthly + vpfMonthly;
+        const erTotalMonthly = epfWage * EPF_RATE_PCT;
+        const epsActive = Boolean(epsEnrolled) && ageStart < EPS_AGE_LIMIT;
+        const epsMonthly = epsActive
+          ? Math.min(EPS_MONTHLY_CAP, Math.round(Math.min(epfWage, EPF_STATUTORY_WAGE_CAP) * EPS_RATE_PCT))
+          : 0;
+        const erEPFMonthly = Math.max(0, erTotalMonthly - epsMonthly);
+
+        let fyEmpContributed = 0;
+        let fyEmpEPF = 0;
+        let fyVPF = 0;
+        let fyErEPF = 0;
+        let fyEPS = 0;
+        let fyExemptEmp = 0;
+        let fyTaxableEmp = 0;
+        let fyExemptInterest = 0;
+        let fyTaxableInterest = 0;
+
+        for (let m = 1; m <= 12; m++) {
+          const remainingExempt = Math.max(0, EPF_TAXABLE_EMP_CAP - fyEmpContributed);
+          const exemptEmpThisMonth = Math.min(empTotalMonthly, remainingExempt);
+          const taxableEmpThisMonth = Math.max(0, empTotalMonthly - exemptEmpThisMonth);
+
+          fyEmpContributed += empTotalMonthly;
+          fyEmpEPF += empEPFMonthly;
+          fyVPF += vpfMonthly;
+          fyErEPF += erEPFMonthly;
+          fyEPS += epsMonthly;
+          fyExemptEmp += exemptEmpThisMonth;
+          fyTaxableEmp += taxableEmpThisMonth;
+
+          exemptBal += exemptEmpThisMonth + erEPFMonthly;
+          taxableBal += taxableEmpThisMonth;
+
+          fyExemptInterest += exemptBal * monthlyRate;
+          fyTaxableInterest += taxableBal * monthlyRate;
+        }
+
+        // EPFO credits accrued interest once at FY end (31 March).
+        exemptBal += fyExemptInterest;
+        taxableBal += fyTaxableInterest;
+
+        const fyTotalInterest = fyExemptInterest + fyTaxableInterest;
+        const fyTaxOnInterest = fyTaxableInterest * slabRate;
+        const closingBal = exemptBal + taxableBal;
+        const over25L = fyEmpContributed > EPF_TAXABLE_EMP_CAP + 0.01;
+        const over75L = fyErEPF > EPF_EMPLOYER_CAP + 0.01;
+
+        if (y === 1) {
+          year1Excess = Math.max(0, fyEmpContributed - EPF_TAXABLE_EMP_CAP);
+        }
+        if (over25L && firstTaxableYear === null) firstTaxableYear = { year: y, fy, age: ageStart };
+        if (over75L && firstEmployerCapYear === null) firstEmployerCapYear = { year: y, fy, age: ageStart };
+
+        totalEmpEPF += fyEmpEPF;
+        totalVPF += fyVPF;
+        totalErEPF += fyErEPF;
+        totalEPS += fyEPS;
+        totalExemptInterest += fyExemptInterest;
+        totalTaxableInterest += fyTaxableInterest;
+
+        rows.push({
+          year: y,
+          age: ageStart,
+          ageEnd: ageStart + 1,
+          fy,
+          monthlyBasic: fyMonthlyBasic,
+          epfWage,
+          empEPF: fyEmpEPF,
+          vpf: fyVPF,
+          empPlusVpf: fyEmpContributed,
+          exemptEmp: fyExemptEmp,
+          taxableEmp: fyTaxableEmp,
+          erEPF: fyErEPF,
+          eps: fyEPS,
+          exemptInterest: fyExemptInterest,
+          taxableInterest: fyTaxableInterest,
+          interest: fyTotalInterest,
+          taxOnInterest: fyTaxOnInterest,
+          exemptClosing: exemptBal,
+          taxableClosing: taxableBal,
+          closingBalance: closingBal,
+          cumulativeEmpVPF: totalEmpEPF + totalVPF,
+          cumulativeErEPF: totalErEPF,
+          cumulativeInterest: totalExemptInterest + totalTaxableInterest,
+          over25L,
+          over75L
+        });
+      }
+
+      const totalEmpVPF = totalEmpEPF + totalVPF;
+      const totalInterest = totalExemptInterest + totalTaxableInterest;
+      const finalCorpus = exemptBal + taxableBal;
+      const totalTaxDrag = totalTaxableInterest * slabRate;
+
+      // EPS-95 estimated monthly pension (standard formula: Pensionable Salary × Years / 70, min 10 yrs service)
+      const epsEligibleYears = rows.filter(r => r.eps > 0).length;
+      const epsAvgMonthlyPension = (epsEnrolled && epsEligibleYears >= 10)
+        ? Math.min(7500, Math.round((EPF_STATUTORY_WAGE_CAP * Math.min(35, epsEligibleYears)) / 70))
+        : 0;
+
+      return {
+        years,
+        curAge,
+        retAge,
+        openingInit,
+        totalEmpEPF,
+        totalVPF,
+        totalEmpVPF,
+        totalErEPF,
+        totalEPS,
+        totalExemptInterest,
+        totalTaxableInterest,
+        totalInterest,
+        totalTaxDrag,
+        exemptFinalBal: exemptBal,
+        taxableFinalBal: taxableBal,
+        finalCorpus,
+        netOfTaxCorpus: finalCorpus - totalTaxDrag,
+        firstTaxableYear,
+        firstEmployerCapYear,
+        year1Excess,
+        year1EmpPlusVpf: rows.length ? rows[0].empPlusVpf : 0,
+        epsEligibleYears,
+        epsAvgMonthlyPension,
+        anyOver25L: firstTaxableYear !== null,
+        anyOver75L: firstEmployerCapYear !== null,
+        rows
+      };
+    }
+
+    /**
+     * Exact Statutory Gratuity Calculation for Covered, Not Covered, and Government categories.
+     */
+    function calculateGratuity({ category, salary, years, months, prevExempt }) {
+      const sal = Math.max(0, Number.isFinite(salary) ? salary : 0);
+      const yrs = Math.max(0, Math.floor(Number.isFinite(years) ? years : 0));
+      const mos = Math.max(0, Math.min(11, Math.floor(Number.isFinite(months) ? months : 0)));
+      const prev = Math.max(0, Number.isFinite(prevExempt) ? prevExempt : 0);
+
+      const isEligible = yrs >= GRATUITY_MIN_YEARS;
+      const roundedYearsCovered = mos >= 6 ? yrs + 1 : yrs;
+      const completedSixMonthPeriods = yrs * 2 + (mos >= 6 ? 1 : 0);
+
+      let rawPayable = 0;
+      let payable = 0;
+      let cappedByGovtLimit = false;
+      let taxExempt = 0;
+      let taxableExcess = 0;
+      let remainingExemptionBefore = 0;
+      let remainingExemptionAfter = 0;
+      let countedLabel = '';
+      let countedSub = '';
+      let roundingNote = '';
+      let formulaDesc = '';
+      let capLineValue = GRATUITY_PRIVATE_EXEMPTION_CAP;
+
+      if (category === 'covered') {
+        rawPayable = (sal * 15 * roundedYearsCovered) / 26;
+        payable = Math.round(rawPayable);
+        remainingExemptionBefore = Math.max(0, GRATUITY_PRIVATE_EXEMPTION_CAP - prev);
+        taxExempt = Math.min(payable, remainingExemptionBefore);
+        taxableExcess = Math.max(0, payable - taxExempt);
+        remainingExemptionAfter = Math.max(0, remainingExemptionBefore - taxExempt);
+        countedLabel = `${roundedYearsCovered} ${roundedYearsCovered === 1 ? 'yr' : 'yrs'}`;
+        countedSub = mos >= 6 ? `${yrs}y ${mos}m rounded up` : `${yrs}y ${mos}m (no round-up)`;
+        roundingNote = mos >= 6
+          ? `Because additional months (${mos}m) are ≥ 6, service is rounded UP from ${yrs}y ${mos}m to <strong>${roundedYearsCovered} years</strong>.`
+          : `Because additional months (${mos}m) are &lt; 6, service stays at <strong>${roundedYearsCovered} years</strong>.`;
+        formulaDesc = '(Basic+DA × 15 × rounded yrs) ÷ 26';
+        capLineValue = remainingExemptionBefore;
+      } else if (category === 'not-covered') {
+        rawPayable = sal * 0.5 * yrs;
+        payable = Math.round(rawPayable);
+        remainingExemptionBefore = Math.max(0, GRATUITY_PRIVATE_EXEMPTION_CAP - prev);
+        taxExempt = Math.min(payable, remainingExemptionBefore);
+        taxableExcess = Math.max(0, payable - taxExempt);
+        remainingExemptionAfter = Math.max(0, remainingExemptionBefore - taxExempt);
+        countedLabel = `${yrs} ${yrs === 1 ? 'yr' : 'yrs'}`;
+        countedSub = mos > 0 ? `${mos}m ignored (truncated)` : 'completed full years';
+        roundingNote = mos > 0
+          ? `Employees not covered under the Act count completed full years only — extra <strong>${mos} month${mos === 1 ? '' : 's'}</strong> are ignored (counted: <strong>${yrs} years</strong>).`
+          : `Counted service is <strong>${yrs} completed full years</strong>.`;
+        formulaDesc = 'Basic+DA × 0.5 × completed yrs';
+        capLineValue = remainingExemptionBefore;
+      } else {
+        // Government employee
+        rawPayable = sal * 0.25 * completedSixMonthPeriods;
+        cappedByGovtLimit = rawPayable > GRATUITY_GOVT_PAYOUT_CAP;
+        payable = Math.round(Math.min(rawPayable, GRATUITY_GOVT_PAYOUT_CAP));
+        taxExempt = payable;
+        taxableExcess = 0;
+        remainingExemptionBefore = GRATUITY_GOVT_PAYOUT_CAP;
+        remainingExemptionAfter = GRATUITY_GOVT_PAYOUT_CAP;
+        countedLabel = `${completedSixMonthPeriods} periods`;
+        countedSub = `${(completedSixMonthPeriods / 2).toFixed(1)} yrs eq. (6-mo units)`;
+        roundingNote = mos >= 6
+          ? `Completed 6-month periods: ${yrs} × 2 + 1 = <strong>${completedSixMonthPeriods} six-month periods</strong>.`
+          : `Completed 6-month periods: ${yrs} × 2 = <strong>${completedSixMonthPeriods} six-month periods</strong>.`;
+        formulaDesc = 'Basic+DA × 0.25 × 6-mo periods (₹25L cap)';
+        capLineValue = GRATUITY_GOVT_PAYOUT_CAP;
+      }
+
+      return {
+        category,
+        salary: sal,
+        years: yrs,
+        months: mos,
+        prevExempt: prev,
+        isEligible,
+        roundedYearsCovered,
+        completedSixMonthPeriods,
+        rawPayable,
+        payable,
+        cappedByGovtLimit,
+        taxExempt,
+        taxableExcess,
+        remainingExemptionBefore,
+        remainingExemptionAfter,
+        countedLabel,
+        countedSub,
+        roundingNote,
+        formulaDesc,
+        capLineValue
+      };
+    }
+
+    // ==================== TAB CONTROLLER ====================
+    const tabBtnEpf = document.getElementById('tabBtnEpf');
+    const tabBtnGratuity = document.getElementById('tabBtnGratuity');
+    const panelEpf = document.getElementById('panelEpf');
+    const panelGratuity = document.getElementById('panelGratuity');
+    let activeTab = 'epf';
+
+    let epfSplitChart = null;
+    let epfTrajectoryChart = null;
+    let gratProjectionChart = null;
+    let lastEpfState = null;
+    let lastGratState = null;
+
+    function switchTab(nextTab) {
+      activeTab = nextTab;
+      const isEpf = nextTab === 'epf';
+
+      tabBtnEpf.classList.toggle('active', isEpf);
+      tabBtnEpf.setAttribute('aria-selected', isEpf ? 'true' : 'false');
+      tabBtnEpf.tabIndex = isEpf ? 0 : -1;
+      panelEpf.hidden = !isEpf;
+
+      tabBtnGratuity.classList.toggle('active', !isEpf);
+      tabBtnGratuity.setAttribute('aria-selected', !isEpf ? 'true' : 'false');
+      tabBtnGratuity.tabIndex = !isEpf ? 0 : -1;
+      panelGratuity.hidden = isEpf;
+
+      // Resize/update charts after unhiding panel so Chart.js measures exact canvas width
+      requestAnimationFrame(() => {
+        if (isEpf) {
+          if (epfSplitChart) { epfSplitChart.resize(); epfSplitChart.update('none'); }
+          if (epfTrajectoryChart) { epfTrajectoryChart.resize(); epfTrajectoryChart.update('none'); }
+        } else {
+          if (gratProjectionChart) { gratProjectionChart.resize(); gratProjectionChart.update('none'); }
+        }
+      });
+    }
+
+    tabBtnEpf.addEventListener('click', () => switchTab('epf'));
+    tabBtnGratuity.addEventListener('click', () => switchTab('gratuity'));
+    [tabBtnEpf, tabBtnGratuity].forEach((btn) => {
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const target = btn === tabBtnEpf ? tabBtnGratuity : tabBtnEpf;
+          switchTab(target === tabBtnEpf ? 'epf' : 'gratuity');
+          target.focus();
+        }
+      });
+    });
+
+    // ==================== EPF DOM & BINDINGS ====================
+    const epfCurrentAgeEl = document.getElementById('epfCurrentAge');
+    const epfCurrentAgeRangeEl = document.getElementById('epfCurrentAgeRange');
+    const epfCurrentAgeValueEl = document.getElementById('epfCurrentAgeValue');
+
+    const epfRetirementAgeEl = document.getElementById('epfRetirementAge');
+    const epfRetirementAgeRangeEl = document.getElementById('epfRetirementAgeRange');
+    const epfRetirementAgeValueEl = document.getElementById('epfRetirementAgeValue');
+    const epfAgeNoticeEl = document.getElementById('epfAgeNotice');
+
+    const epfMonthlyBasicEl = document.getElementById('epfMonthlyBasic');
+    const epfMonthlyBasicRangeEl = document.getElementById('epfMonthlyBasicRange');
+    const epfMonthlyBasicValueEl = document.getElementById('epfMonthlyBasicValue');
+
+    const epfSalaryHikeEl = document.getElementById('epfSalaryHike');
+    const epfSalaryHikeRangeEl = document.getElementById('epfSalaryHikeRange');
+    const epfSalaryHikeValueEl = document.getElementById('epfSalaryHikeValue');
+
+    const epfExistingBalanceEl = document.getElementById('epfExistingBalance');
+    const epfExistingBalanceRangeEl = document.getElementById('epfExistingBalanceRange');
+    const epfExistingBalanceValueEl = document.getElementById('epfExistingBalanceValue');
+
+    const epfRateEl = document.getElementById('epfRate');
+    const epfRateRangeEl = document.getElementById('epfRateRange');
+    const epfRateValueEl = document.getElementById('epfRateValue');
+
+    const epfVpfPctEl = document.getElementById('epfVpfPct');
+    const epfVpfPctRangeEl = document.getElementById('epfVpfPctRange');
+    const epfVpfPctValueEl = document.getElementById('epfVpfPctValue');
+
+    const basisActualBtn = document.getElementById('basisActualBtn');
+    const basisCappedBtn = document.getElementById('basisCappedBtn');
+    const basisHintEl = document.getElementById('basisHint');
+    const epfEpsToggleEl = document.getElementById('epfEpsToggle');
+    const epfTaxSlabEl = document.getElementById('epfTaxSlab');
+
+    let epfWageBasis = EPF_DEFAULTS.wageBasis;
+
+    function formatRetirementAgeLabel(retAge) {
+      const curAge = parseNonNegative('epfCurrentAge', EPF_DEFAULTS.currentAge);
+      const yrsLeft = Math.max(0, Math.round(retAge - curAge));
+      return `${Math.round(retAge)} yrs (${yrsLeft} ${yrsLeft === 1 ? 'yr' : 'yrs'} left)`;
+    }
+
+    function formatVpfLabel(vpfPct) {
+      const basic = parseNonNegative('epfMonthlyBasic', EPF_DEFAULTS.monthlyBasic);
+      const monthly = basic * (Math.max(0, vpfPct) / 100);
+      return `${Math.round(vpfPct)}% (${formatCurrency(monthly)} / mo)`;
+    }
+
+    function setWageBasis(basis, shouldRecalc = true) {
+      epfWageBasis = basis === 'capped' ? 'capped' : 'actual';
+      const isActual = epfWageBasis === 'actual';
+      basisActualBtn.classList.toggle('active', isActual);
+      basisActualBtn.setAttribute('aria-pressed', isActual ? 'true' : 'false');
+      basisCappedBtn.classList.toggle('active', !isActual);
+      basisCappedBtn.setAttribute('aria-pressed', !isActual ? 'true' : 'false');
+      basisHintEl.textContent = isActual
+        ? 'Both employee & employer contribute 12% of full Basic+DA (minus EPS).'
+        : 'EPF wage capped at ₹15,000/mo → ₹1,800/mo employee & ₹1,800/mo employer total (EPS ₹1,250 + EPF ₹550 if enrolled).';
+      if (shouldRecalc) calculateEPF();
+    }
+
+    basisActualBtn.addEventListener('click', () => setWageBasis('actual'));
+    basisCappedBtn.addEventListener('click', () => setWageBasis('capped'));
+    epfEpsToggleEl.addEventListener('change', calculateEPF);
+    epfTaxSlabEl.addEventListener('change', calculateEPF);
+
+    bindGenericPair(epfCurrentAgeEl, epfCurrentAgeRangeEl, epfCurrentAgeValueEl, (v) => `${Math.round(v)} yrs`, () => {
+      epfRetirementAgeValueEl.textContent = formatRetirementAgeLabel(parseNonNegative('epfRetirementAge', EPF_DEFAULTS.retirementAge));
+      calculateEPF();
+    });
+    bindGenericPair(epfRetirementAgeEl, epfRetirementAgeRangeEl, epfRetirementAgeValueEl, formatRetirementAgeLabel, calculateEPF);
+    bindGenericPair(epfMonthlyBasicEl, epfMonthlyBasicRangeEl, epfMonthlyBasicValueEl, (v) => `${formatIndianShort(v)} / mo`, () => {
+      epfVpfPctValueEl.textContent = formatVpfLabel(parseNonNegative('epfVpfPct', 0));
+      calculateEPF();
+    });
+    bindGenericPair(epfSalaryHikeEl, epfSalaryHikeRangeEl, epfSalaryHikeValueEl, (v) => `${Number(v).toFixed(1)}% / yr`, calculateEPF);
+    bindGenericPair(epfExistingBalanceEl, epfExistingBalanceRangeEl, epfExistingBalanceValueEl, (v) => v === 0 ? '₹0 (Starting fresh)' : formatIndianCompact(v), calculateEPF);
+    bindGenericPair(epfRateEl, epfRateRangeEl, epfRateValueEl, (v) => `${Number(v).toFixed(2)}% p.a.`, calculateEPF);
+    bindGenericPair(epfVpfPctEl, epfVpfPctRangeEl, epfVpfPctValueEl, formatVpfLabel, calculateEPF);
+
+    // ==================== EPF RENDERING ====================
+    function renderEpfKPIs(state) {
+      const { sim, ratePct, taxSlabPct } = state;
+
+      document.getElementById('kpiEpfCorpus').textContent = formatCurrency(sim.finalCorpus);
+      document.getElementById('kpiEpfCorpusSub').textContent = sim.years > 0
+        ? `at age ${sim.retAge} (${sim.years} yrs) · ${formatIndianShort(sim.finalCorpus)}`
+        : 'current balance (0 yrs ahead)';
+
+      const empPlusOpen = sim.openingInit + sim.totalEmpVPF;
+      document.getElementById('kpiEpfEmpTotal').textContent = formatCurrency(empPlusOpen);
+      document.getElementById('kpiEpfEmpSub').textContent = sim.openingInit > 0
+        ? `${formatIndianShort(sim.openingInit)} open + ${formatIndianShort(sim.totalEmpVPF)} contrib.`
+        : (sim.totalVPF > 0 ? `EPF ${formatIndianShort(sim.totalEmpEPF)} + VPF ${formatIndianShort(sim.totalVPF)}` : 'employee 12% share');
+
+      document.getElementById('kpiEpfErTotal').textContent = formatCurrency(sim.totalErEPF);
+      document.getElementById('kpiEpfErSub').textContent = sim.totalEPS > 0 ? 'after EPS diversion' : 'full employer 12% to EPF';
+
+      document.getElementById('kpiEpfInterest').textContent = formatCurrency(sim.totalInterest);
+      document.getElementById('kpiEpfInterestSub').textContent = `@ ${ratePct.toFixed(2)}% · annual FY-end credit`;
+
+      document.getElementById('kpiEpfEps').textContent = formatCurrency(sim.totalEPS);
+      document.getElementById('kpiEpfEpsSub').textContent = sim.totalEPS > 0
+        ? (sim.epsAvgMonthlyPension > 0 ? `est. pension ~${formatCurrency(sim.epsAvgMonthlyPension)}/mo` : 'need ≥10 yrs for pension')
+        : 'not enrolled in EPS';
+
+      const taxEl = document.getElementById('kpiEpfTaxable');
+      const taxSubEl = document.getElementById('kpiEpfTaxableSub');
+      taxEl.classList.remove('value-warn', 'value-interest');
+      if (sim.totalTaxableInterest > 0.5) {
+        taxEl.textContent = formatCurrency(sim.totalTaxableInterest);
+        taxEl.classList.add('value-warn');
+        taxSubEl.textContent = taxSlabPct > 0
+          ? `est. tax ${formatCurrency(sim.totalTaxDrag)} @ ${taxSlabPct}%`
+          : '0% slab selected';
+      } else {
+        taxEl.textContent = '₹0';
+        taxEl.classList.add('value-interest');
+        taxSubEl.textContent = '100% tax-free interest';
+      }
+
+      document.getElementById('epfSplitSub').textContent = sim.finalCorpus > 0
+        ? `Total corpus: ${formatIndianCompact(sim.finalCorpus)}`
+        : 'Enter salary or existing balance to view split';
+    }
+
+    function renderEpfStatus(state) {
+      const { sim, ratePct, epsEnrolled, taxSlabPct, wageBasis } = state;
+      const el = document.getElementById('epfStatus');
+      el.className = 'status';
+      const notes = [];
+
+      if (sim.years <= 0) {
+        el.classList.add('status-warning');
+        el.innerHTML = `<strong>Retirement age must be greater than current age.</strong> Currently showing only your existing EPF balance of <strong>${formatCurrency(sim.openingInit)}</strong>.`;
+        return;
+      }
+
+      const primary = `Projected <strong>${formatCurrency(sim.finalCorpus)}</strong> (${formatIndianCompact(sim.finalCorpus)}) at age <strong>${sim.retAge}</strong> after <strong>${sim.years} years</strong> at ${ratePct.toFixed(2)}% p.a. — including <strong>${formatCurrency(sim.totalInterest)}</strong> in interest earned.`;
+
+      if (sim.anyOver25L) {
+        el.classList.add('status-warning');
+        const yr1Msg = sim.year1Excess > 0.5
+          ? `Year 1 employee+VPF (${formatCurrency(sim.year1EmpPlusVpf)}) already exceeds ₹2,50,000 by <strong>${formatCurrency(sim.year1Excess)}</strong>.`
+          : `Annual employee+VPF first crosses ₹2,50,000 in <strong>${sim.firstTaxableYear.fy} (Age ${sim.firstTaxableYear.age})</strong> due to salary hikes.`;
+        const taxMsg = taxSlabPct > 0
+          ? ` Cumulative taxable-bucket interest is <strong>${formatCurrency(sim.totalTaxableInterest)}</strong> — estimated tax drag of <strong>${formatCurrency(sim.totalTaxDrag)}</strong> at ${taxSlabPct}% slab (net-of-tax corpus: <strong>${formatCurrency(sim.netOfTaxCorpus)}</strong> if paid out-of-pocket).`
+          : ` Cumulative taxable-bucket interest is <strong>${formatCurrency(sim.totalTaxableInterest)}</strong>.`;
+        notes.push(`<strong>₹2.5 L Rule 9D Triggered:</strong> ${yr1Msg}${taxMsg}`);
+      } else {
+        notes.push(`<strong>Tax-Free Interest:</strong> Annual employee+VPF stays within ₹2,50,000/FY for all ${sim.years} years (Year 1: ${formatCurrency(sim.year1EmpPlusVpf)}/yr). Entire EPF interest is tax-exempt.`);
+      }
+
+      if (sim.anyOver75L) {
+        el.classList.add('status-warning');
+        notes.push(`<strong>₹7.5 L Employer Cap Alert:</strong> Employer EPF alone exceeds ₹7,50,000/FY starting <strong>${sim.firstEmployerCapYear.fy} (Age ${sim.firstEmployerCapYear.age})</strong>. Combined employer EPF + NPS + Superannuation above ₹7.5L/FY is taxable as a perquisite u/s 17(2)(vii).`);
+      } else if (wageBasis === 'actual' && sim.rows.length) {
+        const peakEr = sim.rows[sim.rows.length - 1].erEPF;
+        if (peakEr > EPF_EMPLOYER_CAP * 0.7) {
+          notes.push(`Note: Peak annual employer EPF reaches <strong>${formatCurrency(peakEr)}</strong> — watch the combined ₹7,50,000/FY cap across employer EPF + NPS + Superannuation.`);
+        }
+      }
+
+      if (epsEnrolled) {
+        const epsNote = sim.epsAvgMonthlyPension > 0
+          ? `estimated monthly EPS-95 pension is approx. <strong>${formatCurrency(sim.epsAvgMonthlyPension)}/mo</strong> (formula: ₹15,000 × ${Math.min(35, sim.epsEligibleYears)} yrs ÷ 70, separate from your EPF lump sum).`
+          : `at least 10 years of EPS contribution are needed for a monthly pension (currently ${sim.epsEligibleYears} yrs projected).`;
+        notes.push(`<strong>EPS Diversion:</strong> Total <strong>${formatCurrency(sim.totalEPS)}</strong> goes to EPS (non-EPF pension pool, capped at ₹1,250/mo); ${epsNote}${sim.retAge > EPS_AGE_LIMIT ? ' After age 58, full 12% employer share routes to EPF.' : ''}`);
+      } else {
+        notes.push(`<strong>Non-EPS Member:</strong> Full 12% employer contribution goes into your EPF balance (₹0 diverted to EPS).`);
+      }
+
+      el.innerHTML = primary + notes.map(n => `<div class="status-note">• ${n}</div>`).join('');
+    }
+
+    function renderEpfSplitChart(sim) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('epfSplitChart').getContext('2d');
+      const hasData = sim.finalCorpus > 0;
+
+      const labels = [];
+      const data = [];
+      const colors = [];
+
+      if (!hasData) {
+        labels.push('No Balance or Contributions');
+        data.push(1);
+        colors.push(palette.grid);
+      } else {
+        if (sim.openingInit > 0) {
+          labels.push('Existing Balance');
+          data.push(Math.round(sim.openingInit));
+          colors.push(palette.opening);
+        }
+        if (sim.totalEmpVPF > 0) {
+          labels.push('Employee + VPF');
+          data.push(Math.round(sim.totalEmpVPF));
+          colors.push(palette.emp);
+        }
+        if (sim.totalErEPF > 0) {
+          labels.push('Employer EPF');
+          data.push(Math.round(sim.totalErEPF));
+          colors.push(palette.employer);
+        }
+        if (sim.totalInterest > 0) {
+          labels.push('Interest Earned');
+          data.push(Math.round(sim.totalInterest));
+          colors.push(palette.interest);
+        }
+      }
+
+      if (epfSplitChart) epfSplitChart.destroy();
+
+      epfSplitChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data,
+            backgroundColor: colors,
+            borderColor: palette.cardBg,
+            borderWidth: 2,
+            hoverOffset: hasData ? 8 : 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  if (!hasData) return 'Enter salary or existing balance';
+                  const value = Number(context.raw) || 0;
+                  const pct = sim.finalCorpus > 0 ? (value / sim.finalCorpus) * 100 : 0;
+                  return `${context.label}: ${formatCurrency(value)} (${pct.toFixed(1)}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderEpfTrajectoryChart(sim) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('epfTrajectoryChart').getContext('2d');
+      const labels = sim.rows.length
+        ? sim.rows.map(r => `Age ${r.ageEnd}`)
+        : [`Age ${sim.curAge}`];
+      const hasOpening = sim.openingInit > 0;
+
+      const datasets = [];
+      if (hasOpening) {
+        datasets.push({
+          type: 'bar',
+          label: 'Existing Balance',
+          data: sim.rows.length ? sim.rows.map(() => Math.round(sim.openingInit)) : [Math.round(sim.openingInit)],
+          backgroundColor: palette.opening,
+          pointStyle: 'rectRounded',
+          stack: 'epf',
+          order: 2
+        });
+      }
+      datasets.push(
+        {
+          type: 'bar',
+          label: 'Employee + VPF',
+          data: sim.rows.length ? sim.rows.map(r => Math.round(r.cumulativeEmpVPF)) : [0],
+          backgroundColor: palette.emp,
+          pointStyle: 'rectRounded',
+          stack: 'epf',
+          order: 2
+        },
+        {
+          type: 'bar',
+          label: 'Employer EPF',
+          data: sim.rows.length ? sim.rows.map(r => Math.round(r.cumulativeErEPF)) : [0],
+          backgroundColor: palette.employer,
+          pointStyle: 'rectRounded',
+          stack: 'epf',
+          order: 2
+        },
+        {
+          type: 'bar',
+          label: 'Cumulative Interest',
+          data: sim.rows.length ? sim.rows.map(r => Math.round(r.cumulativeInterest)) : [0],
+          backgroundColor: palette.interest,
+          pointStyle: 'rectRounded',
+          stack: 'epf',
+          order: 2
+        },
+        {
+          type: 'line',
+          label: 'Total Balance',
+          data: sim.rows.length ? sim.rows.map(r => Math.round(r.closingBalance)) : [Math.round(sim.openingInit)],
+          borderColor: palette.totalLine,
+          backgroundColor: palette.totalLine,
+          pointStyle: 'line',
+          borderWidth: 2,
+          borderDash: [5, 4],
+          tension: 0.25,
+          pointRadius: 2,
+          pointHoverRadius: 4,
+          fill: false,
+          order: 1
+        }
+      );
+
+      if (epfTrajectoryChart) epfTrajectoryChart.destroy();
+
+      epfTrajectoryChart = new Chart(ctx, {
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                usePointStyle: true,
+                boxWidth: 12,
+                boxHeight: 10,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  if (!items.length) return '';
+                  const row = sim.rows[items[0].dataIndex];
+                  return row ? `${row.fy} · Year ${row.year} (Age ${row.age}→${row.ageEnd})` : items[0].label;
+                },
+                label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              ticks: {
+                color: palette.textMuted,
+                maxRotation: 45,
+                autoSkip: true,
+                maxTicksLimit: 16,
+                font: { family: 'IBM Plex Mono', size: 11 }
+              },
+              grid: { display: false }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    function renderEpfTable(sim) {
+      const wrap = document.getElementById('epfTableWrap');
+      if (!sim.rows.length) {
+        wrap.innerHTML = `<div style="padding:20px;color:var(--text-muted);font-size:13px;text-align:center;">Set Retirement Age higher than Current Age to view the year-by-year FY schedule.</div>`;
+        return;
+      }
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Year / Age</th>
+              <th>Monthly Basic</th>
+              <th>Emp + VPF</th>
+              <th>Employer EPF</th>
+              <th>EPS</th>
+              <th>Interest</th>
+              <th>Closing Balance</th>
+              <th>&gt;₹2.5L Flag</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      sim.rows.forEach((r) => {
+        const flags = [];
+        if (r.over25L) flags.push('<span class="milestone-pill warn">&gt;₹2.5L Int. Tax</span>');
+        if (r.over75L) flags.push('<span class="milestone-pill danger">&gt;₹7.5L Er. Cap</span>');
+        if (!flags.length) flags.push('<span class="milestone-pill accent">Exempt</span>');
+
+        const rowClass = r.year === sim.years
+          ? ' class="milestone-row"'
+          : (r.over25L || r.over75L ? ' class="warn-row"' : '');
+
+        html += `
+          <tr${rowClass}>
+            <td>${r.fy} · Y${r.year} (${r.age})</td>
+            <td>${formatCurrency(r.monthlyBasic)}</td>
+            <td>${formatCurrency(r.empPlusVpf)}</td>
+            <td>${formatCurrency(r.erEPF)}</td>
+            <td>${formatCurrency(r.eps)}</td>
+            <td class="col-interest">${formatCurrency(r.interest)}</td>
+            <td class="col-total">${formatCurrency(r.closingBalance)}</td>
+            <td>${flags.join(' ')}</td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    function exportEpfCSV() {
+      if (!lastEpfState || !lastEpfState.sim.rows.length) return;
+      const headers = [
+        'Year',
+        'FY',
+        'Age',
+        'Monthly Basic+DA (INR)',
+        'Employee EPF (INR)',
+        'VPF (INR)',
+        'Total Emp+VPF (INR)',
+        'Employer EPF (INR)',
+        'EPS (INR)',
+        'Exempt Interest (INR)',
+        'Taxable Interest (INR)',
+        'Total Interest (INR)',
+        'Closing Balance (INR)',
+        'Over 2.5L Flag',
+        'Over 7.5L Employer Cap'
+      ];
+      const csvRows = [headers.join(',')];
+      lastEpfState.sim.rows.forEach((r) => {
+        csvRows.push([
+          r.year,
+          r.fy,
+          r.age,
+          Math.round(r.monthlyBasic),
+          Math.round(r.empEPF),
+          Math.round(r.vpf),
+          Math.round(r.empPlusVpf),
+          Math.round(r.erEPF),
+          Math.round(r.eps),
+          Math.round(r.exemptInterest),
+          Math.round(r.taxableInterest),
+          Math.round(r.interest),
+          Math.round(r.closingBalance),
+          r.over25L ? 'YES' : 'NO',
+          r.over75L ? 'YES' : 'NO'
+        ].join(','));
+      });
+
+      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'sd-wealth-epf-vpf-schedule.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function calculateEPF() {
+      const currentAge = parseNonNegative('epfCurrentAge', EPF_DEFAULTS.currentAge);
+      const retirementAge = parseNonNegative('epfRetirementAge', EPF_DEFAULTS.retirementAge);
+      const monthlyBasic = parseNonNegative('epfMonthlyBasic', EPF_DEFAULTS.monthlyBasic);
+      const salaryHikePct = parseNonNegative('epfSalaryHike', EPF_DEFAULTS.salaryHike);
+      const existingBalance = parseNonNegative('epfExistingBalance', EPF_DEFAULTS.existingBalance);
+      const ratePct = parseNonNegative('epfRate', EPF_DEFAULTS.ratePct);
+      const vpfPct = Math.min(88, parseNonNegative('epfVpfPct', EPF_DEFAULTS.vpfPct));
+      const epsEnrolled = epfEpsToggleEl.checked;
+      const taxSlabPct = Number(epfTaxSlabEl.value) || 0;
+
+      if (retirementAge <= currentAge) {
+        epfAgeNoticeEl.hidden = false;
+        epfAgeNoticeEl.textContent = 'Retirement age should exceed current age to project future contributions.';
+      } else {
+        epfAgeNoticeEl.hidden = true;
+        epfAgeNoticeEl.textContent = '';
+      }
+
+      const sim = simulateEPF({
+        currentAge,
+        retirementAge,
+        monthlyBasic,
+        salaryHikePct,
+        existingBalance,
+        wageBasis: epfWageBasis,
+        vpfPct,
+        ratePct,
+        epsEnrolled,
+        taxSlabPct,
+        startFY: getCurrentFYStart()
+      });
+
+      lastEpfState = { sim, ratePct, epsEnrolled, taxSlabPct, wageBasis: epfWageBasis };
+
+      renderEpfKPIs(lastEpfState);
+      renderEpfStatus(lastEpfState);
+      renderEpfSplitChart(sim);
+      renderEpfTrajectoryChart(sim);
+      renderEpfTable(sim);
+    }
+
+    function resetEpfDefaults() {
+      epfCurrentAgeEl.value = String(EPF_DEFAULTS.currentAge);
+      epfCurrentAgeRangeEl.value = String(EPF_DEFAULTS.currentAge);
+      updateSliderProgress(epfCurrentAgeRangeEl);
+      epfCurrentAgeValueEl.textContent = `${EPF_DEFAULTS.currentAge} yrs`;
+
+      epfRetirementAgeEl.value = String(EPF_DEFAULTS.retirementAge);
+      epfRetirementAgeRangeEl.value = String(EPF_DEFAULTS.retirementAge);
+      updateSliderProgress(epfRetirementAgeRangeEl);
+      epfRetirementAgeValueEl.textContent = formatRetirementAgeLabel(EPF_DEFAULTS.retirementAge);
+
+      epfMonthlyBasicEl.value = String(EPF_DEFAULTS.monthlyBasic);
+      epfMonthlyBasicRangeEl.value = String(EPF_DEFAULTS.monthlyBasic);
+      updateSliderProgress(epfMonthlyBasicRangeEl);
+      epfMonthlyBasicValueEl.textContent = `${formatIndianShort(EPF_DEFAULTS.monthlyBasic)} / mo`;
+
+      epfSalaryHikeEl.value = String(EPF_DEFAULTS.salaryHike);
+      epfSalaryHikeRangeEl.value = String(EPF_DEFAULTS.salaryHike);
+      updateSliderProgress(epfSalaryHikeRangeEl);
+      epfSalaryHikeValueEl.textContent = `${EPF_DEFAULTS.salaryHike.toFixed(1)}% / yr`;
+
+      epfExistingBalanceEl.value = String(EPF_DEFAULTS.existingBalance);
+      epfExistingBalanceRangeEl.value = String(EPF_DEFAULTS.existingBalance);
+      updateSliderProgress(epfExistingBalanceRangeEl);
+      epfExistingBalanceValueEl.textContent = formatIndianCompact(EPF_DEFAULTS.existingBalance);
+
+      epfRateEl.value = String(EPF_DEFAULTS.ratePct);
+      epfRateRangeEl.value = String(EPF_DEFAULTS.ratePct);
+      updateSliderProgress(epfRateRangeEl);
+      epfRateValueEl.textContent = `${EPF_DEFAULTS.ratePct.toFixed(2)}% p.a.`;
+
+      epfVpfPctEl.value = String(EPF_DEFAULTS.vpfPct);
+      epfVpfPctRangeEl.value = String(EPF_DEFAULTS.vpfPct);
+      updateSliderProgress(epfVpfPctRangeEl);
+      epfVpfPctValueEl.textContent = formatVpfLabel(EPF_DEFAULTS.vpfPct);
+
+      epfEpsToggleEl.checked = EPF_DEFAULTS.epsEnrolled;
+      epfTaxSlabEl.value = String(EPF_DEFAULTS.taxSlabPct);
+      setWageBasis(EPF_DEFAULTS.wageBasis, false);
+
+      calculateEPF();
+    }
+
+    document.getElementById('epfCalcBtn').addEventListener('click', calculateEPF);
+    document.getElementById('epfResetBtn').addEventListener('click', resetEpfDefaults);
+    document.getElementById('epfExportCsvBtn').addEventListener('click', exportEpfCSV);
+
+    // ==================== GRATUITY DOM & BINDINGS ====================
+    const gratCategoryEl = document.getElementById('gratCategory');
+    const gratSalaryEl = document.getElementById('gratSalary');
+    const gratSalaryRangeEl = document.getElementById('gratSalaryRange');
+    const gratSalaryValueEl = document.getElementById('gratSalaryValue');
+
+    const gratYearsEl = document.getElementById('gratYears');
+    const gratYearsRangeEl = document.getElementById('gratYearsRange');
+    const gratYearsValueEl = document.getElementById('gratYearsValue');
+
+    const gratMonthsEl = document.getElementById('gratMonths');
+    const gratMonthsRangeEl = document.getElementById('gratMonthsRange');
+    const gratMonthsValueEl = document.getElementById('gratMonthsValue');
+    const gratMonthsHintEl = document.getElementById('gratMonthsHint');
+
+    const gratPrevExemptEl = document.getElementById('gratPrevExempt');
+    const gratPrevExemptRangeEl = document.getElementById('gratPrevExemptRange');
+    const gratPrevExemptValueEl = document.getElementById('gratPrevExemptValue');
+    const gratPrevHintEl = document.getElementById('gratPrevHint');
+
+    function syncGratCategoryHints() {
+      const cat = gratCategoryEl.value;
+      if (cat === 'covered') {
+        gratMonthsHintEl.textContent = '≥ 6 extra months round up to the next full year under the Act.';
+        gratPrevHintEl.textContent = 'Applies to Private / PSU ₹20L lifetime tax-exemption ceiling.';
+        gratPrevExemptEl.disabled = false;
+        gratPrevExemptRangeEl.disabled = false;
+      } else if (cat === 'not-covered') {
+        gratMonthsHintEl.textContent = 'Extra months are ignored (only completed full years count).';
+        gratPrevHintEl.textContent = 'Applies to Private / PSU ₹20L lifetime tax-exemption ceiling.';
+        gratPrevExemptEl.disabled = false;
+        gratPrevExemptRangeEl.disabled = false;
+      } else {
+        gratMonthsHintEl.textContent = '≥ 6 extra months add one completed 6-month service period.';
+        gratPrevHintEl.textContent = 'Not applicable — Government employee gratuity is 100% tax-exempt (₹25L payout cap).';
+        gratPrevExemptEl.disabled = true;
+        gratPrevExemptRangeEl.disabled = true;
+      }
+    }
+
+    gratCategoryEl.addEventListener('change', () => {
+      syncGratCategoryHints();
+      calculateGratuityUI();
+    });
+
+    bindGenericPair(gratSalaryEl, gratSalaryRangeEl, gratSalaryValueEl, (v) => `${formatIndianShort(v)} / mo`, calculateGratuityUI);
+    bindGenericPair(gratYearsEl, gratYearsRangeEl, gratYearsValueEl, (v) => `${Math.floor(v)} ${Math.floor(v) === 1 ? 'yr' : 'yrs'}`, calculateGratuityUI);
+    bindGenericPair(gratMonthsEl, gratMonthsRangeEl, gratMonthsValueEl, (v) => `${Math.floor(v)} ${Math.floor(v) === 1 ? 'mo' : 'mos'}`, calculateGratuityUI);
+    bindGenericPair(gratPrevExemptEl, gratPrevExemptRangeEl, gratPrevExemptValueEl, (v) => v === 0 ? '₹0 claimed' : `${formatIndianCompact(v)} claimed`, calculateGratuityUI);
+
+    // ==================== GRATUITY RENDERING ====================
+    function renderGratKPIs(res) {
+      document.getElementById('kpiGratPayable').textContent = formatCurrency(res.payable);
+      document.getElementById('kpiGratPayableSub').textContent = res.cappedByGovtLimit
+        ? `capped from ${formatIndianShort(res.rawPayable)}`
+        : res.formulaDesc;
+
+      document.getElementById('kpiGratExempt').textContent = formatCurrency(res.taxExempt);
+      document.getElementById('kpiGratExemptSub').textContent = res.category === 'govt'
+        ? '100% exempt u/s 10(10)(i)'
+        : 'u/s 10(10) · Old & New Regime';
+
+      const taxableEl = document.getElementById('kpiGratTaxable');
+      taxableEl.classList.remove('value-warn', 'value-interest');
+      taxableEl.textContent = formatCurrency(res.taxableExcess);
+      if (res.taxableExcess > 0) {
+        taxableEl.classList.add('value-warn');
+        document.getElementById('kpiGratTaxableSub').textContent = 'added to income & taxed';
+      } else {
+        taxableEl.classList.add('value-interest');
+        document.getElementById('kpiGratTaxableSub').textContent = 'fully tax-free payout';
+      }
+
+      document.getElementById('kpiGratCountLabel').textContent = res.category === 'govt' ? '6-Month Periods' : 'Years Counted';
+      document.getElementById('kpiGratCount').textContent = res.countedLabel;
+      document.getElementById('kpiGratCountSub').textContent = res.countedSub;
+
+      const remEl = document.getElementById('kpiGratRemaining');
+      if (res.category === 'govt') {
+        remEl.textContent = 'Fully Exempt';
+        document.getElementById('kpiGratRemainingSub').textContent = '₹25L central govt payout cap';
+      } else {
+        remEl.textContent = formatCurrency(res.remainingExemptionAfter);
+        document.getElementById('kpiGratRemainingSub').textContent = res.remainingExemptionAfter > 0
+          ? 'left of ₹20L lifetime cap'
+          : '₹20L lifetime limit exhausted';
+      }
+
+      document.getElementById('gratChartSub').textContent = res.category === 'govt'
+        ? `Government gratuity projection at ${formatCurrency(res.salary)}/mo with ₹25 L statutory payout cap`
+        : `Tax-exempt vs. taxable gratuity at ${formatCurrency(res.salary)}/mo (remaining cap line: ${formatCurrency(res.capLineValue)})`;
+    }
+
+    function renderGratStatus(res) {
+      const el = document.getElementById('gratStatus');
+      el.className = 'status';
+      const notes = [];
+
+      let primary = '';
+      if (!res.isEligible) {
+        el.classList.add('status-warning');
+        primary = `<strong>Below 5-Year Continuous Service Threshold (${res.years}y ${res.months}m):</strong> Normally, gratuity is payable only after <strong>5 years of continuous service</strong>. <em>Exceptions:</em> death or permanent disablement, and <strong>1-year eligibility for fixed-term employees</strong> (Code on Social Security). Courts also often treat 4 yrs 240 days (~4y 8m) as 5 years for 5-day-week firms.`;
+        notes.push(`Formula figure if eligible / exception applies: <strong>${formatCurrency(res.payable)}</strong> (${res.countedLabel}).`);
+      } else if (res.category === 'govt') {
+        primary = `Eligible Government gratuity payable: <strong>${formatCurrency(res.payable)}</strong> — <strong>100% tax-exempt</strong> u/s 10(10)(i) under both Old &amp; New Tax Regimes.`;
+        if (res.cappedByGovtLimit) {
+          notes.push(`Uncapped formula value (${formatCurrency(res.rawPayable)}) exceeds the Central Government retirement gratuity ceiling of <strong>₹25,00,000</strong>, so payout is capped at ₹25,00,000.`);
+        }
+      } else if (res.taxableExcess > 0) {
+        el.classList.add('status-warning');
+        primary = `Gratuity payable is <strong>${formatCurrency(res.payable)}</strong>: <strong>${formatCurrency(res.taxExempt)}</strong> is tax-exempt and <strong>${formatCurrency(res.taxableExcess)}</strong> exceeds your remaining lifetime exemption of ${formatCurrency(res.remainingExemptionBefore)} (taxed at your marginal slab rate).`;
+      } else {
+        primary = `Gratuity payable is <strong>${formatCurrency(res.payable)}</strong> — <strong>100% tax-exempt</strong> u/s 10(10) under both Old &amp; New Tax Regimes (<strong>${formatCurrency(res.remainingExemptionAfter)}</strong> remains of your ₹20,00,000 lifetime ceiling).`;
+      }
+
+      notes.push(`<strong>Rounding Rule:</strong> ${res.roundingNote}`);
+      if (res.category !== 'govt' && res.prevExempt > 0) {
+        notes.push(`Adjusted for <strong>${formatCurrency(res.prevExempt)}</strong> previously claimed exempt gratuity across earlier employers.`);
+      }
+
+      el.innerHTML = primary + notes.map(n => `<div class="status-note">• ${n}</div>`).join('');
+    }
+
+    function renderGratChart(res) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('gratProjectionChart').getContext('2d');
+      const labels = GRATUITY_PROJECTION_YEARS.map(y => `${y} yrs`);
+
+      const projections = GRATUITY_PROJECTION_YEARS.map((y) =>
+        calculateGratuity({
+          category: res.category,
+          salary: res.salary,
+          years: y,
+          months: 0,
+          prevExempt: res.prevExempt
+        })
+      );
+
+      const exemptData = projections.map(p => p.taxExempt);
+      const taxableData = projections.map(p => p.taxableExcess);
+      const capLabel = res.category === 'govt' ? '₹25L Govt Payout Cap' : (res.prevExempt > 0 ? `Remaining Exemption (${formatIndianShort(res.capLineValue)})` : '₹20L Tax-Free Cap');
+      const capLineData = projections.map(() => Math.round(res.capLineValue));
+
+      const datasets = [
+        {
+          type: 'bar',
+          label: 'Tax-Exempt Gratuity',
+          data: exemptData,
+          backgroundColor: palette.interest,
+          pointStyle: 'rectRounded',
+          stack: 'grat',
+          order: 2,
+          maxBarThickness: 58
+        }
+      ];
+
+      if (res.category !== 'govt') {
+        datasets.push({
+          type: 'bar',
+          label: 'Taxable Excess',
+          data: taxableData,
+          backgroundColor: palette.taxable,
+          pointStyle: 'rectRounded',
+          stack: 'grat',
+          order: 2,
+          maxBarThickness: 58
+        });
+      }
+
+      datasets.push({
+        type: 'line',
+        label: capLabel,
+        data: capLineData,
+        borderColor: palette.capLine,
+        backgroundColor: palette.capLine,
+        pointStyle: 'line',
+        borderWidth: 2,
+        borderDash: [6, 5],
+        pointRadius: 0,
+        pointHoverRadius: 3,
+        fill: false,
+        order: 1
+      });
+
+      if (gratProjectionChart) gratProjectionChart.destroy();
+
+      gratProjectionChart = new Chart(ctx, {
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                usePointStyle: true,
+                boxWidth: 12,
+                boxHeight: 10,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  if (!items.length) return '';
+                  const p = projections[items[0].dataIndex];
+                  return `${p.years} Years of Service (Total: ${formatCurrency(p.payable)})`;
+                },
+                label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 }
+              },
+              grid: { display: false }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              suggestedMax: Math.round(Math.max(res.capLineValue * 1.12, ...projections.map(p => p.payable * 1.08))),
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    function renderGratComparisonTable(res) {
+      const wrap = document.getElementById('gratCompareWrap');
+      const items = [
+        { key: 'covered', name: 'Private / PSU (Covered)' },
+        { key: 'not-covered', name: 'Private (Not Covered)' },
+        { key: 'govt', name: 'Government Employee' }
+      ].map((item) => ({
+        ...item,
+        calc: calculateGratuity({
+          category: item.key,
+          salary: res.salary,
+          years: res.years,
+          months: res.months,
+          prevExempt: res.prevExempt
+        })
+      }));
+
+      let html = `
+        <table class="compact-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Formula</th>
+              <th>Counted</th>
+              <th>Payable</th>
+              <th>Tax-Exempt</th>
+              <th>Taxable</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      items.forEach(({ key, name, calc }) => {
+        const isActive = key === res.category;
+        const badge = isActive
+          ? '<span class="milestone-pill solid">Selected</span>'
+          : (calc.taxableExcess > 0 ? '<span class="milestone-pill warn">Partial Tax</span>' : '<span class="milestone-pill accent">Tax-Free</span>');
+
+        html += `
+          <tr${isActive ? ' class="milestone-row"' : ''}>
+            <td>${name}</td>
+            <td class="formula-cell">${calc.formulaDesc}</td>
+            <td>${calc.countedLabel}</td>
+            <td class="col-total">${formatCurrency(calc.payable)}</td>
+            <td class="col-interest">${formatCurrency(calc.taxExempt)}</td>
+            <td>${formatCurrency(calc.taxableExcess)}</td>
+            <td>${badge}</td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    function calculateGratuityUI() {
+      const category = gratCategoryEl.value || GRAT_DEFAULTS.category;
+      const salary = parseNonNegative('gratSalary', GRAT_DEFAULTS.salary);
+      const years = Math.min(60, Math.floor(parseNonNegative('gratYears', GRAT_DEFAULTS.years)));
+      const months = Math.min(11, Math.floor(parseNonNegative('gratMonths', GRAT_DEFAULTS.months)));
+      const prevExempt = parseNonNegative('gratPrevExempt', GRAT_DEFAULTS.prevExempt);
+
+      const res = calculateGratuity({ category, salary, years, months, prevExempt });
+      lastGratState = res;
+
+      renderGratKPIs(res);
+      renderGratStatus(res);
+      renderGratChart(res);
+      renderGratComparisonTable(res);
+    }
+
+    function resetGratDefaults() {
+      gratCategoryEl.value = GRAT_DEFAULTS.category;
+
+      gratSalaryEl.value = String(GRAT_DEFAULTS.salary);
+      gratSalaryRangeEl.value = String(GRAT_DEFAULTS.salary);
+      updateSliderProgress(gratSalaryRangeEl);
+      gratSalaryValueEl.textContent = `${formatIndianShort(GRAT_DEFAULTS.salary)} / mo`;
+
+      gratYearsEl.value = String(GRAT_DEFAULTS.years);
+      gratYearsRangeEl.value = String(GRAT_DEFAULTS.years);
+      updateSliderProgress(gratYearsRangeEl);
+      gratYearsValueEl.textContent = `${GRAT_DEFAULTS.years} yrs`;
+
+      gratMonthsEl.value = String(GRAT_DEFAULTS.months);
+      gratMonthsRangeEl.value = String(GRAT_DEFAULTS.months);
+      updateSliderProgress(gratMonthsRangeEl);
+      gratMonthsValueEl.textContent = `${GRAT_DEFAULTS.months} mos`;
+
+      gratPrevExemptEl.value = String(GRAT_DEFAULTS.prevExempt);
+      gratPrevExemptRangeEl.value = String(GRAT_DEFAULTS.prevExempt);
+      updateSliderProgress(gratPrevExemptRangeEl);
+      gratPrevExemptValueEl.textContent = '₹0 claimed';
+
+      syncGratCategoryHints();
+      calculateGratuityUI();
+    }
+
+    document.getElementById('gratCalcBtn').addEventListener('click', calculateGratuityUI);
+    document.getElementById('gratResetBtn').addEventListener('click', resetGratDefaults);
+
+    // ==================== THEME CHART RECOLOR ====================
+    function updateChartColors() {
+      const palette = getThemePalette();
+
+      if (epfSplitChart && lastEpfState) {
+        const sim = lastEpfState.sim;
+        const colors = [];
+        if (sim.finalCorpus <= 0) {
+          colors.push(palette.grid);
+        } else {
+          if (sim.openingInit > 0) colors.push(palette.opening);
+          if (sim.totalEmpVPF > 0) colors.push(palette.emp);
+          if (sim.totalErEPF > 0) colors.push(palette.employer);
+          if (sim.totalInterest > 0) colors.push(palette.interest);
+        }
+        epfSplitChart.data.datasets[0].backgroundColor = colors;
+        epfSplitChart.data.datasets[0].borderColor = palette.cardBg;
+        epfSplitChart.options.plugins.legend.labels.color = palette.textSecondary;
+        epfSplitChart.update();
+      }
+
+      if (epfTrajectoryChart && lastEpfState) {
+        const hasOpening = lastEpfState.sim.openingInit > 0;
+        let idx = 0;
+        if (hasOpening) epfTrajectoryChart.data.datasets[idx++].backgroundColor = palette.opening;
+        epfTrajectoryChart.data.datasets[idx++].backgroundColor = palette.emp;
+        epfTrajectoryChart.data.datasets[idx++].backgroundColor = palette.employer;
+        epfTrajectoryChart.data.datasets[idx++].backgroundColor = palette.interest;
+        epfTrajectoryChart.data.datasets[idx].borderColor = palette.totalLine;
+        epfTrajectoryChart.data.datasets[idx].backgroundColor = palette.totalLine;
+        epfTrajectoryChart.options.scales.x.ticks.color = palette.textMuted;
+        epfTrajectoryChart.options.scales.y.ticks.color = palette.textMuted;
+        epfTrajectoryChart.options.scales.y.grid.color = palette.grid;
+        epfTrajectoryChart.options.plugins.legend.labels.color = palette.textSecondary;
+        epfTrajectoryChart.update();
+      }
+
+      if (gratProjectionChart && lastGratState) {
+        let idx = 0;
+        gratProjectionChart.data.datasets[idx++].backgroundColor = palette.interest;
+        if (lastGratState.category !== 'govt') {
+          gratProjectionChart.data.datasets[idx++].backgroundColor = palette.taxable;
+        }
+        gratProjectionChart.data.datasets[idx].borderColor = palette.capLine;
+        gratProjectionChart.data.datasets[idx].backgroundColor = palette.capLine;
+        gratProjectionChart.options.scales.x.ticks.color = palette.textMuted;
+        gratProjectionChart.options.scales.y.ticks.color = palette.textMuted;
+        gratProjectionChart.options.scales.y.grid.color = palette.grid;
+        gratProjectionChart.options.plugins.legend.labels.color = palette.textSecondary;
+        gratProjectionChart.update();
+      }
+    }
+
+    // ==================== INITIALIZE ====================
+    setWageBasis(EPF_DEFAULTS.wageBasis, false);
+    syncGratCategoryHints();
+    calculateEPF();
+    calculateGratuityUI();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (epfSplitChart) epfSplitChart.update('none');
+        if (epfTrajectoryChart) epfTrajectoryChart.update('none');
+        if (gratProjectionChart) gratProjectionChart.update('none');
+      });
+    }
+  </script>
+</body>
+</html>
