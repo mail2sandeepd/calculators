@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STP Calculator · SD Wealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin></script>
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --bg-input: rgba(255, 255, 255, 0.05);
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --text-primary: #F9FAFB;
+      --text-secondary: #D1D5DB;
+      --text-muted: #9CA3AF;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-light: rgba(255, 255, 255, 0.06);
+      --accent: #10B981;
+      --accent-dark: #047857;
+      --accent-glow: rgba(16, 185, 129, 0.3);
+      --accent-secondary: #06D6A0;
+      --neutral: #9CA3AF;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --body-gradient: radial-gradient(ellipse at 20% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+      --source-color: #06B6D4;
+      --source-gain-color: #38BDF8;
+      --target-color: #10B981;
+      --target-gain-color: #34D399;
+      --principal-color: #9CA3AF;
+      --total-line-color: #F9FAFB;
+      --benchmark-color: #F59E0B;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #FCD34D;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.45);
+      --danger-text: #FCA5A5;
+      --milestone-bg: rgba(16, 185, 129, 0.12);
+      --milestone-border: rgba(16, 185, 129, 0.4);
+      --milestone-row-bg: rgba(16, 185, 129, 0.07);
+    }
+
+    body.light {
+      --bg-primary: #ffffff;
+      --bg-secondary: #F9FAFB;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-input: rgba(0, 0, 0, 0.04);
+      --bg-hover: rgba(17, 24, 39, 0.04);
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --border: rgba(17, 24, 39, 0.1);
+      --border-light: rgba(17, 24, 39, 0.06);
+      --accent: #064E3B;
+      --accent-dark: #047857;
+      --accent-glow: rgba(6, 78, 59, 0.15);
+      --accent-secondary: #10B981;
+      --chart-grid: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --body-gradient: none;
+      --source-color: #0D9488;
+      --source-gain-color: #0284C7;
+      --target-color: #064E3B;
+      --target-gain-color: #059669;
+      --principal-color: #6B7280;
+      --total-line-color: #111827;
+      --benchmark-color: #D97706;
+      --warn-bg: rgba(217, 119, 6, 0.09);
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400E;
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.4);
+      --danger-text: #991B1B;
+      --milestone-bg: rgba(6, 78, 59, 0.08);
+      --milestone-border: rgba(6, 78, 59, 0.3);
+      --milestone-row-bg: rgba(6, 78, 59, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      background-image: var(--body-gradient);
+      color: var(--text-primary);
+      font-family: 'Work Sans', sans-serif;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .logo-link { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; flex: 1 1 auto; min-width: 0; }
+    .icon-square { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--accent); border-radius: 12px; color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 15px var(--accent-glow); transition: all 0.3s; }
+    .icon-square svg { width: 24px; height: 24px; }
+    .logo-link:hover .icon-square { background: var(--accent); color: #fff; box-shadow: 0 0 20px var(--accent-glow); }
+    .wordmark { font-weight: 600; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-actions, .action-left, .action-right { display: flex; align-items: center; gap: 12px; }
+    .header-actions { flex-shrink: 0; }
+    .home-btn, .theme-toggle, .hamburger-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; text-decoration: none; transition: all 0.3s; }
+    .home-btn svg, .theme-toggle svg, .hamburger-btn svg { width: 20px; height: 20px; }
+    .home-btn:hover, .theme-toggle:hover, .hamburger-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .hamburger-btn { display: none; }
+
+    .layout { max-width: 1440px; margin: 0 auto; padding: 24px 32px; display: flex; gap: 32px; align-items: flex-start; }
+    #shared-sidebar { flex: 0 0 240px; position: sticky; top: 90px; align-self: flex-start; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-link { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+    .sidebar-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link.active { border-color: var(--accent); color: #fff; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link .sidebar-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent); }
+    .sidebar-link .sidebar-icon svg { width: 16px; height: 16px; }
+    .sidebar-link.active .sidebar-icon { color: #fff; }
+    .sidebar-home { font-weight: 600; text-align: center; }
+
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 30; }
+    .drawer-overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; left: -80%; width: 80%; max-width: 300px; height: 100vh; padding: 24px; overflow-y: auto; background: var(--bg-primary); border-right: 1px solid var(--border); z-index: 40; transition: left 0.3s ease; }
+    .drawer.open { left: 0; }
+    .drawer-close { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+    .drawer-close svg { width: 18px; height: 18px; }
+    .drawer .sidebar-link { margin-bottom: 8px; }
+
+    .main-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+    .card { border: 1px solid var(--border); border-radius: 16px; padding: 28px; background: var(--bg-card); backdrop-filter: blur(16px); box-shadow: var(--shadow-card); transition: background 0.3s, border-color 0.3s; }
+    .card h2 { font: 700 28px 'Cormorant Garamond', serif; margin-bottom: 6px; color: var(--text-primary); }
+    .card-description { color: var(--text-secondary); font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
+    .rule-note { margin: 0 0 24px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg-hover); color: var(--text-secondary); font-size: 12.5px; line-height: 1.55; }
+    .rule-note strong { color: var(--text-primary); }
+
+    .input-section-title {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-light);
+      margin-top: 6px;
+    }
+    .input-section-title:first-child { margin-top: 0; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px 20px; }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    .field[hidden] { display: none; }
+    .field label { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .label-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font: 500 10.5px 'IBM Plex Mono', monospace;
+      color: var(--accent);
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+      white-space: nowrap;
+    }
+    .label-pill.source {
+      color: var(--source-color);
+      border-color: var(--source-color);
+      background: rgba(6, 182, 212, 0.1);
+    }
+
+    .field-slider-row input[type=number],
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font: 500 14px 'IBM Plex Mono', monospace;
+      transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+    }
+    .field-slider-row input[type=number]:disabled,
+    .field-slider-row input[type=range]:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .field select {
+      font-family: 'Work Sans', sans-serif;
+      font-size: 13.5px;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 36px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 13px) calc(50% - 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    .field select option {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    .field-slider-row input[type=number]:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .slider-value { min-height: 16px; color: var(--text-muted); font: 500 12px 'IBM Plex Mono', monospace; }
+    .field-hint { color: var(--text-muted); font-size: 11px; line-height: 1.4; }
+    .field-notice {
+      margin-top: 2px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+    .field-notice[hidden] { display: none; }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+    .btn { padding: 11px 20px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font: 600 13.5px 'Work Sans', sans-serif; letter-spacing: 0.02em; cursor: pointer; transition: all 0.25s; }
+    .btn:hover { background: var(--accent-dark); box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-outline { background: transparent; color: var(--accent); }
+    .btn-outline:hover, .btn-outline.active { background: var(--accent); color: #fff; }
+    .btn-sm { padding: 7px 13px; font-size: 12px; }
+
+    .status {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent-glow);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .status strong { color: var(--accent); }
+    .status.status-warning {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--text-primary);
+    }
+    .status.status-warning strong { color: var(--warn-text); }
+    .status-note { margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .result-item {
+      padding: 16px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .result-item.highlight { border-color: var(--accent); background: var(--accent-glow); }
+    .result-label { color: var(--text-muted); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .result-value { color: var(--accent); font: 600 18px 'IBM Plex Mono', monospace; word-break: break-word; font-variant-numeric: tabular-nums; }
+    .result-value.value-source { color: var(--source-color); }
+    .result-value.value-target { color: var(--target-color); }
+    .result-value.value-benchmark { color: var(--benchmark-color); }
+    .result-value.value-warn { color: var(--warn-text); }
+    .result-sub { color: var(--text-muted); font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; line-height: 1.35; }
+
+    .compare-strip-wrap { margin-top: 22px; }
+    .compare-strip-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .compare-strip-header h3 { font: 700 20px 'Cormorant Garamond', serif; color: var(--text-primary); }
+    .compare-strip-header span { font-size: 12px; color: var(--text-muted); }
+    .compare-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .compare-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      background: var(--bg-input);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .compare-card.active-plan {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .compare-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .compare-card-title { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+    .compare-badge {
+      font: 500 9.5px 'IBM Plex Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .compare-badge.source {
+      border-color: var(--source-color);
+      background: rgba(6, 182, 212, 0.12);
+      color: var(--source-color);
+    }
+    .compare-badge.bench {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .compare-card-value { font: 600 16px 'IBM Plex Mono', monospace; color: var(--text-primary); font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .compare-card-meta { font: 500 11.5px 'IBM Plex Mono', monospace; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .compare-card-meta.pos { color: var(--accent); }
+    .compare-card-meta.neg { color: var(--warn-text); }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .chart-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .chart-card h3 { font: 700 20px 'Cormorant Garamond', serif; color: var(--text-primary); }
+    .chart-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+    .chart-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font: 500 11px 'IBM Plex Mono', monospace;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .chart-toggle-btn:hover {
+      border-color: var(--benchmark-color);
+      color: var(--benchmark-color);
+    }
+    .chart-toggle-btn.active {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .chart-toggle-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .chart-canvas-wrap { position: relative; height: 320px; width: 100%; }
+    .chart-canvas-wrap canvas { width: 100% !important; height: 100% !important; }
+
+    .table-container { margin-top: 28px; }
+    .table-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .table-header-row h3 { font: 700 22px 'Cormorant Garamond', serif; color: var(--text-primary); }
+    .table-header-sub { font-size: 12px; color: var(--text-muted); }
+    .table-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .segmented-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-input);
+    }
+    .seg-btn {
+      padding: 6px 12px;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font: 500 12px 'Work Sans', sans-serif;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .seg-btn:hover { color: var(--accent); background: var(--bg-hover); }
+    .seg-btn.active { background: var(--accent); color: #fff; }
+
+    .table-wrap {
+      max-height: 440px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      min-width: 820px;
+    }
+    .table-wrap thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-secondary);
+      z-index: 2;
+      text-align: right;
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .table-wrap thead th:first-child,
+    .table-wrap tbody td:first-child { text-align: left; }
+    .table-wrap tbody td {
+      text-align: right;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .table-wrap tbody td.col-source { color: var(--source-color); }
+    .table-wrap tbody td.col-target { color: var(--target-color); font-weight: 500; }
+    .table-wrap tbody td.col-total { color: var(--text-primary); font-weight: 600; }
+    .table-wrap tbody td.col-bench { color: var(--text-muted); }
+    .table-wrap tbody tr:hover td { background: var(--bg-hover); }
+    .table-wrap tbody tr.milestone-row td { background: var(--milestone-row-bg); }
+    .milestone-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font: 500 9.5px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.03em;
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+      color: var(--accent);
+      vertical-align: middle;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 980px) {
+      .charts-grid { grid-template-columns: 1fr; }
+      .compare-strip { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 16px; flex-direction: column; align-items: stretch; gap: 12px; }
+      .logo-link { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .action-left { order: 0; }
+      .action-right { order: 1; }
+      .hamburger-btn { display: flex; }
+      .layout { flex-direction: column; padding: 16px; gap: 16px; }
+      #shared-sidebar { display: none; }
+      .main-content { width: 100%; }
+      .card { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
+      .chart-canvas-wrap { height: 265px; }
+    }
+  </style>
+  <link rel="stylesheet" href="../shared-theme.css" />
+</head>
+<body>
+  <header class="header">
+    <a href="../index.html" class="logo-link">
+      <div class="icon-square">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h13m0 0l-3.5-3.5M17 7l-3.5 3.5" /><path stroke-linecap="round" stroke-linejoin="round" d="M20 17H7m0 0l3.5-3.5M7 17l3.5 3.5" /></svg>
+      </div>
+      <p class="wordmark">SD Wealth · STP Calculator</p>
+      <span class="system-time" id="systemTime" aria-live="polite"></span>
+    </a>
+    <div class="header-actions">
+      <div class="action-left">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+      </div>
+      <div class="action-right">
+        <a href="../index.html" class="home-btn" aria-label="Home">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        </a>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open navigation menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <div class="drawer" id="mobileDrawer"></div>
+
+  <div class="layout">
+    <aside id="shared-sidebar" aria-label="Calculator navigation"></aside>
+    <main class="main-content">
+      <div class="card">
+        <h2>Systematic Transfer Plan (STP) Calculator</h2>
+        <p class="card-description">Deploy a lump sum gradually from a Liquid or Debt source fund into an Equity target fund to stagger market-entry risk, while earning debt returns on the undeployed balance.</p>
+        <div class="rule-note">
+          <strong>Pre-Tax Illustration &amp; FY 2026–27 Tax Note:</strong> Each STP transfer out of a debt or liquid mutual fund is treated as a redemption and gains are taxed at your income tax <strong>slab rate</strong> (Sec 50AA for specified debt funds acquired on/after 1 Apr 2023). Target equity gains are taxed as STCG (20%, ≤12 mo) or LTCG (12.5% above ₹1.25L/FY, &gt;12 mo) upon exit. Returns compound monthly using effective monthly rates: (1 + r)<sup>1/12</sup> − 1.
+        </div>
+
+        <div class="form-grid">
+          <div class="input-section-title">Source Corpus &amp; Transfer Plan</div>
+
+          <div class="field">
+            <label for="transferMode">Transfer Mode</label>
+            <select id="transferMode" aria-label="STP transfer mode">
+              <option value="fixed" selected>Fixed Amount per Period</option>
+              <option value="auto-split">Auto-Split Corpus across Horizon</option>
+            </select>
+            <span class="field-hint">Auto-split divides initial corpus evenly across all scheduled transfer dates.</span>
+          </div>
+
+          <div class="field">
+            <label for="transferFrequency">Transfer Frequency</label>
+            <select id="transferFrequency" aria-label="STP transfer frequency">
+              <option value="monthly" selected>Monthly (every month)</option>
+              <option value="quarterly">Quarterly (M1, M4, M7…)</option>
+            </select>
+            <span class="field-hint" id="frequencyHint">Transfers occur at the start of every month before monthly compounding.</span>
+          </div>
+
+          <div class="field">
+            <label for="initialCorpus">
+              Initial Source Corpus (₹)
+              <span class="label-pill source">Liquid / Debt</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="initialCorpus" value="1200000" min="10000" max="100000000" step="10000" />
+              <span class="slider-value" id="initialCorpusValue">12.00 Lakh</span>
+              <input type="range" id="initialCorpusRange" min="10000" max="100000000" value="1200000" step="10000" aria-label="Initial source corpus slider" />
+            </div>
+            <span class="field-hint">One-time lump sum parked in the source fund at Month 0.</span>
+          </div>
+
+          <div class="field">
+            <label for="transferAmount">
+              <span id="transferLabelText">Monthly Transfer Amount (₹)</span>
+              <span class="label-pill" id="transferModePill">Monthly</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="transferAmount" value="100000" min="1000" max="10000000" step="1000" />
+              <span class="slider-value" id="transferAmountValue">1.00 Lakh / mo</span>
+              <input type="range" id="transferAmountRange" min="1000" max="10000000" value="100000" step="1000" aria-label="Transfer amount slider" />
+            </div>
+            <span class="field-hint" id="transferHint">Fixed amount moved each period until the source fund empties.</span>
+            <div class="field-notice" id="transferNotice" hidden></div>
+          </div>
+
+          <div class="input-section-title">Expected Returns &amp; Horizon</div>
+
+          <div class="field">
+            <label for="sourceReturn">
+              Source Fund Return (% p.a.)
+              <span class="label-pill source">Debt / Arb.</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="sourceReturn" value="6.5" min="0" max="15" step="0.1" />
+              <span class="slider-value" id="sourceReturnValue">6.5% p.a.</span>
+              <input type="range" id="sourceReturnRange" min="0" max="15" value="6.5" step="0.1" aria-label="Source fund return slider" />
+            </div>
+            <span class="field-hint">Typical Liquid / Money Market / Arbitrage funds: 5.5%–7.5% p.a.</span>
+          </div>
+
+          <div class="field">
+            <label for="targetReturn">
+              Target Fund Return (% p.a.)
+              <span class="label-pill">Equity</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="targetReturn" value="12.0" min="0" max="25" step="0.1" />
+              <span class="slider-value" id="targetReturnValue">12.0% p.a.</span>
+              <input type="range" id="targetReturnRange" min="0" max="25" value="12.0" step="0.1" aria-label="Target fund return slider" />
+            </div>
+            <span class="field-hint">Long-term diversified equity expectation: 10%–14% p.a.</span>
+          </div>
+
+          <div class="field">
+            <label for="horizonMonths">
+              Total Investment Horizon (Months)
+              <span class="label-pill" id="horizonYearsPill">2.0 Yrs</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="horizonMonths" value="24" min="1" max="120" step="1" />
+              <span class="slider-value" id="horizonMonthsValue">24 months (2 yrs)</span>
+              <input type="range" id="horizonMonthsRange" min="1" max="120" value="24" step="1" aria-label="Total investment horizon in months slider" />
+            </div>
+            <span class="field-hint">Extends beyond STP depletion so equity keeps compounding.</span>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn" id="calculateBtn" type="button">Recalculate</button>
+          <button class="btn btn-outline" id="resetBtn" type="button">Reset Defaults</button>
+        </div>
+
+        <div class="status" id="statusMessage" role="status" aria-live="polite"></div>
+
+        <div class="results-grid">
+          <div class="result-item highlight">
+            <div class="result-label">Final Combined Corpus</div>
+            <div class="result-value" id="kpiCombined">₹0</div>
+            <div class="result-sub" id="kpiCombinedSub">after 24 months</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Target Fund Balance</div>
+            <div class="result-value value-target" id="kpiTarget">₹0</div>
+            <div class="result-sub" id="kpiTargetSub">Equity · 0% share</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Remaining Source Balance</div>
+            <div class="result-value value-source" id="kpiSource">₹0</div>
+            <div class="result-sub" id="kpiSourceSub">Liquid / Debt</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Total Transferred</div>
+            <div class="result-value value-source" id="kpiTransferred">₹0</div>
+            <div class="result-sub" id="kpiTransferredSub">0 transfers</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Total Wealth Gained</div>
+            <div class="result-value" id="kpiGained">₹0</div>
+            <div class="result-sub" id="kpiGainedSub">+0.0% absolute</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Lumpsum Equity Benchmark</div>
+            <div class="result-value value-benchmark" id="kpiLumpsum">₹0</div>
+            <div class="result-sub" id="kpiLumpsumSub">vs. STP</div>
+          </div>
+        </div>
+
+        <div class="compare-strip-wrap">
+          <div class="compare-strip-header">
+            <h3>Strategy Trade-off at Horizon</h3>
+            <span id="compareStripSub">Compare staying in Debt, staggering via STP, or deploying as Equity lumpsum on Day 1</span>
+          </div>
+          <div class="compare-strip" id="compareStrip"></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <h3>Source → Target Transfer Trajectory</h3>
+              <button type="button" class="chart-toggle-btn active" id="benchmarkToggleBtn" aria-pressed="true">
+                <span class="chart-toggle-dot"></span>
+                Lumpsum Eq. Line
+              </button>
+            </div>
+            <p class="chart-sub">Stacked Source (Debt) &amp; Target (Equity) balance with total portfolio overlay</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="trajectoryChart" aria-label="STP source to target transfer trajectory chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Final Corpus Allocation</h3>
+            <p class="chart-sub" id="splitChartSub">Breakdown of ending combined value</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="splitChart" aria-label="STP final allocation doughnut chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header-row">
+            <div>
+              <h3>Transfer &amp; Growth Schedule</h3>
+              <p class="table-header-sub">Period-by-period cash flow from Liquid/Debt source into Equity target alongside pure Lumpsum benchmark</p>
+            </div>
+            <div class="table-controls">
+              <div class="segmented-toggle" role="group" aria-label="Schedule view granularity">
+                <button type="button" class="seg-btn active" id="viewMonthlyBtn" aria-pressed="true">Monthly</button>
+                <button type="button" class="seg-btn" id="viewYearlyBtn" aria-pressed="false">Yearly</button>
+              </div>
+              <button class="btn btn-outline btn-sm" id="exportCsvBtn" type="button">Export CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="tableWrap"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">Projections assume constant effective monthly compounding before exit loads &amp; taxes. Actual mutual fund returns vary with market conditions. · SD Wealth · Private Office</footer>
+
+  <script src="../shared-nav.js"></script>
+  <script>
+    document.querySelectorAll('input[type="number"]').forEach((input) => {
+      input.dataset.amountWordsReady = 'true';
+    });
+    injectSharedSidebar('stp', '../');
+    injectMobileDrawer('stp', '../');
+    initSharedClock();
+
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', () => toggleMobileDrawer());
+    if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => toggleMobileDrawer(true));
+    if (drawerOverlay) drawerOverlay.addEventListener('click', () => toggleMobileDrawer(true));
+  </script>
+
+  <script>
+    const DEFAULTS = {
+      transferMode: 'fixed',
+      transferFrequency: 'monthly',
+      initialCorpus: 1200000,
+      transferAmount: 100000,
+      sourceReturn: 6.5,
+      targetReturn: 12.0,
+      horizonMonths: 24
+    };
+
+    const LIMITS = {
+      initialCorpus: { min: 10000, max: 100000000 },
+      transferAmount: { min: 1000, max: 10000000 },
+      sourceReturn: { min: 0, max: 15 },
+      targetReturn: { min: 0, max: 25 },
+      horizonMonths: { min: 1, max: 120 }
+    };
+
+    const EPS = 1e-6;
+
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    const savedTheme = localStorage.getItem('sd-wealth-theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      sunIcon.style.display = 'none';
+      moonIcon.style.display = 'block';
+    }
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      localStorage.setItem('sd-wealth-theme', isLight ? 'light' : 'dark');
+      sunIcon.style.display = isLight ? 'none' : 'block';
+      moonIcon.style.display = isLight ? 'block' : 'none';
+      updateChartColors();
+    });
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function getThemePalette() {
+      const isLight = document.body.classList.contains('light');
+      return {
+        source: getCSSVar('--source-color') || (isLight ? '#0D9488' : '#06B6D4'),
+        sourceFill: isLight ? 'rgba(13, 148, 136, 0.28)' : 'rgba(6, 182, 212, 0.30)',
+        sourceGain: getCSSVar('--source-gain-color') || (isLight ? '#0284C7' : '#38BDF8'),
+        target: getCSSVar('--target-color') || (isLight ? '#064E3B' : '#10B981'),
+        targetFill: isLight ? 'rgba(6, 78, 59, 0.28)' : 'rgba(16, 185, 129, 0.32)',
+        targetGain: getCSSVar('--target-gain-color') || (isLight ? '#059669' : '#34D399'),
+        principal: getCSSVar('--principal-color') || (isLight ? '#6B7280' : '#9CA3AF'),
+        totalLine: getCSSVar('--total-line-color') || (isLight ? '#111827' : '#F9FAFB'),
+        benchmark: getCSSVar('--benchmark-color') || (isLight ? '#D97706' : '#F59E0B'),
+        textMuted: getCSSVar('--text-muted') || (isLight ? '#6B7280' : '#9CA3AF'),
+        textSecondary: getCSSVar('--text-secondary') || (isLight ? '#4B5563' : '#D1D5DB'),
+        grid: getCSSVar('--chart-grid') || (isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)'),
+        cardBg: isLight ? '#FFFFFF' : '#111827'
+      };
+    }
+
+    function formatIndianCompact(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return (amount / 10000000).toFixed(2) + ' Crore';
+      if (abs >= 100000) return (amount / 100000).toFixed(2) + ' Lakh';
+      if (abs >= 1000) return (amount / 1000).toFixed(1) + ' Thousand';
+      return Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatIndianShort(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '₹0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return '₹' + (amount / 10000000).toFixed(2) + ' Cr';
+      if (abs >= 100000) return '₹' + (amount / 100000).toFixed(2) + ' L';
+      if (abs >= 1000) return '₹' + (amount / 1000).toFixed(1) + ' K';
+      return '₹' + Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatCurrency(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '₹0';
+      const rounded = Math.round(num);
+      if (rounded === 0) return '₹0';
+      const sign = rounded < 0 ? '-' : '';
+      return sign + '₹' + Math.abs(rounded).toLocaleString('en-IN');
+    }
+
+    function formatSignedCurrency(value) {
+      const rounded = Math.round(Number(value) || 0);
+      if (rounded === 0) return '₹0';
+      return (rounded > 0 ? '+' : '-') + '₹' + Math.abs(rounded).toLocaleString('en-IN');
+    }
+
+    function formatHorizonLabel(months) {
+      const m = Math.max(0, Math.round(Number(months) || 0));
+      const yrs = m / 12;
+      if (m < 12) return `${m} ${m === 1 ? 'month' : 'months'}`;
+      const yrsStr = Number.isInteger(yrs) ? `${yrs} ${yrs === 1 ? 'yr' : 'yrs'}` : `${yrs.toFixed(1)} yrs`;
+      return `${m} months (${yrsStr})`;
+    }
+
+    function formatTransferLabel(amount, frequency, mode) {
+      const unit = frequency === 'quarterly' ? '/ qtr' : '/ mo';
+      const clean = Math.max(0, Number(amount) || 0);
+      const base = clean === 0 ? `₹0 ${unit}` : `${formatIndianShort(clean)} ${unit}`;
+      return mode === 'auto-split' ? `${base} (auto-split)` : base;
+    }
+
+    function formatRateLabel(val) {
+      const num = Number(val);
+      if (!Number.isFinite(num)) return '0.0% p.a.';
+      return num.toFixed(1) + '% p.a.';
+    }
+
+    function parseNonNegative(id, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const raw = el.value.trim();
+      if (raw === '') return 0;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.max(0, num);
+    }
+
+    function updateSliderProgress(rangeInput) {
+      const min = Number(rangeInput.min) || 0;
+      const max = Number(rangeInput.max) || 100;
+      const val = Number(rangeInput.value);
+      const clamped = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
+      const pct = max > min ? ((clamped - min) / (max - min)) * 100 : 0;
+      rangeInput.style.setProperty('--slider-progress', pct.toFixed(2) + '%');
+    }
+
+    function countScheduledTransfers(horizonMonths, frequency) {
+      const h = Math.max(1, Math.round(horizonMonths));
+      return frequency === 'quarterly' ? Math.floor((h - 1) / 3) + 1 : h;
+    }
+
+    /**
+     * Exact month-by-month STP simulation engine.
+     * Effective monthly rates: r = (1 + R/100)^(1/12) - 1.
+     * Transfers occur at the start of trigger months before monthly compounding.
+     */
+    function simulateSTP({
+      initialCorpus,
+      transferAmount,
+      frequency,
+      transferMode,
+      sourceReturnPct,
+      targetReturnPct,
+      horizonMonths
+    }) {
+      const P0 = Math.max(0, Number.isFinite(initialCorpus) ? initialCorpus : 0);
+      const sPct = Math.max(0, Number.isFinite(sourceReturnPct) ? sourceReturnPct : 0);
+      const tPct = Math.max(0, Number.isFinite(targetReturnPct) ? targetReturnPct : 0);
+      const months = Math.max(1, Math.min(LIMITS.horizonMonths.max, Math.round(Number.isFinite(horizonMonths) ? horizonMonths : DEFAULTS.horizonMonths)));
+      const freq = frequency === 'quarterly' ? 'quarterly' : 'monthly';
+      const mode = transferMode === 'auto-split' ? 'auto-split' : 'fixed';
+
+      const rS = sPct === 0 ? 0 : Math.pow(1 + sPct / 100, 1 / 12) - 1;
+      const rT = tPct === 0 ? 0 : Math.pow(1 + tPct / 100, 1 / 12) - 1;
+
+      const scheduledCount = countScheduledTransfers(months, freq);
+      const scheduledTransfer = mode === 'auto-split'
+        ? (scheduledCount > 0 ? P0 / scheduledCount : 0)
+        : Math.max(0, Number.isFinite(transferAmount) ? transferAmount : 0);
+
+      let sourceBal = P0;
+      let targetBal = 0;
+      let sourcePrincipalBasis = P0;
+      let cumulativeTransferred = 0;
+      let cumulativeSourceGain = 0;
+      let cumulativeTargetGain = 0;
+      let transferCount = 0;
+      let depletionMonth = P0 <= EPS ? 0 : null;
+      let principalDepletedMonth = P0 <= EPS ? 0 : null;
+
+      const rows = [];
+
+      for (let m = 1; m <= months; m++) {
+        const sourceStart = sourceBal;
+        const targetStart = targetBal;
+        const isTrigger = freq === 'quarterly' ? (m - 1) % 3 === 0 : true;
+
+        let transfer = 0;
+        if (isTrigger && sourceBal > 0 && scheduledTransfer > 0) {
+          transfer = Math.min(sourceBal, scheduledTransfer);
+          const basisRatio = sourceBal > 0 ? sourcePrincipalBasis / sourceBal : 0;
+          const movedBasis = Math.min(sourcePrincipalBasis, transfer * basisRatio);
+          sourcePrincipalBasis = Math.max(0, sourcePrincipalBasis - movedBasis);
+          sourceBal = Math.max(0, sourceBal - transfer);
+          if (sourceBal <= EPS) {
+            transfer += sourceBal;
+            sourceBal = 0;
+            sourcePrincipalBasis = 0;
+          }
+          targetBal += transfer;
+          cumulativeTransferred += transfer;
+          transferCount += 1;
+        }
+
+        if (principalDepletedMonth === null && sourcePrincipalBasis <= EPS) {
+          principalDepletedMonth = m;
+        }
+
+        const sourceGain = sourceBal * rS;
+        const targetGain = targetBal * rT;
+
+        sourceBal = sourceBal + sourceGain;
+        targetBal = targetBal + targetGain;
+
+        if (sourceBal <= EPS) sourceBal = 0;
+        if (sourceBal === 0 && depletionMonth === null) {
+          depletionMonth = m;
+        }
+
+        cumulativeSourceGain += sourceGain;
+        cumulativeTargetGain += targetGain;
+
+        const totalValue = sourceBal + targetBal;
+        const totalReturns = totalValue - P0;
+        const lumpsumEquity = P0 * Math.pow(1 + rT, m);
+        const stayInSource = P0 * Math.pow(1 + rS, m);
+
+        rows.push({
+          month: m,
+          year: Math.ceil(m / 12),
+          sourceStart,
+          transfer,
+          sourceGain,
+          sourceEnd: sourceBal,
+          targetStart,
+          targetGain,
+          targetEnd: targetBal,
+          totalValue,
+          totalReturns,
+          cumulativeTransferred,
+          cumulativeSourceGain,
+          cumulativeTargetGain,
+          lumpsumEquity,
+          stayInSource,
+          isDepletionRow: depletionMonth === m
+        });
+      }
+
+      const yearlyRows = [];
+      const totalYears = Math.ceil(months / 12);
+      for (let y = 1; y <= totalYears; y++) {
+        const chunk = rows.filter(r => r.year === y);
+        if (!chunk.length) continue;
+        const first = chunk[0];
+        const last = chunk[chunk.length - 1];
+        const transferredInYear = chunk.reduce((sum, r) => sum + r.transfer, 0);
+        const sourceGainInYear = chunk.reduce((sum, r) => sum + r.sourceGain, 0);
+        const targetGainInYear = chunk.reduce((sum, r) => sum + r.targetGain, 0);
+        const startM = first.month;
+        const endM = last.month;
+        const hasDepletion = chunk.some(r => r.isDepletionRow);
+        yearlyRows.push({
+          year: y,
+          label: startM === endM ? `Y${y} (M${endM})` : `Y${y} (M${startM}–M${endM})`,
+          sourceStart: first.sourceStart,
+          transfer: transferredInYear,
+          sourceGain: sourceGainInYear,
+          sourceEnd: last.sourceEnd,
+          targetGain: targetGainInYear,
+          targetEnd: last.targetEnd,
+          totalValue: last.totalValue,
+          lumpsumEquity: last.lumpsumEquity,
+          isDepletionRow: hasDepletion,
+          depletionMonthInYear: hasDepletion ? depletionMonth : null
+        });
+      }
+
+      const finalRow = rows[rows.length - 1];
+      const finalValue = finalRow ? finalRow.totalValue : P0;
+      const finalSource = finalRow ? finalRow.sourceEnd : P0;
+      const finalTarget = finalRow ? finalRow.targetEnd : 0;
+      const totalReturns = finalValue - P0;
+      const absReturnPct = P0 > 0 ? (totalReturns / P0) * 100 : 0;
+      const finalLumpsum = finalRow ? finalRow.lumpsumEquity : P0;
+      const finalStaySource = finalRow ? finalRow.stayInSource : P0;
+      const targetPrincipalBasis = Math.max(0, P0 - sourcePrincipalBasis);
+
+      return {
+        initialCorpus: P0,
+        scheduledTransfer,
+        scheduledCount,
+        transferCount,
+        frequency: freq,
+        transferMode: mode,
+        sourceReturnPct: sPct,
+        targetReturnPct: tPct,
+        horizonMonths: months,
+        rS,
+        rT,
+        finalValue,
+        finalSource,
+        finalTarget,
+        sourcePrincipalRemaining: sourcePrincipalBasis,
+        targetPrincipalTransferred: targetPrincipalBasis,
+        cumulativeTransferred,
+        cumulativeSourceGain,
+        cumulativeTargetGain,
+        totalReturns,
+        absReturnPct,
+        finalLumpsum,
+        lumpsumReturnPct: P0 > 0 ? ((finalLumpsum - P0) / P0) * 100 : 0,
+        finalStaySource,
+        staySourceReturnPct: P0 > 0 ? ((finalStaySource - P0) / P0) * 100 : 0,
+        depletionMonth,
+        principalDepletedMonth,
+        rows,
+        yearlyRows
+      };
+    }
+
+    const transferModeEl = document.getElementById('transferMode');
+    const transferFreqEl = document.getElementById('transferFrequency');
+    const frequencyHintEl = document.getElementById('frequencyHint');
+
+    const initialCorpusEl = document.getElementById('initialCorpus');
+    const initialCorpusRangeEl = document.getElementById('initialCorpusRange');
+    const initialCorpusValueEl = document.getElementById('initialCorpusValue');
+
+    const transferAmountEl = document.getElementById('transferAmount');
+    const transferAmountRangeEl = document.getElementById('transferAmountRange');
+    const transferAmountValueEl = document.getElementById('transferAmountValue');
+    const transferLabelTextEl = document.getElementById('transferLabelText');
+    const transferModePillEl = document.getElementById('transferModePill');
+    const transferHintEl = document.getElementById('transferHint');
+    const transferNoticeEl = document.getElementById('transferNotice');
+
+    const sourceReturnEl = document.getElementById('sourceReturn');
+    const sourceReturnRangeEl = document.getElementById('sourceReturnRange');
+    const sourceReturnValueEl = document.getElementById('sourceReturnValue');
+
+    const targetReturnEl = document.getElementById('targetReturn');
+    const targetReturnRangeEl = document.getElementById('targetReturnRange');
+    const targetReturnValueEl = document.getElementById('targetReturnValue');
+
+    const horizonMonthsEl = document.getElementById('horizonMonths');
+    const horizonMonthsRangeEl = document.getElementById('horizonMonthsRange');
+    const horizonMonthsValueEl = document.getElementById('horizonMonthsValue');
+    const horizonYearsPillEl = document.getElementById('horizonYearsPill');
+
+    const benchmarkToggleBtn = document.getElementById('benchmarkToggleBtn');
+    const viewMonthlyBtn = document.getElementById('viewMonthlyBtn');
+    const viewYearlyBtn = document.getElementById('viewYearlyBtn');
+
+    let prevFrequency = transferFreqEl.value;
+    let showBenchmark = true;
+    let tableView = 'monthly';
+    let trajectoryChart = null;
+    let splitChart = null;
+    let lastSim = null;
+
+    function syncTransferUI(convertOnFreqChange) {
+      const mode = transferModeEl.value;
+      const freq = transferFreqEl.value;
+      const isQuarterly = freq === 'quarterly';
+      const wasQuarterly = prevFrequency === 'quarterly';
+      const corpus = parseNonNegative('initialCorpus', DEFAULTS.initialCorpus);
+      const horizon = Math.max(1, Math.min(LIMITS.horizonMonths.max, Math.round(parseNonNegative('horizonMonths', DEFAULTS.horizonMonths))));
+      const scheduledCount = countScheduledTransfers(horizon, freq);
+
+      transferLabelTextEl.textContent = isQuarterly
+        ? 'Quarterly Transfer Amount (₹)'
+        : 'Monthly Transfer Amount (₹)';
+
+      frequencyHintEl.textContent = isQuarterly
+        ? `Transfers occur at the start of M1, M4, M7… (${scheduledCount} scheduled ${scheduledCount === 1 ? 'date' : 'dates'} in ${horizon} mo).`
+        : `Transfers occur at the start of every month (${scheduledCount} scheduled ${scheduledCount === 1 ? 'date' : 'dates'} in ${horizon} mo).`;
+
+      if (mode === 'auto-split') {
+        const autoAmt = scheduledCount > 0 ? corpus / scheduledCount : 0;
+        transferModePillEl.textContent = 'Auto-split';
+        transferAmountEl.disabled = true;
+        transferAmountRangeEl.disabled = true;
+        transferAmountEl.value = String(Math.round(autoAmt));
+        const rMin = Number(transferAmountRangeEl.min);
+        const rMax = Number(transferAmountRangeEl.max);
+        transferAmountRangeEl.value = String(Math.min(rMax, Math.max(rMin, Math.round(autoAmt))));
+        updateSliderProgress(transferAmountRangeEl);
+        transferAmountValueEl.textContent = formatTransferLabel(autoAmt, freq, mode);
+        transferHintEl.textContent = `Evenly splits ${formatIndianShort(corpus)} across ${scheduledCount} ${isQuarterly ? 'quarterly' : 'monthly'} transfers (${formatCurrency(autoAmt)} each).`;
+      } else {
+        transferAmountEl.disabled = false;
+        transferAmountRangeEl.disabled = false;
+        if (convertOnFreqChange && isQuarterly !== wasQuarterly) {
+          const cur = parseNonNegative('transferAmount', DEFAULTS.transferAmount);
+          const converted = isQuarterly ? Math.round(cur * 3) : Math.max(1000, Math.round(cur / 3));
+          transferAmountEl.value = String(converted);
+        }
+        transferModePillEl.textContent = isQuarterly ? 'Quarterly · 3× mo' : 'Monthly';
+        const val = parseNonNegative('transferAmount', 0);
+        const rMin = Number(transferAmountRangeEl.min);
+        const rMax = Number(transferAmountRangeEl.max);
+        transferAmountRangeEl.value = String(Math.min(rMax, Math.max(rMin, val)));
+        updateSliderProgress(transferAmountRangeEl);
+        transferAmountValueEl.textContent = formatTransferLabel(val, freq, mode);
+        transferHintEl.textContent = isQuarterly
+          ? `Fixed quarterly transfer (≈ ${formatIndianShort(val / 3)}/mo pace) until source depletes.`
+          : 'Fixed amount moved each month until the source fund empties.';
+      }
+
+      prevFrequency = freq;
+    }
+
+    function bindPair(numEl, rangeEl, labelEl, formatter, onAfter) {
+      const syncFromNum = () => {
+        const raw = numEl.value.trim();
+        const num = raw === '' ? 0 : Number(raw);
+        if (!Number.isFinite(num)) return;
+        const rMin = Number(rangeEl.min);
+        const rMax = Number(rangeEl.max);
+        rangeEl.value = String(Math.min(rMax, Math.max(rMin, num)));
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(Math.max(0, num));
+        if (onAfter) onAfter(Math.max(0, num));
+        calculate();
+      };
+      const syncFromRange = () => {
+        numEl.value = rangeEl.value;
+        updateSliderProgress(rangeEl);
+        const num = Number(rangeEl.value);
+        labelEl.textContent = formatter(num);
+        if (onAfter) onAfter(num);
+        calculate();
+      };
+      numEl.addEventListener('input', syncFromNum);
+      rangeEl.addEventListener('input', syncFromRange);
+      updateSliderProgress(rangeEl);
+      labelEl.textContent = formatter(Number(numEl.value));
+    }
+
+    bindPair(initialCorpusEl, initialCorpusRangeEl, initialCorpusValueEl, (v) => v === 0 ? '₹0' : formatIndianCompact(v), () => {
+      if (transferModeEl.value === 'auto-split') syncTransferUI(false);
+    });
+    bindPair(transferAmountEl, transferAmountRangeEl, transferAmountValueEl, (v) => formatTransferLabel(v, transferFreqEl.value, transferModeEl.value));
+    bindPair(sourceReturnEl, sourceReturnRangeEl, sourceReturnValueEl, formatRateLabel);
+    bindPair(targetReturnEl, targetReturnRangeEl, targetReturnValueEl, formatRateLabel);
+    bindPair(horizonMonthsEl, horizonMonthsRangeEl, horizonMonthsValueEl, (v) => {
+      const m = Math.max(1, Math.min(LIMITS.horizonMonths.max, Math.round(v)));
+      horizonYearsPillEl.textContent = m < 12 ? `${m} Mo` : `${(m / 12).toFixed(1)} Yrs`;
+      return formatHorizonLabel(m);
+    }, () => syncTransferUI(false));
+
+    transferModeEl.addEventListener('change', () => {
+      syncTransferUI(false);
+      calculate();
+    });
+
+    transferFreqEl.addEventListener('change', () => {
+      syncTransferUI(true);
+      calculate();
+    });
+
+    benchmarkToggleBtn.addEventListener('click', () => {
+      showBenchmark = !showBenchmark;
+      benchmarkToggleBtn.classList.toggle('active', showBenchmark);
+      benchmarkToggleBtn.setAttribute('aria-pressed', showBenchmark ? 'true' : 'false');
+      if (lastSim) renderTrajectoryChart(lastSim);
+    });
+
+    viewMonthlyBtn.addEventListener('click', () => {
+      if (tableView === 'monthly') return;
+      tableView = 'monthly';
+      viewMonthlyBtn.classList.add('active');
+      viewMonthlyBtn.setAttribute('aria-pressed', 'true');
+      viewYearlyBtn.classList.remove('active');
+      viewYearlyBtn.setAttribute('aria-pressed', 'false');
+      if (lastSim) renderTable(lastSim);
+    });
+
+    viewYearlyBtn.addEventListener('click', () => {
+      if (tableView === 'yearly') return;
+      tableView = 'yearly';
+      viewYearlyBtn.classList.add('active');
+      viewYearlyBtn.setAttribute('aria-pressed', 'true');
+      viewMonthlyBtn.classList.remove('active');
+      viewMonthlyBtn.setAttribute('aria-pressed', 'false');
+      if (lastSim) renderTable(lastSim);
+    });
+
+    function renderTrajectoryChart(sim) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('trajectoryChart').getContext('2d');
+
+      const labels = ['M0', ...sim.rows.map(r => `M${r.month}`)];
+      const targetSeries = [0, ...sim.rows.map(r => Math.round(r.targetEnd))];
+      const sourceSeries = [Math.round(sim.initialCorpus), ...sim.rows.map(r => Math.round(r.sourceEnd))];
+      const totalSeries = [Math.round(sim.initialCorpus), ...sim.rows.map(r => Math.round(r.totalValue))];
+      const lumpsumSeries = [Math.round(sim.initialCorpus), ...sim.rows.map(r => Math.round(r.lumpsumEquity))];
+
+      const pointRadius = sim.horizonMonths > 48 ? 0 : (sim.horizonMonths > 24 ? 1.5 : 2.5);
+
+      const datasets = [
+        {
+          type: 'line',
+          label: 'Target Fund (Equity)',
+          data: targetSeries,
+          borderColor: palette.target,
+          backgroundColor: palette.targetFill,
+          borderWidth: 2,
+          fill: 'origin',
+          stack: 'stp',
+          tension: 0.22,
+          pointRadius,
+          pointHoverRadius: 4,
+          order: 3
+        },
+        {
+          type: 'line',
+          label: 'Source Fund (Debt)',
+          data: sourceSeries,
+          borderColor: palette.source,
+          backgroundColor: palette.sourceFill,
+          borderWidth: 2,
+          fill: '-1',
+          stack: 'stp',
+          tension: 0.22,
+          pointRadius,
+          pointHoverRadius: 4,
+          order: 3
+        },
+        {
+          type: 'line',
+          label: 'Total Combined Value',
+          data: totalSeries,
+          borderColor: palette.totalLine,
+          backgroundColor: palette.totalLine,
+          borderWidth: 2,
+          borderDash: [5, 4],
+          fill: false,
+          stack: 'total',
+          tension: 0.22,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          order: 2
+        }
+      ];
+
+      if (showBenchmark) {
+        datasets.push({
+          type: 'line',
+          label: 'Lumpsum Equity Benchmark',
+          data: lumpsumSeries,
+          borderColor: palette.benchmark,
+          backgroundColor: palette.benchmark,
+          borderWidth: 1.75,
+          borderDash: [3, 4],
+          fill: false,
+          stack: 'benchmark',
+          tension: 0.22,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          order: 1
+        });
+      }
+
+      if (trajectoryChart) trajectoryChart.destroy();
+
+      trajectoryChart = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                usePointStyle: true,
+                boxWidth: 12,
+                boxHeight: 10,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  if (!items.length) return '';
+                  const idx = items[0].dataIndex;
+                  if (idx === 0) return 'Start (Month 0)';
+                  const row = sim.rows[idx - 1];
+                  if (!row) return items[0].label;
+                  const depTag = row.isDepletionRow ? ' · Source Depleted' : '';
+                  return `Month ${row.month} (Year ${row.year})${depTag}`;
+                },
+                label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: palette.textMuted,
+                maxRotation: 40,
+                autoSkip: true,
+                maxTicksLimit: 14,
+                font: { family: 'IBM Plex Mono', size: 11 }
+              },
+              grid: { display: false }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    function getDoughnutSlices(sim, palette) {
+      if (sim.finalValue <= 0) {
+        return {
+          hasData: false,
+          labels: ['No Corpus'],
+          data: [1],
+          colors: [palette.grid]
+        };
+      }
+
+      const rawSlices = [
+        { label: 'Source Principal Left', value: sim.sourcePrincipalRemaining, color: palette.principal },
+        { label: 'Target Transferred Principal', value: sim.targetPrincipalTransferred, color: palette.source },
+        { label: 'Source Fund Gains', value: sim.cumulativeSourceGain, color: palette.sourceGain },
+        { label: 'Target Fund Gains', value: sim.cumulativeTargetGain, color: palette.target }
+      ].filter(s => s.value >= 0.5);
+
+      if (!rawSlices.length) {
+        return {
+          hasData: false,
+          labels: ['No Corpus'],
+          data: [1],
+          colors: [palette.grid]
+        };
+      }
+
+      return {
+        hasData: true,
+        labels: rawSlices.map(s => s.label),
+        data: rawSlices.map(s => Math.round(s.value)),
+        colors: rawSlices.map(s => s.color)
+      };
+    }
+
+    function renderSplitChart(sim) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('splitChart').getContext('2d');
+      const slices = getDoughnutSlices(sim, palette);
+
+      if (splitChart) splitChart.destroy();
+
+      splitChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: slices.labels,
+          datasets: [{
+            data: slices.data,
+            backgroundColor: slices.colors,
+            borderColor: palette.cardBg,
+            borderWidth: 2,
+            hoverOffset: slices.hasData ? 8 : 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 12,
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Work Sans', size: 11.5 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  if (!slices.hasData) return 'Enter an initial source corpus';
+                  const value = Number(context.raw) || 0;
+                  const pct = sim.finalValue > 0 ? (value / sim.finalValue) * 100 : 0;
+                  return `${context.label}: ${formatCurrency(value)} (${pct.toFixed(1)}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChartColors() {
+      const palette = getThemePalette();
+
+      if (trajectoryChart && lastSim) {
+        const ds = trajectoryChart.data.datasets;
+        ds[0].borderColor = palette.target;
+        ds[0].backgroundColor = palette.targetFill;
+        ds[1].borderColor = palette.source;
+        ds[1].backgroundColor = palette.sourceFill;
+        ds[2].borderColor = palette.totalLine;
+        ds[2].backgroundColor = palette.totalLine;
+        if (ds[3]) {
+          ds[3].borderColor = palette.benchmark;
+          ds[3].backgroundColor = palette.benchmark;
+        }
+        trajectoryChart.options.scales.x.ticks.color = palette.textMuted;
+        trajectoryChart.options.scales.y.ticks.color = palette.textMuted;
+        trajectoryChart.options.scales.y.grid.color = palette.grid;
+        trajectoryChart.options.plugins.legend.labels.color = palette.textSecondary;
+        trajectoryChart.update();
+      }
+
+      if (splitChart && lastSim) {
+        const slices = getDoughnutSlices(lastSim, palette);
+        splitChart.data.labels = slices.labels;
+        splitChart.data.datasets[0].data = slices.data;
+        splitChart.data.datasets[0].backgroundColor = slices.colors;
+        splitChart.data.datasets[0].borderColor = palette.cardBg;
+        splitChart.options.plugins.legend.labels.color = palette.textSecondary;
+        splitChart.update();
+      }
+    }
+
+    function renderKPIs(sim) {
+      const months = sim.horizonMonths;
+      const targetSharePct = sim.finalValue > 0 ? (sim.finalTarget / sim.finalValue) * 100 : 0;
+      const sourceSharePct = sim.finalValue > 0 ? (sim.finalSource / sim.finalValue) * 100 : 0;
+      const diffVsLumpsum = sim.finalValue - sim.finalLumpsum;
+
+      document.getElementById('kpiCombined').textContent = formatCurrency(sim.finalValue);
+      document.getElementById('kpiCombinedSub').textContent = `after ${formatHorizonLabel(months)} · ${formatIndianShort(sim.finalValue)}`;
+
+      document.getElementById('kpiTarget').textContent = formatCurrency(sim.finalTarget);
+      document.getElementById('kpiTargetSub').textContent = `Equity · ${targetSharePct.toFixed(1)}% of corpus`;
+
+      document.getElementById('kpiSource').textContent = formatCurrency(sim.finalSource);
+      document.getElementById('kpiSourceSub').textContent = sim.depletionMonth !== null && sim.initialCorpus > 0
+        ? `Depleted in Month ${sim.depletionMonth}`
+        : `Liquid/Debt · ${sourceSharePct.toFixed(1)}% left`;
+
+      document.getElementById('kpiTransferred').textContent = formatCurrency(sim.cumulativeTransferred);
+      document.getElementById('kpiTransferredSub').textContent = `${sim.transferCount} ${sim.transferCount === 1 ? 'transfer' : 'transfers'} (${sim.frequency})`;
+
+      document.getElementById('kpiGained').textContent = formatSignedCurrency(sim.totalReturns);
+      document.getElementById('kpiGainedSub').textContent = `${sim.absReturnPct >= 0 ? '+' : ''}${sim.absReturnPct.toFixed(1)}% abs. return`;
+
+      document.getElementById('kpiLumpsum').textContent = formatCurrency(sim.finalLumpsum);
+      document.getElementById('kpiLumpsumSub').textContent = Math.abs(diffVsLumpsum) < 1
+        ? 'matches STP'
+        : `STP is ${formatSignedCurrency(diffVsLumpsum)}`;
+
+      document.getElementById('splitChartSub').textContent = sim.finalValue > 0
+        ? `Total ending corpus: ${formatIndianCompact(sim.finalValue)}`
+        : 'Enter an initial source corpus to view split';
+    }
+
+    function renderCompareStrip(sim) {
+      const strip = document.getElementById('compareStrip');
+      const stpVsSource = sim.finalValue - sim.finalStaySource;
+      const stpVsLumpsum = sim.finalValue - sim.finalLumpsum;
+
+      const cards = [
+        {
+          title: 'Stay in Source (Debt)',
+          badge: `${sim.sourceReturnPct.toFixed(1)}% p.a.`,
+          badgeClass: 'source',
+          value: formatCurrency(sim.finalStaySource),
+          meta: `+${sim.staySourceReturnPct.toFixed(1)}% abs. · STP ${formatSignedCurrency(stpVsSource)}`,
+          metaClass: stpVsSource >= 0 ? 'pos' : 'neg',
+          active: false
+        },
+        {
+          title: 'Your STP Plan',
+          badge: 'Selected',
+          badgeClass: '',
+          value: formatCurrency(sim.finalValue),
+          meta: `+${sim.absReturnPct.toFixed(1)}% abs. · ${sim.transferCount} ${sim.frequency === 'quarterly' ? 'qtr' : 'mo'} transfers`,
+          metaClass: 'pos',
+          active: true
+        },
+        {
+          title: 'Pure Lumpsum (Equity)',
+          badge: `${sim.targetReturnPct.toFixed(1)}% p.a.`,
+          badgeClass: 'bench',
+          value: formatCurrency(sim.finalLumpsum),
+          meta: `+${sim.lumpsumReturnPct.toFixed(1)}% abs. · STP ${formatSignedCurrency(stpVsLumpsum)}`,
+          metaClass: stpVsLumpsum >= 0 ? 'pos' : 'neg',
+          active: false
+        }
+      ];
+
+      strip.innerHTML = cards.map(c => `
+        <div class="compare-card${c.active ? ' active-plan' : ''}">
+          <div class="compare-card-top">
+            <span class="compare-card-title">${c.title}</span>
+            <span class="compare-badge${c.badgeClass ? ' ' + c.badgeClass : ''}">${c.badge}</span>
+          </div>
+          <div class="compare-card-value">${c.value}</div>
+          <div class="compare-card-meta ${c.metaClass}">${c.meta}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderStatus(sim) {
+      const el = document.getElementById('statusMessage');
+      el.className = 'status';
+      const notes = [];
+
+      if (sim.initialCorpus <= 0) {
+        el.classList.add('status-warning');
+        el.innerHTML = `<strong>Initial source corpus is ₹0.</strong> Enter a Liquid/Debt starting amount to simulate your Systematic Transfer Plan.`;
+        return;
+      }
+
+      const sourceStatus = sim.depletionMonth !== null
+        ? `Source fund depletes in <strong>Month ${sim.depletionMonth}</strong>`
+        : (sim.finalSource > 0
+          ? `<strong>${formatCurrency(sim.finalSource)}</strong> remains in the source fund`
+          : 'Source fund fully transferred');
+
+      const vsSource = sim.finalValue - sim.finalStaySource;
+      const vsLumpsum = sim.finalValue - sim.finalLumpsum;
+
+      const primary = `Projected combined corpus of <strong>${formatCurrency(sim.finalValue)}</strong> after <strong>${formatHorizonLabel(sim.horizonMonths)}</strong> (gain of <strong>${formatSignedCurrency(sim.totalReturns)}</strong>, ${sim.absReturnPct.toFixed(1)}% abs.). ${sourceStatus}.`;
+
+      if (sim.depletionMonth !== null && sim.depletionMonth < sim.horizonMonths) {
+        const extra = sim.horizonMonths - sim.depletionMonth;
+        notes.push(`After depletion, 100% of your portfolio compounds in the Target Equity fund for <strong>${extra} additional ${extra === 1 ? 'month' : 'months'}</strong>.`);
+      }
+
+      notes.push(`<strong>Trade-off vs. Benchmarks:</strong> STP delivers <strong>${formatSignedCurrency(vsSource)}</strong> vs. staying all in Source (${formatCurrency(sim.finalStaySource)}), and <strong>${formatSignedCurrency(vsLumpsum)}</strong> vs. Day-1 Lumpsum Equity (${formatCurrency(sim.finalLumpsum)}) in exchange for lower entry-timing risk.`);
+
+      if (sim.transferMode === 'auto-split' && sim.finalSource >= 1) {
+        notes.push(`In <strong>Auto-Split</strong> mode, ${formatCurrency(sim.initialCorpus)} is divided evenly across ${sim.scheduledCount} transfers; the remaining <strong>${formatCurrency(sim.finalSource)}</strong> reflects interest accrued on the declining source balance.`);
+      }
+
+      if (sim.sourceReturnPct > sim.targetReturnPct) {
+        el.classList.add('status-warning');
+        notes.push(`Assumed Source return (${sim.sourceReturnPct.toFixed(1)}%) exceeds Target Equity return (${sim.targetReturnPct.toFixed(1)}%), so shifting funds lowers projected wealth.`);
+      }
+
+      el.innerHTML = primary + notes.map(n => `<div class="status-note">• ${n}</div>`).join('');
+    }
+
+    function renderTable(sim) {
+      const wrap = document.getElementById('tableWrap');
+      const isYearly = tableView === 'yearly';
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Period</th>
+              <th>Source Start</th>
+              <th>Transferred</th>
+              <th>Source Return</th>
+              <th>Source End</th>
+              <th>Target Return</th>
+              <th>Target End</th>
+              <th>Total Value</th>
+              <th>Lumpsum Eq.</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      const list = isYearly ? sim.yearlyRows : sim.rows;
+      list.forEach(r => {
+        const rowClass = r.isDepletionRow ? ' class="milestone-row"' : '';
+        const periodLabel = isYearly ? r.label : `M${r.month} · Y${r.year}`;
+        const pill = r.isDepletionRow
+          ? `<span class="milestone-pill">${isYearly ? `Depleted M${r.depletionMonthInYear}` : 'Depleted'}</span>`
+          : '';
+
+        html += `
+          <tr${rowClass}>
+            <td>${periodLabel}${pill}</td>
+            <td>${formatCurrency(r.sourceStart)}</td>
+            <td class="col-source">${formatCurrency(r.transfer)}</td>
+            <td>${formatCurrency(r.sourceGain)}</td>
+            <td>${formatCurrency(r.sourceEnd)}</td>
+            <td class="col-target">${formatCurrency(r.targetGain)}</td>
+            <td class="col-target">${formatCurrency(r.targetEnd)}</td>
+            <td class="col-total">${formatCurrency(r.totalValue)}</td>
+            <td class="col-bench">${formatCurrency(r.lumpsumEquity)}</td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    function exportCSV() {
+      if (!lastSim) return;
+      const isYearly = tableView === 'yearly';
+      const headers = [
+        'Period',
+        'Source Start (INR)',
+        'Transferred (INR)',
+        'Source Return (INR)',
+        'Source End (INR)',
+        'Target Return (INR)',
+        'Target End (INR)',
+        'Total Value (INR)',
+        'Lumpsum Equity Benchmark (INR)'
+      ];
+      const csvRows = [headers.join(',')];
+      const list = isYearly ? lastSim.yearlyRows : lastSim.rows;
+
+      list.forEach(r => {
+        const label = isYearly ? r.label : `M${r.month}`;
+        csvRows.push([
+          `"${label}"`,
+          Math.round(r.sourceStart),
+          Math.round(r.transfer),
+          Math.round(r.sourceGain),
+          Math.round(r.sourceEnd),
+          Math.round(r.targetGain),
+          Math.round(r.targetEnd),
+          Math.round(r.totalValue),
+          Math.round(r.lumpsumEquity)
+        ].join(','));
+      });
+
+      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `sd-wealth-stp-schedule-${tableView}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function calculate() {
+      const initialCorpus = parseNonNegative('initialCorpus', DEFAULTS.initialCorpus);
+      const transferMode = transferModeEl.value || DEFAULTS.transferMode;
+      const frequency = transferFreqEl.value || DEFAULTS.transferFrequency;
+      const transferAmount = parseNonNegative('transferAmount', DEFAULTS.transferAmount);
+      const sourceReturnPct = Math.min(LIMITS.sourceReturn.max, parseNonNegative('sourceReturn', DEFAULTS.sourceReturn));
+      const targetReturnPct = Math.min(LIMITS.targetReturn.max, parseNonNegative('targetReturn', DEFAULTS.targetReturn));
+      const horizonMonths = Math.max(LIMITS.horizonMonths.min, Math.min(LIMITS.horizonMonths.max, Math.round(parseNonNegative('horizonMonths', DEFAULTS.horizonMonths))));
+
+      if (transferMode === 'fixed' && initialCorpus > 0 && transferAmount > initialCorpus) {
+        transferNoticeEl.hidden = false;
+        transferNoticeEl.textContent = `Transfer amount (${formatIndianShort(transferAmount)}) exceeds initial corpus — Month 1 transfers the full ${formatIndianShort(initialCorpus)} (behaves like Lumpsum).`;
+      } else if (transferMode === 'fixed' && transferAmount === 0 && initialCorpus > 0) {
+        transferNoticeEl.hidden = false;
+        transferNoticeEl.textContent = 'Transfer amount is ₹0 — entire corpus remains in the Source Debt fund.';
+      } else {
+        transferNoticeEl.hidden = true;
+        transferNoticeEl.textContent = '';
+      }
+
+      const sim = simulateSTP({
+        initialCorpus,
+        transferAmount,
+        frequency,
+        transferMode,
+        sourceReturnPct,
+        targetReturnPct,
+        horizonMonths
+      });
+
+      lastSim = sim;
+
+      renderKPIs(sim);
+      renderStatus(sim);
+      renderCompareStrip(sim);
+      renderTrajectoryChart(sim);
+      renderSplitChart(sim);
+      renderTable(sim);
+    }
+
+    function resetDefaults() {
+      transferModeEl.value = DEFAULTS.transferMode;
+      transferFreqEl.value = DEFAULTS.transferFrequency;
+      prevFrequency = DEFAULTS.transferFrequency;
+
+      initialCorpusEl.value = String(DEFAULTS.initialCorpus);
+      initialCorpusRangeEl.value = String(DEFAULTS.initialCorpus);
+      updateSliderProgress(initialCorpusRangeEl);
+      initialCorpusValueEl.textContent = formatIndianCompact(DEFAULTS.initialCorpus);
+
+      transferAmountEl.value = String(DEFAULTS.transferAmount);
+      transferAmountRangeEl.value = String(DEFAULTS.transferAmount);
+      updateSliderProgress(transferAmountRangeEl);
+      transferAmountValueEl.textContent = formatTransferLabel(DEFAULTS.transferAmount, DEFAULTS.transferFrequency, DEFAULTS.transferMode);
+
+      sourceReturnEl.value = String(DEFAULTS.sourceReturn);
+      sourceReturnRangeEl.value = String(DEFAULTS.sourceReturn);
+      updateSliderProgress(sourceReturnRangeEl);
+      sourceReturnValueEl.textContent = formatRateLabel(DEFAULTS.sourceReturn);
+
+      targetReturnEl.value = String(DEFAULTS.targetReturn);
+      targetReturnRangeEl.value = String(DEFAULTS.targetReturn);
+      updateSliderProgress(targetReturnRangeEl);
+      targetReturnValueEl.textContent = formatRateLabel(DEFAULTS.targetReturn);
+
+      horizonMonthsEl.value = String(DEFAULTS.horizonMonths);
+      horizonMonthsRangeEl.value = String(DEFAULTS.horizonMonths);
+      updateSliderProgress(horizonMonthsRangeEl);
+      horizonMonthsValueEl.textContent = formatHorizonLabel(DEFAULTS.horizonMonths);
+      horizonYearsPillEl.textContent = '2.0 Yrs';
+
+      syncTransferUI(false);
+      calculate();
+    }
+
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+    document.getElementById('resetBtn').addEventListener('click', resetDefaults);
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+
+    syncTransferUI(false);
+    calculate();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (trajectoryChart) trajectoryChart.update('none');
+        if (splitChart) splitChart.update('none');
+      });
+    }
+  </script>
+</body>
+</html>

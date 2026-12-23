@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAGR &amp; Real Return Calculator · SD Wealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin></script>
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --bg-input: rgba(255, 255, 255, 0.05);
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --text-primary: #F9FAFB;
+      --text-secondary: #D1D5DB;
+      --text-muted: #9CA3AF;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-light: rgba(255, 255, 255, 0.06);
+      --accent: #10B981;
+      --accent-dark: #047857;
+      --accent-glow: rgba(16, 185, 129, 0.3);
+      --accent-secondary: #06D6A0;
+      --neutral: #9CA3AF;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --body-gradient: radial-gradient(ellipse at 20% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+      --series-nominal: #06B6D4;
+      --series-posttax: #F59E0B;
+      --series-real: #10B981;
+      --series-principal: #9CA3AF;
+      --series-loss: #EF4444;
+      --total-line-color: #F9FAFB;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #FCD34D;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.45);
+      --danger-text: #FCA5A5;
+      --milestone-bg: rgba(16, 185, 129, 0.12);
+      --milestone-border: rgba(16, 185, 129, 0.4);
+      --milestone-row-bg: rgba(16, 185, 129, 0.07);
+    }
+
+    body.light {
+      --bg-primary: #ffffff;
+      --bg-secondary: #F9FAFB;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-input: rgba(0, 0, 0, 0.04);
+      --bg-hover: rgba(17, 24, 39, 0.04);
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --border: rgba(17, 24, 39, 0.1);
+      --border-light: rgba(17, 24, 39, 0.06);
+      --accent: #064E3B;
+      --accent-dark: #047857;
+      --accent-glow: rgba(6, 78, 59, 0.15);
+      --accent-secondary: #10B981;
+      --chart-grid: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --body-gradient: none;
+      --series-nominal: #0D9488;
+      --series-posttax: #B45309;
+      --series-real: #064E3B;
+      --series-principal: #6B7280;
+      --series-loss: #DC2626;
+      --total-line-color: #111827;
+      --warn-bg: rgba(217, 119, 6, 0.09);
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400E;
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.4);
+      --danger-text: #991B1B;
+      --milestone-bg: rgba(6, 78, 59, 0.08);
+      --milestone-border: rgba(6, 78, 59, 0.3);
+      --milestone-row-bg: rgba(6, 78, 59, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      background-image: var(--body-gradient);
+      color: var(--text-primary);
+      font-family: 'Work Sans', sans-serif;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .logo-link { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; flex: 1 1 auto; min-width: 0; }
+    .icon-square { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--accent); border-radius: 12px; color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 15px var(--accent-glow); transition: all 0.3s; }
+    .icon-square svg { width: 24px; height: 24px; }
+    .logo-link:hover .icon-square { background: var(--accent); color: #fff; box-shadow: 0 0 20px var(--accent-glow); }
+    .wordmark { font-weight: 600; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-actions, .action-left, .action-right { display: flex; align-items: center; gap: 12px; }
+    .header-actions { flex-shrink: 0; }
+    .home-btn, .theme-toggle, .hamburger-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; text-decoration: none; transition: all 0.3s; }
+    .home-btn svg, .theme-toggle svg, .hamburger-btn svg { width: 20px; height: 20px; }
+    .home-btn:hover, .theme-toggle:hover, .hamburger-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .hamburger-btn { display: none; }
+
+    .layout { max-width: 1440px; margin: 0 auto; padding: 24px 32px; display: flex; gap: 32px; align-items: flex-start; }
+    #shared-sidebar { flex: 0 0 240px; position: sticky; top: 90px; align-self: flex-start; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-link { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+    .sidebar-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link.active { border-color: var(--accent); color: #fff; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link .sidebar-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent); }
+    .sidebar-link .sidebar-icon svg { width: 16px; height: 16px; }
+    .sidebar-link.active .sidebar-icon { color: #fff; }
+    .sidebar-home { font-weight: 600; text-align: center; }
+
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 30; }
+    .drawer-overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; left: -80%; width: 80%; max-width: 300px; height: 100vh; padding: 24px; overflow-y: auto; background: var(--bg-primary); border-right: 1px solid var(--border); z-index: 40; transition: left 0.3s ease; }
+    .drawer.open { left: 0; }
+    .drawer-close { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+    .drawer-close svg { width: 18px; height: 18px; }
+    .drawer .sidebar-link { margin-bottom: 8px; }
+
+    .main-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+    .card { border: 1px solid var(--border); border-radius: 16px; padding: 28px; background: var(--bg-card); backdrop-filter: blur(16px); box-shadow: var(--shadow-card); transition: background 0.3s, border-color 0.3s; }
+    .card h2 { font: 700 28px 'Cormorant Garamond', serif; margin-bottom: 6px; color: var(--text-primary); }
+    .card-description { color: var(--text-secondary); font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
+    .rule-note { margin: 0 0 22px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg-hover); color: var(--text-secondary); font-size: 12.5px; line-height: 1.55; }
+    .rule-note strong { color: var(--text-primary); }
+
+    /* Tabs */
+    .tab-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px;
+      margin-bottom: 22px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-input);
+      max-width: 100%;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      font: 600 13.5px 'Work Sans', sans-serif;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.22s ease;
+    }
+    .tab-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .tab-btn:hover { color: var(--text-primary); background: var(--bg-hover); }
+    .tab-btn:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .tab-panel[hidden] { display: none; }
+
+    /* Form Controls */
+    .input-section-title {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-light);
+      margin-top: 6px;
+    }
+    .input-section-title:first-child { margin-top: 0; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 16px 20px; }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    .field label { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .label-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font: 500 10.5px 'IBM Plex Mono', monospace;
+      color: var(--accent);
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+    }
+
+    .field-slider-row input[type=number],
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font: 500 14px 'IBM Plex Mono', monospace;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field-slider-row input[type=number]:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .slider-value { min-height: 16px; color: var(--text-muted); font: 500 12px 'IBM Plex Mono', monospace; }
+    .field-hint { color: var(--text-muted); font-size: 11px; line-height: 1.4; }
+
+    .dual-input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .dual-sub {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .dual-sub span {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    /* Chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .chip-btn {
+      padding: 6px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font: 500 11.5px 'Work Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .chip-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+    .chip-btn:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+    .chip-btn.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .multiple-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .mult-btn {
+      padding: 9px 15px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font: 600 13px 'IBM Plex Mono', monospace;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mult-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+    .mult-btn:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .mult-btn.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+    .btn { padding: 11px 20px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font: 600 13.5px 'Work Sans', sans-serif; letter-spacing: 0.02em; cursor: pointer; transition: all 0.25s; }
+    .btn:hover { background: var(--accent-dark); box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-outline { background: transparent; color: var(--accent); }
+    .btn-outline:hover { background: var(--accent); color: #fff; }
+    .btn-sm { padding: 8px 14px; font-size: 12.5px; }
+
+    /* Status banner */
+    .status {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent-glow);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .status strong { color: var(--accent); }
+    .status.status-warning {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+    .status.status-warning strong { color: var(--warn-text); }
+    .status.status-danger {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+    .status.status-danger strong { color: var(--danger-text); }
+    .status-note { margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
+
+    /* KPI cards */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .result-item {
+      padding: 16px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .result-item.highlight { border-color: var(--accent); background: var(--accent-glow); }
+    .result-label { color: var(--text-muted); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .result-value { color: var(--accent); font: 600 18px 'IBM Plex Mono', monospace; word-break: break-word; font-variant-numeric: tabular-nums; }
+    .result-value.value-nominal { color: var(--series-nominal); }
+    .result-value.value-posttax { color: var(--series-posttax); }
+    .result-value.value-real { color: var(--series-real); }
+    .result-value.value-loss { color: var(--series-loss); }
+    .result-value.value-warn { color: var(--warn-text); }
+    .result-sub { color: var(--text-muted); font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; line-height: 1.35; }
+
+    /* Charts */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .chart-card h3 {
+      font: 700 20px 'Cormorant Garamond', serif;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+    .chart-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 310px;
+      width: 100%;
+    }
+    .chart-canvas-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* Tables */
+    .table-container { margin-top: 28px; }
+    .table-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .table-header-row h3 {
+      font: 700 22px 'Cormorant Garamond', serif;
+      color: var(--text-primary);
+    }
+    .table-header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .table-wrap {
+      max-height: 440px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      min-width: 680px;
+    }
+    .table-wrap thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-secondary);
+      z-index: 2;
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .table-wrap thead th:first-child,
+    .table-wrap tbody td:first-child,
+    .table-wrap thead th:last-child,
+    .table-wrap tbody td:last-child {
+      text-align: left;
+    }
+    .table-wrap tbody td {
+      text-align: right;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .table-wrap tbody td.col-nominal { color: var(--series-nominal); font-weight: 500; }
+    .table-wrap tbody td.col-posttax { color: var(--series-posttax); font-weight: 500; }
+    .table-wrap tbody td.col-real { color: var(--series-real); font-weight: 600; }
+    .table-wrap tbody td.col-loss { color: var(--series-loss); font-weight: 500; }
+    .table-wrap tbody td.col-total { color: var(--text-primary); font-weight: 600; }
+    .table-wrap tbody tr:hover td { background: var(--bg-hover); }
+    .table-wrap tbody tr.milestone-row td { background: var(--milestone-row-bg); }
+    .milestone-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font: 500 10px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.03em;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: var(--bg-input);
+    }
+    .milestone-pill.accent { border-color: var(--milestone-border); background: var(--milestone-bg); color: var(--accent); }
+    .milestone-pill.solid { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .milestone-pill.warn { border-color: var(--warn-border); background: var(--warn-bg); color: var(--warn-text); }
+    .milestone-pill.danger { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger-text); }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 980px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 16px; flex-direction: column; align-items: stretch; gap: 12px; }
+      .logo-link { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .action-left { order: 0; }
+      .action-right { order: 1; }
+      .hamburger-btn { display: flex; }
+      .layout { flex-direction: column; padding: 16px; gap: 16px; }
+      #shared-sidebar { display: none; }
+      .main-content { width: 100%; }
+      .card { padding: 16px; }
+      .tab-bar { display: flex; width: 100%; }
+      .tab-btn { flex: 1 1 auto; justify-content: center; padding: 9px 10px; font-size: 12px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
+      .chart-canvas-wrap { height: 260px; }
+    }
+  </style>
+  <link rel="stylesheet" href="../shared-theme.css" />
+</head>
+<body>
+  <header class="header">
+    <a href="../index.html" class="logo-link">
+      <div class="icon-square">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" /><path stroke-linecap="round" stroke-linejoin="round" d="M14 7h7v7" /></svg>
+      </div>
+      <p class="wordmark">SD Wealth · CAGR &amp; Real Return</p>
+      <span class="system-time" id="systemTime" aria-live="polite"></span>
+    </a>
+    <div class="header-actions">
+      <div class="action-left">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+      </div>
+      <div class="action-right">
+        <a href="../index.html" class="home-btn" aria-label="Home">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        </a>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open navigation menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <div class="drawer" id="mobileDrawer"></div>
+
+  <div class="layout">
+    <aside id="shared-sidebar" aria-label="Calculator navigation"></aside>
+    <main class="main-content">
+      <div class="card">
+        <h2>CAGR, Real Return &amp; Rule of 72 Calculator</h2>
+        <p class="card-description">Measure exact compounded annual growth rates (CAGR), post-tax returns, Fisher inflation-adjusted real returns, Rule of 72 doubling times, and forward purchasing power erosion.</p>
+        <div class="rule-note">
+          <strong>Exact Fisher Equation &amp; Tax Basis:</strong> Real Return is computed strictly via <strong>(1 + r<sub>post-tax</sub>) ÷ (1 + inflation) − 1</strong>, never simple subtraction. Capital loss scenarios automatically incur <strong>₹0 tax</strong>. Indian Equity LTCG carries a <strong>12.5%</strong> rate on gains above the optional <strong>₹1.25L annual exemption</strong> (noted below where applicable).
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="CAGR calculator modes">
+          <button type="button" class="tab-btn active" id="tabBtnCagr" role="tab" aria-selected="true" aria-controls="panelCagr" data-tab="cagr">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" /><path stroke-linecap="round" stroke-linejoin="round" d="M14 7h7v7" /></svg>
+            CAGR &amp; Real Return
+          </button>
+          <button type="button" class="tab-btn" id="tabBtnRule72" role="tab" aria-selected="false" aria-controls="panelRule72" data-tab="rule72">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3" /><circle cx="12" cy="12" r="9" /></svg>
+            Rule of 72 / Target Time
+          </button>
+          <button type="button" class="tab-btn" id="tabBtnForward" role="tab" aria-selected="false" aria-controls="panelForward" data-tab="forward">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M7 15l3-3 3 2 5-6" /></svg>
+            Forward Projection
+          </button>
+        </div>
+
+        <!-- TAB 1: CAGR & REAL RETURN -->
+        <section class="tab-panel" id="panelCagr" role="tabpanel" aria-labelledby="tabBtnCagr">
+          <div class="form-grid">
+            <div class="input-section-title">Investment Values &amp; Holding Period</div>
+
+            <div class="field">
+              <label for="cagrInitial">Initial Value (₹)</label>
+              <div class="field-slider-row">
+                <input type="number" id="cagrInitial" value="1000000" min="0" max="100000000" step="10000" />
+                <span class="slider-value" id="cagrInitialValue">10.00 Lakh</span>
+                <input type="range" id="cagrInitialRange" min="10000" max="50000000" value="1000000" step="10000" aria-label="Initial value slider" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="cagrFinal">Final Value (₹)</label>
+              <div class="field-slider-row">
+                <input type="number" id="cagrFinal" value="2500000" min="0" max="200000000" step="10000" />
+                <span class="slider-value" id="cagrFinalValue">25.00 Lakh</span>
+                <input type="range" id="cagrFinalRange" min="0" max="100000000" value="2500000" step="10000" aria-label="Final value slider" />
+              </div>
+              <span class="field-hint">Set below Initial Value to model capital losses (₹0 tax).</span>
+            </div>
+
+            <div class="field">
+              <label for="cagrYears">Time Period <span class="label-pill" id="cagrDurationPill">7.00 yrs</span></label>
+              <div class="dual-input-row">
+                <div class="dual-sub field-slider-row">
+                  <span>Years</span>
+                  <input type="number" id="cagrYears" value="7" min="0" max="50" step="1" aria-label="Holding period years" />
+                </div>
+                <div class="dual-sub field-slider-row">
+                  <span>Months (0–11)</span>
+                  <input type="number" id="cagrMonths" value="0" min="0" max="11" step="1" aria-label="Holding period months" />
+                </div>
+              </div>
+              <div class="field-slider-row" style="margin-top: 2px;">
+                <span class="slider-value" id="cagrTimeValue">7 yrs 0 mos (84 months)</span>
+                <input type="range" id="cagrYearsRange" min="0" max="50" value="7" step="1" aria-label="Holding period years slider" />
+              </div>
+              <span class="field-hint">Minimum holding period is 1 month.</span>
+            </div>
+
+            <div class="input-section-title">Inflation &amp; Tax Drag</div>
+
+            <div class="field">
+              <label for="cagrInflation">Annual Inflation Rate (%)</label>
+              <div class="field-slider-row">
+                <input type="number" id="cagrInflation" value="6.0" min="0" max="20" step="0.1" />
+                <span class="slider-value" id="cagrInflationValue">6.0% p.a.</span>
+                <input type="range" id="cagrInflationRange" min="0" max="20" value="6.0" step="0.1" aria-label="Annual inflation rate slider" />
+              </div>
+            </div>
+
+            <div class="field field-wide">
+              <label for="cagrTax">Tax Rate on Gains (%) <span class="label-pill" id="cagrTaxPill">12.5% Equity LTCG</span></label>
+              <div class="field-slider-row" style="max-width: 360px;">
+                <input type="number" id="cagrTax" value="12.5" min="0" max="35" step="0.5" />
+                <span class="slider-value" id="cagrTaxValue">12.5% on positive gains</span>
+                <input type="range" id="cagrTaxRange" min="0" max="35" value="12.5" step="0.5" aria-label="Tax rate on gains slider" />
+              </div>
+              <div class="chip-row" id="cagrTaxChips" role="group" aria-label="Tax rate presets">
+                <button type="button" class="chip-btn" data-tax="0">0% Tax-Free (PPF/SSY)</button>
+                <button type="button" class="chip-btn active" data-tax="12.5">12.5% Equity LTCG</button>
+                <button type="button" class="chip-btn" data-tax="20">20% Equity STCG</button>
+                <button type="button" class="chip-btn" data-tax="30">30% Slab</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button class="btn" id="cagrCalcBtn" type="button">Recalculate</button>
+            <button class="btn btn-outline" id="cagrResetBtn" type="button">Reset Defaults</button>
+          </div>
+        </section>
+
+        <!-- TAB 2: RULE OF 72 / TARGET TIME -->
+        <section class="tab-panel" id="panelRule72" role="tabpanel" aria-labelledby="tabBtnRule72" hidden>
+          <div class="form-grid">
+            <div class="input-section-title">Return, Inflation &amp; Target Multiple</div>
+
+            <div class="field">
+              <label for="r72Rate">Expected Annual Return (%)</label>
+              <div class="field-slider-row">
+                <input type="number" id="r72Rate" value="12.0" min="0" max="30" step="0.1" />
+                <span class="slider-value" id="r72RateValue">12.0% p.a.</span>
+                <input type="range" id="r72RateRange" min="0" max="30" value="12.0" step="0.1" aria-label="Expected annual return slider" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="r72Inflation">Annual Inflation Rate (%)</label>
+              <div class="field-slider-row">
+                <input type="number" id="r72Inflation" value="6.0" min="0" max="20" step="0.1" />
+                <span class="slider-value" id="r72InflationValue">6.0% p.a.</span>
+                <input type="range" id="r72InflationRange" min="0" max="20" value="6.0" step="0.1" aria-label="Rule of 72 inflation rate slider" />
+              </div>
+            </div>
+
+            <div class="field field-wide">
+              <label>Target Wealth Multiple <span class="label-pill" id="r72MultiplePill">2× Double</span></label>
+              <div class="multiple-grid" id="r72MultipleGroup" role="group" aria-label="Target multiple selector">
+                <button type="button" class="mult-btn active" data-mult="2">2× Double</button>
+                <button type="button" class="mult-btn" data-mult="3">3× Triple</button>
+                <button type="button" class="mult-btn" data-mult="4">4× Quadruple</button>
+                <button type="button" class="mult-btn" data-mult="5">5×</button>
+                <button type="button" class="mult-btn" data-mult="10">10×</button>
+              </div>
+              <span class="field-hint">Exact formula: <strong>ln(M) ÷ ln(1 + r)</strong>. Rule of 72 estimate for doubling: <strong>72 ÷ rate</strong> (scaled via log₂(M) for higher multiples).</span>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button class="btn" id="r72CalcBtn" type="button">Recalculate</button>
+            <button class="btn btn-outline" id="r72ResetBtn" type="button">Reset Defaults</button>
+          </div>
+        </section>
+
+        <!-- TAB 3: FORWARD REAL-VALUE PROJECTION -->
+        <section class="tab-panel" id="panelForward" role="tabpanel" aria-labelledby="tabBtnForward" hidden>
+          <div class="form-grid">
+            <div class="input-section-title">Projection Parameters</div>
+
+            <div class="field">
+              <label for="fwdStart">Starting Amount (₹)</label>
+              <div class="field-slider-row">
+                <input type="number" id="fwdStart" value="1000000" min="0" max="100000000" step="10000" />
+                <span class="slider-value" id="fwdStartValue">10.00 Lakh</span>
+                <input type="range" id="fwdStartRange" min="10000" max="50000000" value="1000000" step="10000" aria-label="Starting amount slider" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="fwdReturn">Nominal Annual Return (%)</label>
+              <div class="field-slider-row">
+                <input type="number" id="fwdReturn" value="12.0" min="0" max="30" step="0.1" />
+                <span class="slider-value" id="fwdReturnValue">12.0% p.a.</span>
+                <input type="range" id="fwdReturnRange" min="0" max="30" value="12.0" step="0.1" aria-label="Nominal annual return slider" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="fwdInflation">Annual Inflation Rate (%)</label>
+              <div class="field-slider-row">
+                <input type="number" id="fwdInflation" value="6.0" min="0" max="20" step="0.1" />
+                <span class="slider-value" id="fwdInflationValue">6.0% p.a.</span>
+                <input type="range" id="fwdInflationRange" min="0" max="20" value="6.0" step="0.1" aria-label="Forward inflation rate slider" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="fwdYears">Investment Horizon (Years)</label>
+              <div class="field-slider-row">
+                <input type="number" id="fwdYears" value="15" min="1" max="50" step="1" />
+                <span class="slider-value" id="fwdYearsValue">15 years</span>
+                <input type="range" id="fwdYearsRange" min="1" max="50" value="15" step="1" aria-label="Investment horizon slider" />
+              </div>
+            </div>
+
+            <div class="field field-wide">
+              <label for="fwdTax">Tax Drag on Gains (%) <span class="label-pill" id="fwdTaxPill">12.5% Equity LTCG</span></label>
+              <div class="field-slider-row" style="max-width: 360px;">
+                <input type="number" id="fwdTax" value="12.5" min="0" max="35" step="0.5" />
+                <span class="slider-value" id="fwdTaxValue">12.5% exit tax on gains</span>
+                <input type="range" id="fwdTaxRange" min="0" max="35" value="12.5" step="0.5" aria-label="Forward tax drag slider" />
+              </div>
+              <div class="chip-row" id="fwdTaxChips" role="group" aria-label="Forward tax rate presets">
+                <button type="button" class="chip-btn" data-tax="0">0% Tax-Free (PPF/SSY)</button>
+                <button type="button" class="chip-btn active" data-tax="12.5">12.5% Equity LTCG</button>
+                <button type="button" class="chip-btn" data-tax="20">20% Equity STCG</button>
+                <button type="button" class="chip-btn" data-tax="30">30% Slab</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button class="btn" id="fwdCalcBtn" type="button">Recalculate</button>
+            <button class="btn btn-outline" id="fwdResetBtn" type="button">Reset Defaults</button>
+          </div>
+        </section>
+
+        <!-- SHARED OUTPUT AREA -->
+        <div class="status" id="statusMessage" role="status" aria-live="polite"></div>
+
+        <div class="results-grid" id="kpiGrid">
+          <div class="result-item highlight">
+            <div class="result-label" id="kpiLabel0">Nominal CAGR</div>
+            <div class="result-value" id="kpiVal0">—</div>
+            <div class="result-sub" id="kpiSub0"></div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="kpiLabel1">Post-Tax CAGR</div>
+            <div class="result-value value-posttax" id="kpiVal1">—</div>
+            <div class="result-sub" id="kpiSub1"></div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="kpiLabel2">Real CAGR (Fisher)</div>
+            <div class="result-value value-real" id="kpiVal2">—</div>
+            <div class="result-sub" id="kpiSub2"></div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="kpiLabel3">Post-Tax Final Value</div>
+            <div class="result-value value-nominal" id="kpiVal3">—</div>
+            <div class="result-sub" id="kpiSub3"></div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="kpiLabel4">Real Purchasing Power</div>
+            <div class="result-value value-real" id="kpiVal4">—</div>
+            <div class="result-sub" id="kpiSub4"></div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="kpiLabel5">Absolute Return · Multiple</div>
+            <div class="result-value" id="kpiVal5">—</div>
+            <div class="result-sub" id="kpiSub5"></div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3 id="chartTitle1">Value Bridge: Nominal to Real</h3>
+            <p class="chart-sub" id="chartSub1">Impact of tax drag and inflation on final wealth</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="chartOne" aria-label="Primary CAGR and real return chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3 id="chartTitle2">Compounding Growth Path</h3>
+            <p class="chart-sub" id="chartSub2">Nominal vs. post-tax vs. real purchasing power over holding period</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="chartTwo" aria-label="Secondary trajectory comparison chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header-row">
+            <div>
+              <h3 id="tableTitle">Implied Year-by-Year Return Schedule</h3>
+              <p class="table-header-sub" id="tableSub">Annual compounding path showing nominal, post-tax, and inflation-adjusted real value</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="exportCsvBtn" type="button">Export CSV</button>
+          </div>
+          <div class="table-wrap" id="tableWrap"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">Real returns use the exact Fisher equation. Projections assume constant rates and exit taxation on positive gains only. · SD Wealth · Private Office</footer>
+
+  <script src="../shared-nav.js"></script>
+  <script>
+    // Prevent shared-nav.js initAmountWords() from injecting duplicate .amount-words divs
+    document.querySelectorAll('input[type="number"]').forEach((input) => {
+      input.dataset.amountWordsReady = 'true';
+    });
+
+    injectSharedSidebar('cagr', '../');
+    injectMobileDrawer('cagr', '../');
+    initSharedClock();
+
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', () => toggleMobileDrawer());
+    if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => toggleMobileDrawer(true));
+    if (drawerOverlay) drawerOverlay.addEventListener('click', () => toggleMobileDrawer(true));
+  </script>
+
+  <script>
+    const COMPARISON_RATES = [4, 6, 8, 10, 12, 15, 18, 20];
+    const EQUITY_LTCG_EXEMPTION = 125000;
+
+    const DEFAULTS = {
+      cagr: {
+        initial: 1000000,
+        final: 2500000,
+        years: 7,
+        months: 0,
+        inflation: 6.0,
+        tax: 12.5
+      },
+      rule72: {
+        rate: 12.0,
+        inflation: 6.0,
+        multiple: 2
+      },
+      forward: {
+        start: 1000000,
+        rate: 12.0,
+        inflation: 6.0,
+        tax: 12.5,
+        years: 15
+      }
+    };
+
+    const TAX_PRESET_LABELS = {
+      '0': '0% Tax-Free',
+      '12.5': '12.5% Equity LTCG',
+      '20': '20% Equity STCG',
+      '30': '30% Slab'
+    };
+
+    const MULTIPLE_LABELS = {
+      2: '2× Double',
+      3: '3× Triple',
+      4: '4× Quadruple',
+      5: '5× Five-fold',
+      10: '10× Ten-bagger'
+    };
+
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    const savedTheme = localStorage.getItem('sd-wealth-theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      sunIcon.style.display = 'none';
+      moonIcon.style.display = 'block';
+    }
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      localStorage.setItem('sd-wealth-theme', isLight ? 'light' : 'dark');
+      sunIcon.style.display = isLight ? 'none' : 'block';
+      moonIcon.style.display = isLight ? 'block' : 'none';
+      updateChartColors();
+    });
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function getThemePalette() {
+      const isLight = document.body.classList.contains('light');
+      return {
+        nominal: isLight ? '#0D9488' : '#06B6D4',
+        posttax: isLight ? '#B45309' : '#F59E0B',
+        real: isLight ? '#064E3B' : '#10B981',
+        principal: isLight ? '#6B7280' : '#9CA3AF',
+        loss: isLight ? '#DC2626' : '#EF4444',
+        totalLine: isLight ? '#111827' : '#F9FAFB',
+        textMuted: getCSSVar('--text-muted') || (isLight ? '#6B7280' : '#9CA3AF'),
+        textSecondary: getCSSVar('--text-secondary') || (isLight ? '#4B5563' : '#D1D5DB'),
+        grid: getCSSVar('--chart-grid') || (isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)'),
+        cardBg: isLight ? '#FFFFFF' : '#111827'
+      };
+    }
+
+    // Formatting helpers
+    function formatIndianCompact(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '—';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return (amount / 10000000).toFixed(2) + ' Crore';
+      if (abs >= 100000) return (amount / 100000).toFixed(2) + ' Lakh';
+      if (abs >= 1000) return (amount / 1000).toFixed(1) + ' Thousand';
+      return Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatIndianShort(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '—';
+      const sign = amount < 0 ? '-' : '';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return sign + '₹' + (abs / 10000000).toFixed(2) + ' Cr';
+      if (abs >= 100000) return sign + '₹' + (abs / 100000).toFixed(2) + ' L';
+      if (abs >= 1000) return sign + '₹' + (abs / 1000).toFixed(1) + ' K';
+      return sign + '₹' + Math.round(abs).toLocaleString('en-IN');
+    }
+
+    function formatCurrency(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '—';
+      const sign = num < 0 ? '-' : '';
+      return sign + '₹' + Math.round(Math.abs(num)).toLocaleString('en-IN');
+    }
+
+    function formatPct(value, digits = 2, showPlus = false) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '—';
+      const prefix = showPlus && num > 0 ? '+' : '';
+      return `${prefix}${num.toFixed(digits)}%`;
+    }
+
+    function formatYearsMonths(yearsFloat) {
+      if (!Number.isFinite(yearsFloat) || yearsFloat < 0) return 'Never';
+      const totalMonths = Math.round(yearsFloat * 12);
+      const y = Math.floor(totalMonths / 12);
+      const m = totalMonths % 12;
+      if (y === 0) return `${m} mo${m === 1 ? '' : 's'}`;
+      if (m === 0) return `${y} yr${y === 1 ? '' : 's'}`;
+      return `${y}y ${m}m`;
+    }
+
+    function parseNum(id, fallback = 0) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const raw = el.value.trim();
+      if (raw === '') return 0;
+      const num = Number(raw);
+      return Number.isFinite(num) ? num : fallback;
+    }
+
+    function updateSliderProgress(rangeInput) {
+      if (!rangeInput) return;
+      const min = Number(rangeInput.min) || 0;
+      const max = Number(rangeInput.max) || 100;
+      const val = Number(rangeInput.value);
+      const clamped = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
+      const pct = max > min ? ((clamped - min) / (max - min)) * 100 : 0;
+      rangeInput.style.setProperty('--slider-progress', pct.toFixed(2) + '%');
+    }
+
+    function getTaxLabel(taxPct) {
+      const key = String(Number(taxPct));
+      return TAX_PRESET_LABELS[key] || `${Number(taxPct).toFixed(1)}% Custom`;
+    }
+
+    // ==================== PURE MATH ENGINE ====================
+
+    function computeCagrMetrics({ initial, final, years, months, inflationPct, taxPct }) {
+      const init = Number(initial);
+      const fin = Number(final);
+      const yrs = Math.max(0, Math.floor(Number(years) || 0));
+      const mos = Math.max(0, Math.min(11, Math.floor(Number(months) || 0)));
+      const t = yrs + mos / 12;
+      const infl = Math.max(0, Number.isFinite(inflationPct) ? inflationPct : 0);
+      const tax = Math.max(0, Math.min(100, Number.isFinite(taxPct) ? taxPct : 0));
+
+      if (!Number.isFinite(init) || init <= 0) {
+        return { valid: false, reason: 'initial_nonpositive', t, yrs, mos, infl, tax };
+      }
+      if (!Number.isFinite(fin) || fin < 0) {
+        return { valid: false, reason: 'final_negative', t, yrs, mos, infl, tax };
+      }
+      if (t <= 0) {
+        return { valid: false, reason: 'time_nonpositive', t, yrs, mos, infl, tax };
+      }
+
+      const gain = fin - init;
+      const isLoss = gain < 0;
+      const isZeroFinal = fin === 0;
+      const absReturnPct = (gain / init) * 100;
+      const multiple = fin / init;
+
+      const nominalCAGR = isZeroFinal ? -100 : (Math.pow(fin / init, 1 / t) - 1) * 100;
+
+      // Positive gains only; losses always incur ₹0 tax
+      const taxableGain = Math.max(0, gain);
+      const taxAmount = taxableGain * (tax / 100);
+      const postTaxFinal = fin - taxAmount;
+      const postTaxGain = postTaxFinal - init;
+      const postTaxCAGR = postTaxFinal <= 0 ? -100 : (Math.pow(postTaxFinal / init, 1 / t) - 1) * 100;
+
+      // Exact Fisher equation
+      const realPreTaxCAGR = ((1 + nominalCAGR / 100) / (1 + infl / 100) - 1) * 100;
+      const realPostTaxCAGR = ((1 + postTaxCAGR / 100) / (1 + infl / 100) - 1) * 100;
+
+      const inflationFactor = Math.pow(1 + infl / 100, t);
+      const realPurchasingPower = postTaxFinal / inflationFactor;
+      const realGain = realPurchasingPower - init;
+      const realAbsReturnPct = (realGain / init) * 100;
+      const inflationErosion = postTaxFinal - realPurchasingPower;
+
+      // Optional ₹1.25L equity LTCG exemption reference (not subtracted from primary formula)
+      const exemptionTaxSaved = Math.min(taxableGain, EQUITY_LTCG_EXEMPTION) * (tax / 100);
+
+      // Build year-by-year implied trajectory (including fractional final point)
+      const steps = [];
+      const wholeYears = Math.floor(t);
+      const pushPoint = (timeY, label) => {
+        const nomVal = isZeroFinal ? (timeY === t ? 0 : init * Math.pow(0.0001, timeY / t)) : init * Math.pow(1 + nominalCAGR / 100, timeY);
+        const stepGain = Math.max(0, nomVal - init);
+        const stepTax = stepGain * (tax / 100);
+        const ptVal = nomVal - stepTax;
+        const infFac = Math.pow(1 + infl / 100, timeY);
+        const realVal = ptVal / infFac;
+        const realPct = ((realVal - init) / init) * 100;
+        let milestone = '';
+        let milestoneKind = 'neutral';
+        if (Math.abs(timeY - t) < 1e-6) {
+          milestone = isLoss ? 'Loss Exit' : 'Final Value';
+          milestoneKind = isLoss ? 'danger' : 'solid';
+        } else if (timeY > 0 && nomVal >= init * 2 && init * Math.pow(1 + nominalCAGR / 100, Math.max(0, timeY - 1)) < init * 2 && !isZeroFinal) {
+          milestone = '2× Nominal';
+          milestoneKind = 'accent';
+        }
+        steps.push({
+          t: timeY,
+          label,
+          nominalVal: nomVal,
+          taxDrag: stepTax,
+          postTaxVal: ptVal,
+          inflationFactor: infFac,
+          realVal,
+          realPct,
+          milestone,
+          milestoneKind
+        });
+      };
+
+      for (let y = 1; y <= wholeYears; y++) {
+        pushPoint(y, `Year ${y}`);
+      }
+      if (t - wholeYears > 1e-6) {
+        pushPoint(t, `${yrs}y ${mos}m`);
+      }
+
+      return {
+        valid: true,
+        init,
+        fin,
+        yrs,
+        mos,
+        t,
+        infl,
+        tax,
+        gain,
+        isLoss,
+        isZeroFinal,
+        absReturnPct,
+        multiple,
+        nominalCAGR,
+        taxAmount,
+        postTaxFinal,
+        postTaxGain,
+        postTaxCAGR,
+        realPreTaxCAGR,
+        realPostTaxCAGR,
+        inflationFactor,
+        realPurchasingPower,
+        realGain,
+        realAbsReturnPct,
+        inflationErosion,
+        exemptionTaxSaved,
+        steps
+      };
+    }
+
+    function computeRuleOf72Metrics({ ratePct, inflationPct, multiple }) {
+      const rate = Math.max(0, Number.isFinite(ratePct) ? ratePct : 0);
+      const infl = Math.max(0, Number.isFinite(inflationPct) ? inflationPct : 0);
+      const M = Math.max(1.01, Number.isFinite(multiple) ? multiple : 2);
+      const r = rate / 100;
+      const inf = infl / 100;
+
+      const exactDoubling = r > 0 ? Math.log(2) / Math.log(1 + r) : Infinity;
+      const rule72Doubling = rate > 0 ? 72 / rate : Infinity;
+      const rule693Doubling = rate > 0 ? 69.3 / rate : Infinity;
+
+      const exactTargetYears = r > 0 ? Math.log(M) / Math.log(1 + r) : Infinity;
+      const rule72TargetEst = rate > 0 ? (72 * Math.log2(M)) / rate : Infinity;
+      const approxGap = (Number.isFinite(exactTargetYears) && Number.isFinite(rule72TargetEst))
+        ? rule72TargetEst - exactTargetYears
+        : NaN;
+
+      // Real return via exact Fisher equation
+      const realRate = (1 + r) / (1 + inf) - 1;
+      const realRatePct = realRate * 100;
+      const realTargetYears = realRate > 0 ? Math.log(M) / Math.log(1 + realRate) : Infinity;
+      const realDoublingYears = realRate > 0 ? Math.log(2) / Math.log(1 + realRate) : Infinity;
+
+      const mult10Nominal = Math.pow(1 + r, 10);
+      const mult10Real = Math.pow(1 + realRate, 10);
+
+      const comparisonRows = COMPARISON_RATES.map(cr => {
+        const crDec = cr / 100;
+        const cReal = (1 + crDec) / (1 + inf) - 1;
+        const cRule72 = 72 / cr;
+        const cExact2 = Math.log(2) / Math.log(1 + crDec);
+        const cExactM = Math.log(M) / Math.log(1 + crDec);
+        const cRealM = cReal > 0 ? Math.log(M) / Math.log(1 + cReal) : Infinity;
+        return {
+          rate: cr,
+          rule72: cRule72,
+          exact2: cExact2,
+          diff2: cRule72 - cExact2,
+          exactM: cExactM,
+          realRatePct: cReal * 100,
+          realM: cRealM,
+          mult10: Math.pow(1 + crDec, 10),
+          isSelected: Math.abs(cr - rate) < 0.05
+        };
+      });
+
+      // Growth multiple curves for chart 2
+      const maxHorizon = Number.isFinite(exactTargetYears)
+        ? Math.min(40, Math.max(10, Math.ceil(exactTargetYears * 1.25)))
+        : 25;
+      const curveYears = [];
+      const nominalMultiples = [];
+      const realMultiples = [];
+      for (let y = 0; y <= maxHorizon; y++) {
+        curveYears.push(y);
+        nominalMultiples.push(Math.pow(1 + r, y));
+        realMultiples.push(Math.pow(1 + realRate, y));
+      }
+
+      return {
+        rate,
+        infl,
+        multiple: M,
+        exactDoubling,
+        rule72Doubling,
+        rule693Doubling,
+        exactTargetYears,
+        rule72TargetEst,
+        approxGap,
+        realRatePct,
+        realTargetYears,
+        realDoublingYears,
+        mult10Nominal,
+        mult10Real,
+        comparisonRows,
+        curveYears,
+        nominalMultiples,
+        realMultiples
+      };
+    }
+
+    function computeForwardProjection({ startAmount, ratePct, inflationPct, taxPct, years }) {
+      const start = Math.max(0, Number.isFinite(startAmount) ? startAmount : 0);
+      const rate = Math.max(0, Number.isFinite(ratePct) ? ratePct : 0);
+      const infl = Math.max(0, Number.isFinite(inflationPct) ? inflationPct : 0);
+      const tax = Math.max(0, Math.min(100, Number.isFinite(taxPct) ? taxPct : 0));
+      const horizon = Math.max(1, Math.min(50, Math.round(Number.isFinite(years) ? years : 15)));
+
+      const r = rate / 100;
+      const inf = infl / 100;
+      const rows = [];
+
+      for (let y = 1; y <= horizon; y++) {
+        const nominalCorpus = start * Math.pow(1 + r, y);
+        const grossGain = nominalCorpus - start;
+        const taxAtExit = Math.max(0, grossGain) * (tax / 100);
+        const postTaxNominal = nominalCorpus - taxAtExit;
+        const inflationFactor = Math.pow(1 + inf, y);
+        const realPower = postTaxNominal / inflationFactor;
+        const realGain = realPower - start;
+        const inflationDrag = postTaxNominal - realPower;
+        const postTaxCAGR = start > 0 ? (Math.pow(postTaxNominal / start, 1 / y) - 1) * 100 : 0;
+        const realCAGR = ((1 + postTaxCAGR / 100) / (1 + inf) - 1) * 100;
+        const realMultiple = start > 0 ? realPower / start : 0;
+
+        let milestone = '';
+        let milestoneKind = 'neutral';
+        if (y === horizon) {
+          milestone = 'Target Horizon';
+          milestoneKind = 'solid';
+        } else if (start > 0 && rows.length > 0 && realPower >= start * 2 && rows[rows.length - 1].realPower < start * 2) {
+          milestone = '2× Real Power';
+          milestoneKind = 'accent';
+        } else if (start > 0 && rows.length > 0 && nominalCorpus >= start * 2 && rows[rows.length - 1].nominalCorpus < start * 2) {
+          milestone = '2× Nominal';
+          milestoneKind = 'neutral';
+        }
+
+        rows.push({
+          year: y,
+          nominalCorpus,
+          grossGain,
+          taxAtExit,
+          postTaxNominal,
+          inflationFactor,
+          realPower,
+          realGain,
+          inflationDrag,
+          postTaxCAGR,
+          realCAGR,
+          realMultiple,
+          milestone,
+          milestoneKind
+        });
+      }
+
+      const finalRow = rows[rows.length - 1];
+      return {
+        start,
+        rate,
+        infl,
+        tax,
+        horizon,
+        rows,
+        finalRow,
+        exemptionTaxSaved: Math.min(Math.max(0, finalRow.grossGain), EQUITY_LTCG_EXEMPTION) * (tax / 100)
+      };
+    }
+
+    // ==================== STATE & DOM ====================
+
+    let activeTab = 'cagr';
+    let r72Multiple = DEFAULTS.rule72.multiple;
+    let chartOne = null;
+    let chartTwo = null;
+    let lastPayload = null;
+
+    const kpiEls = [0, 1, 2, 3, 4, 5].map(i => ({
+      label: document.getElementById(`kpiLabel${i}`),
+      val: document.getElementById(`kpiVal${i}`),
+      sub: document.getElementById(`kpiSub${i}`)
+    }));
+
+    function setKPI(index, { label, value, sub, tone = '' }) {
+      const el = kpiEls[index];
+      el.label.textContent = label;
+      el.val.textContent = value;
+      el.val.className = 'result-value' + (tone ? ` ${tone}` : '');
+      el.sub.textContent = sub || '';
+    }
+
+    function destroyCharts() {
+      if (chartOne) { chartOne.destroy(); chartOne = null; }
+      if (chartTwo) { chartTwo.destroy(); chartTwo = null; }
+    }
+
+    function chartLayoutPadding() {
+      return { left: 12, right: 6, top: 4, bottom: 2 };
+    }
+
+    function resizeChartsSoon() {
+      requestAnimationFrame(() => {
+        if (chartOne) { chartOne.resize(); chartOne.update('none'); }
+        if (chartTwo) { chartTwo.resize(); chartTwo.update('none'); }
+      });
+    }
+
+    // ==================== RENDER: TAB 1 (CAGR) ====================
+
+    function renderCagrView(res) {
+      const statusEl = document.getElementById('statusMessage');
+      statusEl.className = 'status';
+
+      document.getElementById('chartTitle1').textContent = 'Value Bridge: Initial to Real';
+      document.getElementById('chartSub1').textContent = 'Initial capital vs. gross final, post-tax, and inflation-adjusted value';
+      document.getElementById('chartTitle2').textContent = 'Implied Annual Growth Path';
+      document.getElementById('chartSub2').textContent = 'Constant-CAGR trajectory vs. post-tax & real purchasing power';
+      document.getElementById('tableTitle').textContent = 'Implied Year-by-Year Return Schedule';
+      document.getElementById('tableSub').textContent = 'Year-by-year nominal compounding, implied tax drag, inflation factor, and real value';
+
+      if (!res.valid) {
+        statusEl.classList.add('status-warning');
+        if (res.reason === 'initial_nonpositive') {
+          statusEl.innerHTML = '<strong>Enter an Initial Value greater than ₹0.</strong> CAGR and wealth multiple require a positive starting investment.';
+        } else if (res.reason === 'final_negative') {
+          statusEl.innerHTML = '<strong>Final Value cannot be negative.</strong> Enter ₹0 to model a 100% total loss, or a positive ending value.';
+        } else {
+          statusEl.innerHTML = '<strong>Minimum time period is 1 month.</strong> Increase Years or Months so CAGR can be annualized accurately.';
+        }
+        [0, 1, 2, 3, 4, 5].forEach(i => setKPI(i, { label: kpiEls[i].label.textContent, value: '—', sub: '' }));
+        renderEmptyCharts();
+        document.getElementById('tableWrap').innerHTML = '<div style="padding: 18px; color: var(--text-muted); font-size: 13px;">Enter valid investment inputs to generate the return schedule.</div>';
+        return;
+      }
+
+      const nominalTone = res.nominalCAGR < 0 ? 'value-loss' : 'value-nominal';
+      const postTaxTone = res.postTaxCAGR < 0 ? 'value-loss' : 'value-posttax';
+      const realTone = res.realPostTaxCAGR < 0 ? 'value-loss' : 'value-real';
+
+      if (res.isLoss) {
+        statusEl.classList.add('status-danger');
+      } else if (res.realPostTaxCAGR < 0) {
+        statusEl.classList.add('status-warning');
+      }
+
+      const durationStr = `${res.yrs}y${res.mos ? ' ' + res.mos + 'm' : ''}`;
+      let statusHtml = '';
+      if (res.isZeroFinal) {
+        statusHtml = `<strong>Total Capital Loss (-100%).</strong> Your ${formatCurrency(res.init)} investment fell to ₹0 over ${durationStr}. Capital gains tax payable is <strong>₹0</strong>.`;
+      } else if (res.isLoss) {
+        statusHtml = `Capital loss of <strong>${formatCurrency(Math.abs(res.gain))} (${formatPct(res.absReturnPct, 2)})</strong> over ${durationStr}: nominal CAGR is <strong>${formatPct(res.nominalCAGR, 2)}</strong>. Because gains are negative, tax payable is <strong>₹0</strong> and Fisher real CAGR is <strong>${formatPct(res.realPostTaxCAGR, 2)}</strong>.`;
+      } else {
+        statusHtml = `Growing <strong>${formatCurrency(res.init)} → ${formatCurrency(res.fin)}</strong> over <strong>${durationStr}</strong> delivers a <strong>${formatPct(res.nominalCAGR, 2)} nominal CAGR</strong> (${res.multiple.toFixed(2)}× multiple). After ${res.tax.toFixed(1)}% tax (${formatCurrency(res.taxAmount)}) and ${res.infl.toFixed(1)}% inflation, your real Fisher CAGR is <strong>${formatPct(res.realPostTaxCAGR, 2)}</strong> — worth <strong>${formatCurrency(res.realPurchasingPower)}</strong> in today's rupees.`;
+      }
+
+      const notes = [];
+      if (!res.isLoss && res.realPostTaxCAGR < 0) {
+        notes.push(`Your post-tax return (${formatPct(res.postTaxCAGR, 2)}) trailed inflation (${res.infl.toFixed(1)}%), eroding purchasing power by <strong>${formatCurrency(Math.abs(res.realGain))}</strong>.`);
+      }
+      if (!res.isLoss && Math.abs(res.tax - 12.5) < 0.01 && res.gain > 0) {
+        notes.push(`<strong>Optional Equity LTCG Note (Sec 112A):</strong> Listed equity gains enjoy a ₹1,25,000 annual exemption. Applying it once on exit would save up to <strong>${formatCurrency(res.exemptionTaxSaved)}</strong> in tax.`);
+      }
+      notes.push(`Pre-tax real CAGR (Fisher): <strong>${formatPct(res.realPreTaxCAGR, 2)}</strong> · Inflation erosion from post-tax corpus: <strong>${formatCurrency(res.inflationErosion)}</strong>.`);
+      statusEl.innerHTML = statusHtml + notes.map(n => `<div class="status-note">• ${n}</div>`).join('');
+
+      setKPI(0, {
+        label: 'Nominal CAGR',
+        value: formatPct(res.nominalCAGR, 2),
+        sub: `pre-tax · over ${res.t.toFixed(2)} yrs`,
+        tone: res.nominalCAGR < 0 ? 'value-loss' : ''
+      });
+      setKPI(1, {
+        label: 'Post-Tax CAGR',
+        value: formatPct(res.postTaxCAGR, 2),
+        sub: res.isLoss ? '₹0 tax (capital loss)' : `tax: ${formatCurrency(res.taxAmount)}`,
+        tone: postTaxTone
+      });
+      setKPI(2, {
+        label: 'Real CAGR (Fisher)',
+        value: formatPct(res.realPostTaxCAGR, 2),
+        sub: `post-tax vs. ${res.infl.toFixed(1)}% infl.`,
+        tone: realTone
+      });
+      setKPI(3, {
+        label: 'Post-Tax Final Value',
+        value: formatCurrency(res.postTaxFinal),
+        sub: `gross: ${formatIndianShort(res.fin)}`,
+        tone: nominalTone
+      });
+      setKPI(4, {
+        label: 'Real Purchasing Power',
+        value: formatCurrency(res.realPurchasingPower),
+        sub: `in today's ₹ (${formatPct(res.realAbsReturnPct, 1, true)})`,
+        tone: res.realGain < 0 ? 'value-loss' : 'value-real'
+      });
+      setKPI(5, {
+        label: 'Absolute Return · Multiple',
+        value: `${formatPct(res.absReturnPct, 1, true)} · ${res.multiple.toFixed(2)}×`,
+        sub: `${res.gain >= 0 ? 'Gain' : 'Loss'}: ${formatIndianShort(res.gain)}`,
+        tone: res.isLoss ? 'value-loss' : ''
+      });
+
+      // Charts
+      const palette = getThemePalette();
+      destroyCharts();
+
+      const ctx1 = document.getElementById('chartOne').getContext('2d');
+      chartOne = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: ['Initial', 'Gross Final', 'Post-Tax', 'Real Value'],
+          datasets: [{
+            label: 'Amount (₹)',
+            data: [
+              Math.round(res.init),
+              Math.round(res.fin),
+              Math.round(res.postTaxFinal),
+              Math.round(res.realPurchasingPower)
+            ],
+            backgroundColor: [
+              palette.principal,
+              res.isLoss ? palette.loss : palette.nominal,
+              res.isLoss ? palette.loss : palette.posttax,
+              res.realGain < 0 ? palette.loss : palette.real
+            ],
+            borderRadius: 6,
+            maxBarThickness: 56
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: chartLayoutPadding() },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.label}: ${formatCurrency(ctx.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: palette.textMuted, font: { family: 'IBM Plex Mono', size: 11 } },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (v) => formatIndianShort(v)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+
+      const lineLabels = ['Start', ...res.steps.map(s => s.label)];
+      const nomSeries = [Math.round(res.init), ...res.steps.map(s => Math.round(s.nominalVal))];
+      const ptSeries = [Math.round(res.init), ...res.steps.map(s => Math.round(s.postTaxVal))];
+      const realSeries = [Math.round(res.init), ...res.steps.map(s => Math.round(s.realVal))];
+      const initLine = lineLabels.map(() => Math.round(res.init));
+
+      const ctx2 = document.getElementById('chartTwo').getContext('2d');
+      chartTwo = new Chart(ctx2, {
+        type: 'line',
+        data: {
+          labels: lineLabels,
+          datasets: [
+            {
+              label: 'Gross Nominal',
+              data: nomSeries,
+              borderColor: palette.nominal,
+              backgroundColor: palette.nominal,
+              borderWidth: 2.2,
+              tension: 0.25,
+              pointRadius: 2.5,
+              fill: false
+            },
+            {
+              label: 'Post-Tax Value',
+              data: ptSeries,
+              borderColor: palette.posttax,
+              backgroundColor: palette.posttax,
+              borderWidth: 2,
+              borderDash: [6, 3],
+              tension: 0.25,
+              pointRadius: 2,
+              fill: false
+            },
+            {
+              label: 'Real Purchasing Power',
+              data: realSeries,
+              borderColor: palette.real,
+              backgroundColor: palette.real,
+              borderWidth: 2.4,
+              tension: 0.25,
+              pointRadius: 2.5,
+              fill: false
+            },
+            {
+              label: 'Initial Capital',
+              data: initLine,
+              borderColor: palette.principal,
+              borderWidth: 1.3,
+              borderDash: [3, 4],
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: chartLayoutPadding() },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 12,
+                boxWidth: 12,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${formatCurrency(ctx.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: palette.textMuted, maxRotation: 40, autoSkip: true, maxTicksLimit: 14, font: { family: 'IBM Plex Mono', size: 11 } },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (v) => formatIndianShort(v)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+
+      // Table
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Period</th>
+              <th>Nominal Value</th>
+              <th>Tax Drag</th>
+              <th>Post-Tax Value</th>
+              <th>Infl. Factor</th>
+              <th>Real Value</th>
+              <th>Real Return</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+      res.steps.forEach((s, idx) => {
+        const isLast = idx === res.steps.length - 1;
+        const rowClass = (isLast || s.milestone) ? ' class="milestone-row"' : '';
+        const pill = s.milestone
+          ? `<span class="milestone-pill ${s.milestoneKind}">${s.milestone}</span>`
+          : '—';
+        html += `
+          <tr${rowClass}>
+            <td>${s.label}</td>
+            <td class="col-nominal">${formatCurrency(s.nominalVal)}</td>
+            <td class="${s.taxDrag > 0 ? 'col-posttax' : ''}">${formatCurrency(s.taxDrag)}</td>
+            <td class="col-total">${formatCurrency(s.postTaxVal)}</td>
+            <td>${s.inflationFactor.toFixed(3)}×</td>
+            <td class="${s.realVal < res.init ? 'col-loss' : 'col-real'}">${formatCurrency(s.realVal)}</td>
+            <td class="${s.realPct < 0 ? 'col-loss' : 'col-real'}">${formatPct(s.realPct, 1, true)}</td>
+            <td>${pill}</td>
+          </tr>
+        `;
+      });
+      html += '</tbody></table>';
+      document.getElementById('tableWrap').innerHTML = html;
+      resizeChartsSoon();
+    }
+
+    // ==================== RENDER: TAB 2 (RULE OF 72) ====================
+
+    function renderRule72View(res) {
+      const statusEl = document.getElementById('statusMessage');
+      statusEl.className = 'status';
+
+      const multLabel = MULTIPLE_LABELS[res.multiple] || `${res.multiple}×`;
+      document.getElementById('chartTitle1').textContent = 'Exact vs. Rule of 72 (Doubling Time)';
+      document.getElementById('chartSub1').textContent = 'Years required to double money (2×) across standard annual return rates';
+      document.getElementById('chartTitle2').textContent = `Growth Multiple Trajectory (${res.rate.toFixed(1)}% Return)`;
+      document.getElementById('chartSub2').textContent = `Nominal vs. inflation-adjusted multiple toward ${res.multiple}× target`;
+      document.getElementById('tableTitle').textContent = 'Return Rate Comparison Matrix';
+      document.getElementById('tableSub').textContent = `Rule of 72 vs. exact compounding time for 2× and ${res.multiple}× at ${res.infl.toFixed(1)}% inflation`;
+
+      if (res.rate <= 0) {
+        statusEl.classList.add('status-warning');
+        statusEl.innerHTML = '<strong>0% annual return entered.</strong> Money never multiplies at 0% nominal return (and loses purchasing power whenever inflation is above 0%). Enter a positive return rate to compute doubling time.';
+      } else if (res.realRatePct <= 0) {
+        statusEl.classList.add('status-warning');
+        statusEl.innerHTML = `At <strong>${res.rate.toFixed(1)}% nominal return</strong>, your money reaches <strong>${res.multiple}× nominally in ${res.exactTargetYears.toFixed(2)} years</strong> (${formatYearsMonths(res.exactTargetYears)}). However, because inflation (${res.infl.toFixed(1)}%) equals or exceeds return, real purchasing power <strong>never reaches ${res.multiple}×</strong> (Fisher real return: <strong>${formatPct(res.realRatePct, 2)}</strong>).`;
+      } else {
+        const diffAbs = Math.abs(res.approxGap);
+        const gapText = diffAbs < 0.01 ? 'essentially exact' : `${res.approxGap > 0 ? '+' : ''}${res.approxGap.toFixed(2)} yrs ${res.approxGap > 0 ? 'over-estimate' : 'under-estimate'}`;
+        statusEl.innerHTML = `At <strong>${res.rate.toFixed(1)}% p.a.</strong>, exact compounding reaches <strong>${multLabel} in ${res.exactTargetYears.toFixed(2)} yrs</strong> (${formatYearsMonths(res.exactTargetYears)}) vs. Rule of 72 estimate of <strong>${res.rule72TargetEst.toFixed(2)} yrs</strong> (${gapText}). After <strong>${res.infl.toFixed(1)}% inflation</strong> (real Fisher return <strong>${formatPct(res.realRatePct, 2)}</strong>), real purchasing power hits <strong>${res.multiple}× in ${res.realTargetYears.toFixed(2)} yrs</strong>.` +
+          `<div class="status-note">• Exact 2× doubling: <strong>${res.exactDoubling.toFixed(2)} yrs</strong> · Rule of 72 (72÷${res.rate.toFixed(1)}): <strong>${res.rule72Doubling.toFixed(2)} yrs</strong> · Rule of 69.3: <strong>${res.rule693Doubling.toFixed(2)} yrs</strong>.</div>`;
+      }
+
+      setKPI(0, {
+        label: `Exact Time (${res.multiple}×)`,
+        value: Number.isFinite(res.exactTargetYears) ? `${res.exactTargetYears.toFixed(2)} yrs` : 'Never',
+        sub: Number.isFinite(res.exactTargetYears) ? formatYearsMonths(res.exactTargetYears) : 'requires rate > 0%'
+      });
+      setKPI(1, {
+        label: res.multiple === 2 ? 'Rule of 72 (2×)' : `Scaled Rule of 72 (${res.multiple}×)`,
+        value: Number.isFinite(res.rule72TargetEst) ? `${res.rule72TargetEst.toFixed(2)} yrs` : '—',
+        sub: res.multiple === 2 ? `72 ÷ ${res.rate.toFixed(1)}%` : `2× Rule of 72: ${Number.isFinite(res.rule72Doubling) ? res.rule72Doubling.toFixed(2) + ' yrs' : '—'}`,
+        tone: 'value-nominal'
+      });
+      setKPI(2, {
+        label: 'Rule of 72 Gap',
+        value: Number.isFinite(res.approxGap) ? `${res.approxGap >= 0 ? '+' : ''}${res.approxGap.toFixed(2)} yrs` : '—',
+        sub: 'estimate minus exact',
+        tone: 'value-posttax'
+      });
+      setKPI(3, {
+        label: 'Real Return (Fisher)',
+        value: formatPct(res.realRatePct, 2),
+        sub: `vs. ${res.infl.toFixed(1)}% inflation`,
+        tone: res.realRatePct <= 0 ? 'value-loss' : 'value-real'
+      });
+      setKPI(4, {
+        label: `Real Time to ${res.multiple}×`,
+        value: Number.isFinite(res.realTargetYears) ? `${res.realTargetYears.toFixed(2)} yrs` : 'Never',
+        sub: Number.isFinite(res.realTargetYears) ? formatYearsMonths(res.realTargetYears) : 'return ≤ inflation',
+        tone: Number.isFinite(res.realTargetYears) ? 'value-real' : 'value-loss'
+      });
+      setKPI(5, {
+        label: '10-Yr Multiple (Nom · Real)',
+        value: `${res.mult10Nominal.toFixed(2)}× · ${res.mult10Real.toFixed(2)}×`,
+        sub: `Exact 2×: ${Number.isFinite(res.exactDoubling) ? res.exactDoubling.toFixed(2) + 'y' : '—'}`
+      });
+
+      const palette = getThemePalette();
+      destroyCharts();
+
+      const ctx1 = document.getElementById('chartOne').getContext('2d');
+      chartOne = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: res.comparisonRows.map(r => `${r.rate}%`),
+          datasets: [
+            {
+              label: 'Exact 2× (ln2/ln(1+r))',
+              data: res.comparisonRows.map(r => Number(r.exact2.toFixed(2))),
+              backgroundColor: palette.real,
+              borderRadius: 4
+            },
+            {
+              label: 'Rule of 72 (72/r)',
+              data: res.comparisonRows.map(r => Number(r.rule72.toFixed(2))),
+              backgroundColor: palette.nominal,
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: chartLayoutPadding() },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: palette.textSecondary, padding: 12, boxWidth: 12, font: { family: 'Work Sans', size: 12 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.raw).toFixed(2)} yrs`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: palette.textMuted, font: { family: 'IBM Plex Mono', size: 11 } },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { color: palette.textMuted, font: { family: 'IBM Plex Mono', size: 11 }, callback: (v) => `${v}y` },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+
+      const targetLine = res.curveYears.map(() => res.multiple);
+      const ctx2 = document.getElementById('chartTwo').getContext('2d');
+      chartTwo = new Chart(ctx2, {
+        type: 'line',
+        data: {
+          labels: res.curveYears.map(y => `Y${y}`),
+          datasets: [
+            {
+              label: 'Nominal Multiple',
+              data: res.nominalMultiples.map(v => Number(v.toFixed(2))),
+              borderColor: palette.nominal,
+              backgroundColor: palette.nominal,
+              borderWidth: 2.3,
+              tension: 0.25,
+              pointRadius: 2,
+              fill: false
+            },
+            {
+              label: 'Real Multiple (Post-Inflation)',
+              data: res.realMultiples.map(v => Number(v.toFixed(2))),
+              borderColor: palette.real,
+              backgroundColor: palette.real,
+              borderWidth: 2.3,
+              tension: 0.25,
+              pointRadius: 2,
+              fill: false
+            },
+            {
+              label: `Target ${res.multiple}×`,
+              data: targetLine,
+              borderColor: palette.posttax,
+              borderWidth: 1.6,
+              borderDash: [6, 4],
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: chartLayoutPadding() },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: palette.textSecondary, padding: 12, boxWidth: 12, font: { family: 'Work Sans', size: 12 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.raw).toFixed(2)}×`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: palette.textMuted, maxTicksLimit: 12, font: { family: 'IBM Plex Mono', size: 11 } },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { color: palette.textMuted, font: { family: 'IBM Plex Mono', size: 11 }, callback: (v) => `${v}×` },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+
+      // Comparison Table
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Annual Rate</th>
+              <th>Rule of 72 (2×)</th>
+              <th>Exact 2×</th>
+              <th>Gap (Yrs)</th>
+              <th>Exact ${res.multiple}×</th>
+              <th>Real Rate</th>
+              <th>Real ${res.multiple}×</th>
+              <th>10-Yr Multiple</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+      res.comparisonRows.forEach(row => {
+        const rowClass = row.isSelected ? ' class="milestone-row"' : '';
+        const pill = row.isSelected ? ' <span class="milestone-pill solid">Selected</span>' : '';
+        html += `
+          <tr${rowClass}>
+            <td>${row.rate.toFixed(1)}%${pill}</td>
+            <td class="col-nominal">${row.rule72.toFixed(2)} yrs</td>
+            <td class="col-real">${row.exact2.toFixed(2)} yrs</td>
+            <td>${row.diff2 >= 0 ? '+' : ''}${row.diff2.toFixed(2)}</td>
+            <td class="col-total">${row.exactM.toFixed(2)} yrs</td>
+            <td class="${row.realRatePct <= 0 ? 'col-loss' : 'col-real'}">${formatPct(row.realRatePct, 2)}</td>
+            <td class="${Number.isFinite(row.realM) ? 'col-real' : 'col-loss'}">${Number.isFinite(row.realM) ? row.realM.toFixed(2) + ' yrs' : 'Never'}</td>
+            <td>${row.mult10.toFixed(2)}×</td>
+          </tr>
+        `;
+      });
+      html += '</tbody></table>';
+      document.getElementById('tableWrap').innerHTML = html;
+      resizeChartsSoon();
+    }
+
+    // ==================== RENDER: TAB 3 (FORWARD PROJECTION) ====================
+
+    function renderForwardView(res) {
+      const statusEl = document.getElementById('statusMessage');
+      statusEl.className = 'status';
+
+      document.getElementById('chartTitle1').textContent = 'Final Nominal Corpus Allocation';
+      document.getElementById('chartSub1').textContent = `Year ${res.horizon} breakdown: principal, real gain, tax drag, and inflation erosion`;
+      document.getElementById('chartTitle2').textContent = 'Nominal vs. Post-Tax vs. Real Corpus';
+      document.getElementById('chartSub2').textContent = `Trajectory over ${res.horizon} years at ${res.rate.toFixed(1)}% nominal & ${res.infl.toFixed(1)}% inflation`;
+      document.getElementById('tableTitle').textContent = 'Forward Year-by-Year Projection';
+      document.getElementById('tableSub').textContent = 'Annual nominal growth, exit tax drag, inflation factor, and real purchasing power';
+
+      const f = res.finalRow;
+      if (res.start <= 0) {
+        statusEl.classList.add('status-warning');
+        statusEl.innerHTML = '<strong>Starting Amount is ₹0.</strong> Enter a positive lumpsum investment to project nominal and real purchasing power.';
+        [0, 1, 2, 3, 4, 5].forEach(i => setKPI(i, { label: kpiEls[i].label.textContent, value: '—', sub: '' }));
+        renderEmptyCharts();
+        document.getElementById('tableWrap').innerHTML = '<div style="padding: 18px; color: var(--text-muted); font-size: 13px;">Enter a positive starting amount to generate the forward projection table.</div>';
+        return;
+      }
+
+      if (f.realGain < 0) {
+        statusEl.classList.add('status-warning');
+      }
+
+      const realGainPct = ((f.realPower - res.start) / res.start) * 100;
+      let statusHtml = `In <strong>${res.horizon} years</strong>, <strong>${formatCurrency(res.start)}</strong> grows to <strong>${formatCurrency(f.nominalCorpus)}</strong> nominally (${f.postTaxNominal > 0 ? formatCurrency(f.postTaxNominal) : '₹0'} post-tax). In <strong>today's purchasing power</strong>, that equals <strong>${formatCurrency(f.realPower)}</strong> (${f.realMultiple.toFixed(2)}× real · ${formatPct(realGainPct, 1, true)}).`;
+      const notes = [
+        `Combined wealth drag: <strong>${formatCurrency(f.taxAtExit)}</strong> in exit tax + <strong>${formatCurrency(f.inflationDrag)}</strong> in inflation erosion.`
+      ];
+      if (Math.abs(res.tax - 12.5) < 0.01 && f.grossGain > 0) {
+        notes.push(`<strong>Optional Equity LTCG Note (Sec 112A):</strong> The ₹1,25,000 annual exemption would save up to <strong>${formatCurrency(res.exemptionTaxSaved)}</strong> on exit.`);
+      }
+      statusEl.innerHTML = statusHtml + notes.map(n => `<div class="status-note">• ${n}</div>`).join('');
+
+      setKPI(0, {
+        label: 'Real Purchasing Power',
+        value: formatCurrency(f.realPower),
+        sub: `in today's ₹ (${f.realMultiple.toFixed(2)}×)`,
+        tone: f.realGain < 0 ? 'value-loss' : ''
+      });
+      setKPI(1, {
+        label: 'Post-Tax Nominal',
+        value: formatCurrency(f.postTaxNominal),
+        sub: `after ${res.tax.toFixed(1)}% tax`,
+        tone: 'value-posttax'
+      });
+      setKPI(2, {
+        label: 'Gross Nominal Corpus',
+        value: formatCurrency(f.nominalCorpus),
+        sub: `at ${res.rate.toFixed(1)}% p.a. (${res.horizon}y)`,
+        tone: 'value-nominal'
+      });
+      setKPI(3, {
+        label: 'Tax Drag on Gains',
+        value: formatCurrency(f.taxAtExit),
+        sub: f.grossGain > 0 ? `${((f.taxAtExit / f.grossGain) * 100).toFixed(1)}% of gross gain` : '₹0 tax',
+        tone: 'value-posttax'
+      });
+      setKPI(4, {
+        label: 'Inflation Erosion',
+        value: formatCurrency(f.inflationDrag),
+        sub: `${f.inflationFactor.toFixed(2)}× price level`,
+        tone: 'value-warn'
+      });
+      setKPI(5, {
+        label: 'Effective Real CAGR',
+        value: formatPct(f.realCAGR, 2),
+        sub: `post-tax CAGR: ${formatPct(f.postTaxCAGR, 2)}`,
+        tone: f.realCAGR < 0 ? 'value-loss' : 'value-real'
+      });
+
+      const palette = getThemePalette();
+      destroyCharts();
+
+      const ctx1 = document.getElementById('chartOne').getContext('2d');
+      const donutLabels = f.realGain >= 0
+        ? ['Initial Principal', 'Real Net Gain', 'Exit Tax Drag', 'Inflation Erosion']
+        : ['Remaining Real Value', 'Exit Tax Drag', 'Inflation Erosion'];
+      const donutData = f.realGain >= 0
+        ? [Math.round(res.start), Math.round(f.realGain), Math.round(f.taxAtExit), Math.round(f.inflationDrag)]
+        : [Math.round(f.realPower), Math.round(f.taxAtExit), Math.round(f.inflationDrag)];
+      const donutColors = f.realGain >= 0
+        ? [palette.principal, palette.real, palette.posttax, palette.loss]
+        : [palette.principal, palette.posttax, palette.loss];
+
+      chartOne = new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+          labels: donutLabels,
+          datasets: [{
+            data: donutData,
+            backgroundColor: donutColors,
+            borderColor: palette.cardBg,
+            borderWidth: 2,
+            hoverOffset: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: chartLayoutPadding() },
+          cutout: '60%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: palette.textSecondary, padding: 12, boxWidth: 12, font: { family: 'Work Sans', size: 12 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const pct = f.nominalCorpus > 0 ? (Number(ctx.raw) / f.nominalCorpus) * 100 : 0;
+                  return `${ctx.label}: ${formatCurrency(ctx.raw)} (${pct.toFixed(1)}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      const labels = ['Start', ...res.rows.map(r => `Y${r.year}`)];
+      const ctx2 = document.getElementById('chartTwo').getContext('2d');
+      chartTwo = new Chart(ctx2, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Nominal Corpus',
+              data: [Math.round(res.start), ...res.rows.map(r => Math.round(r.nominalCorpus))],
+              borderColor: palette.nominal,
+              backgroundColor: palette.nominal,
+              borderWidth: 2.3,
+              tension: 0.25,
+              pointRadius: 2,
+              fill: false
+            },
+            {
+              label: 'Post-Tax Nominal',
+              data: [Math.round(res.start), ...res.rows.map(r => Math.round(r.postTaxNominal))],
+              borderColor: palette.posttax,
+              backgroundColor: palette.posttax,
+              borderWidth: 2,
+              borderDash: [5, 3],
+              tension: 0.25,
+              pointRadius: 2,
+              fill: false
+            },
+            {
+              label: 'Real Purchasing Power',
+              data: [Math.round(res.start), ...res.rows.map(r => Math.round(r.realPower))],
+              borderColor: palette.real,
+              backgroundColor: palette.real,
+              borderWidth: 2.5,
+              tension: 0.25,
+              pointRadius: 2.5,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: chartLayoutPadding() },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: palette.textSecondary, padding: 12, boxWidth: 12, font: { family: 'Work Sans', size: 12 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${formatCurrency(ctx.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: palette.textMuted, maxRotation: 40, autoSkip: true, maxTicksLimit: 16, font: { family: 'IBM Plex Mono', size: 11 } },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { color: palette.textMuted, font: { family: 'IBM Plex Mono', size: 11 }, callback: (v) => formatIndianShort(v) },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Nominal Corpus</th>
+              <th>Tax on Gains</th>
+              <th>Post-Tax Nominal</th>
+              <th>Inflation Drag</th>
+              <th>Real Power (Today's ₹)</th>
+              <th>Real CAGR</th>
+              <th>Milestone</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+      res.rows.forEach(r => {
+        const rowClass = r.milestone ? ' class="milestone-row"' : '';
+        const pill = r.milestone ? `<span class="milestone-pill ${r.milestoneKind}">${r.milestone}</span>` : '—';
+        html += `
+          <tr${rowClass}>
+            <td>Year ${r.year}</td>
+            <td class="col-nominal">${formatCurrency(r.nominalCorpus)}</td>
+            <td class="${r.taxAtExit > 0 ? 'col-posttax' : ''}">${formatCurrency(r.taxAtExit)}</td>
+            <td class="col-total">${formatCurrency(r.postTaxNominal)}</td>
+            <td>${formatCurrency(r.inflationDrag)}</td>
+            <td class="${r.realGain < 0 ? 'col-loss' : 'col-real'}">${formatCurrency(r.realPower)}</td>
+            <td class="${r.realCAGR < 0 ? 'col-loss' : 'col-real'}">${formatPct(r.realCAGR, 2)}</td>
+            <td>${pill}</td>
+          </tr>
+        `;
+      });
+      html += '</tbody></table>';
+      document.getElementById('tableWrap').innerHTML = html;
+      resizeChartsSoon();
+    }
+
+    function renderEmptyCharts() {
+      const palette = getThemePalette();
+      destroyCharts();
+      ['chartOne', 'chartTwo'].forEach((id, idx) => {
+        const ctx = document.getElementById(id).getContext('2d');
+        const chart = new Chart(ctx, {
+          type: 'bar',
+          data: { labels: ['—'], datasets: [{ label: 'No data', data: [0], backgroundColor: palette.grid }] },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: chartLayoutPadding() },
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: palette.textMuted }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { color: palette.textMuted }, grid: { color: palette.grid } }
+            }
+          }
+        });
+        if (idx === 0) chartOne = chart;
+        else chartTwo = chart;
+      });
+    }
+
+    function updateChartColors() {
+      if (!lastPayload) return;
+      if (activeTab === 'cagr') renderCagrView(lastPayload);
+      else if (activeTab === 'rule72') renderRule72View(lastPayload);
+      else renderForwardView(lastPayload);
+    }
+
+    // ==================== CALCULATE DISPATCH ====================
+
+    function calculate() {
+      if (activeTab === 'cagr') {
+        const yrs = Math.max(0, Math.min(50, Math.floor(parseNum('cagrYears', DEFAULTS.cagr.years))));
+        const mos = Math.max(0, Math.min(11, Math.floor(parseNum('cagrMonths', DEFAULTS.cagr.months))));
+        const t = yrs + mos / 12;
+        document.getElementById('cagrDurationPill').textContent = `${t.toFixed(2)} yrs`;
+        document.getElementById('cagrTimeValue').textContent = `${yrs} yr${yrs === 1 ? '' : 's'} ${mos} mo${mos === 1 ? '' : 's'} (${Math.round(t * 12)} months)`;
+
+        const tax = Math.max(0, Math.min(35, parseNum('cagrTax', DEFAULTS.cagr.tax)));
+        document.getElementById('cagrTaxPill').textContent = getTaxLabel(tax);
+        syncTaxChips('cagrTaxChips', tax);
+
+        const res = computeCagrMetrics({
+          initial: parseNum('cagrInitial', DEFAULTS.cagr.initial),
+          final: parseNum('cagrFinal', DEFAULTS.cagr.final),
+          years: yrs,
+          months: mos,
+          inflationPct: parseNum('cagrInflation', DEFAULTS.cagr.inflation),
+          taxPct: tax
+        });
+        lastPayload = res;
+        renderCagrView(res);
+      } else if (activeTab === 'rule72') {
+        document.getElementById('r72MultiplePill').textContent = MULTIPLE_LABELS[r72Multiple] || `${r72Multiple}×`;
+        const res = computeRuleOf72Metrics({
+          ratePct: parseNum('r72Rate', DEFAULTS.rule72.rate),
+          inflationPct: parseNum('r72Inflation', DEFAULTS.rule72.inflation),
+          multiple: r72Multiple
+        });
+        lastPayload = res;
+        renderRule72View(res);
+      } else {
+        const tax = Math.max(0, Math.min(35, parseNum('fwdTax', DEFAULTS.forward.tax)));
+        document.getElementById('fwdTaxPill').textContent = getTaxLabel(tax);
+        syncTaxChips('fwdTaxChips', tax);
+
+        const res = computeForwardProjection({
+          startAmount: parseNum('fwdStart', DEFAULTS.forward.start),
+          ratePct: parseNum('fwdReturn', DEFAULTS.forward.rate),
+          inflationPct: parseNum('fwdInflation', DEFAULTS.forward.inflation),
+          taxPct: tax,
+          years: parseNum('fwdYears', DEFAULTS.forward.years)
+        });
+        lastPayload = res;
+        renderForwardView(res);
+      }
+    }
+
+    // ==================== CSV EXPORT ====================
+
+    function exportCSV() {
+      if (!lastPayload) return;
+      let csvRows = [];
+      let filename = 'sd-wealth-cagr-real-return.csv';
+
+      if (activeTab === 'cagr' && lastPayload.valid) {
+        filename = 'sd-wealth-cagr-schedule.csv';
+        csvRows.push(['Period', 'Years', 'Nominal Value (INR)', 'Tax Drag (INR)', 'Post-Tax Value (INR)', 'Inflation Factor', 'Real Value (INR)', 'Real Return (%)', 'Note'].join(','));
+        lastPayload.steps.forEach(s => {
+          csvRows.push([
+            `"${s.label}"`,
+            s.t.toFixed(2),
+            Math.round(s.nominalVal),
+            Math.round(s.taxDrag),
+            Math.round(s.postTaxVal),
+            s.inflationFactor.toFixed(4),
+            Math.round(s.realVal),
+            s.realPct.toFixed(2),
+            `"${s.milestone || ''}"`
+          ].join(','));
+        });
+      } else if (activeTab === 'rule72' && lastPayload.comparisonRows) {
+        filename = 'sd-wealth-rule-of-72.csv';
+        csvRows.push(['Annual Rate (%)', 'Rule of 72 (2x yrs)', 'Exact 2x (yrs)', 'Gap (yrs)', `Exact ${lastPayload.multiple}x (yrs)`, 'Real Rate (%)', `Real ${lastPayload.multiple}x (yrs)`, '10-Yr Multiple'].join(','));
+        lastPayload.comparisonRows.forEach(r => {
+          csvRows.push([
+            r.rate.toFixed(1),
+            r.rule72.toFixed(2),
+            r.exact2.toFixed(2),
+            r.diff2.toFixed(2),
+            r.exactM.toFixed(2),
+            r.realRatePct.toFixed(2),
+            Number.isFinite(r.realM) ? r.realM.toFixed(2) : 'Never',
+            r.mult10.toFixed(2)
+          ].join(','));
+        });
+      } else if (activeTab === 'forward' && lastPayload.rows && lastPayload.start > 0) {
+        filename = 'sd-wealth-real-projection.csv';
+        csvRows.push(['Year', 'Nominal Corpus (INR)', 'Tax on Gains (INR)', 'Post-Tax Nominal (INR)', 'Inflation Drag (INR)', 'Real Purchasing Power (INR)', 'Real CAGR (%)', 'Milestone'].join(','));
+        lastPayload.rows.forEach(r => {
+          csvRows.push([
+            r.year,
+            Math.round(r.nominalCorpus),
+            Math.round(r.taxAtExit),
+            Math.round(r.postTaxNominal),
+            Math.round(r.inflationDrag),
+            Math.round(r.realPower),
+            r.realCAGR.toFixed(2),
+            `"${r.milestone || ''}"`
+          ].join(','));
+        });
+      } else {
+        return;
+      }
+
+      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    // ==================== WIRING ====================
+
+    function syncTaxChips(containerId, taxVal) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.querySelectorAll('.chip-btn').forEach(btn => {
+        const isMatch = Math.abs(Number(btn.dataset.tax) - Number(taxVal)) < 0.01;
+        btn.classList.toggle('active', isMatch);
+      });
+    }
+
+    function bindPair(numId, rangeId, labelId, formatter) {
+      const numEl = document.getElementById(numId);
+      const rangeEl = document.getElementById(rangeId);
+      const labelEl = document.getElementById(labelId);
+
+      const syncFromNum = () => {
+        const raw = numEl.value.trim();
+        const num = raw === '' ? 0 : Number(raw);
+        if (!Number.isFinite(num)) return;
+        const rMin = Number(rangeEl.min);
+        const rMax = Number(rangeEl.max);
+        rangeEl.value = String(Math.min(rMax, Math.max(rMin, num)));
+        updateSliderProgress(rangeEl);
+        if (labelEl) labelEl.textContent = formatter(Math.max(0, num));
+        calculate();
+      };
+      const syncFromRange = () => {
+        numEl.value = rangeEl.value;
+        updateSliderProgress(rangeEl);
+        if (labelEl) labelEl.textContent = formatter(Number(rangeEl.value));
+        calculate();
+      };
+
+      numEl.addEventListener('input', syncFromNum);
+      rangeEl.addEventListener('input', syncFromRange);
+      updateSliderProgress(rangeEl);
+      if (labelEl) labelEl.textContent = formatter(Number(numEl.value));
+    }
+
+    function bindTaxChips(containerId, inputId, rangeId, labelId, formatter) {
+      const container = document.getElementById(containerId);
+      const inputEl = document.getElementById(inputId);
+      const rangeEl = document.getElementById(rangeId);
+      const labelEl = document.getElementById(labelId);
+      container.querySelectorAll('.chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.dataset.tax);
+          inputEl.value = String(val);
+          rangeEl.value = String(val);
+          updateSliderProgress(rangeEl);
+          if (labelEl) labelEl.textContent = formatter(val);
+          calculate();
+        });
+      });
+    }
+
+    // Bind Tab 1 pairs
+    bindPair('cagrInitial', 'cagrInitialRange', 'cagrInitialValue', (v) => v === 0 ? '₹0' : formatIndianCompact(v));
+    bindPair('cagrFinal', 'cagrFinalRange', 'cagrFinalValue', (v) => v === 0 ? '₹0 (Total loss)' : formatIndianCompact(v));
+    bindPair('cagrYears', 'cagrYearsRange', null, () => '');
+    document.getElementById('cagrMonths').addEventListener('input', calculate);
+    bindPair('cagrInflation', 'cagrInflationRange', 'cagrInflationValue', (v) => `${v.toFixed(1)}% p.a.`);
+    bindPair('cagrTax', 'cagrTaxRange', 'cagrTaxValue', (v) => `${v.toFixed(1)}% on positive gains`);
+    bindTaxChips('cagrTaxChips', 'cagrTax', 'cagrTaxRange', 'cagrTaxValue', (v) => `${v.toFixed(1)}% on positive gains`);
+
+    // Bind Tab 2 pairs
+    bindPair('r72Rate', 'r72RateRange', 'r72RateValue', (v) => `${v.toFixed(1)}% p.a.`);
+    bindPair('r72Inflation', 'r72InflationRange', 'r72InflationValue', (v) => `${v.toFixed(1)}% p.a.`);
+    document.getElementById('r72MultipleGroup').querySelectorAll('.mult-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        r72Multiple = Number(btn.dataset.mult) || 2;
+        document.getElementById('r72MultipleGroup').querySelectorAll('.mult-btn').forEach(b => {
+          b.classList.toggle('active', b === btn);
+        });
+        calculate();
+      });
+    });
+
+    // Bind Tab 3 pairs
+    bindPair('fwdStart', 'fwdStartRange', 'fwdStartValue', (v) => v === 0 ? '₹0' : formatIndianCompact(v));
+    bindPair('fwdReturn', 'fwdReturnRange', 'fwdReturnValue', (v) => `${v.toFixed(1)}% p.a.`);
+    bindPair('fwdInflation', 'fwdInflationRange', 'fwdInflationValue', (v) => `${v.toFixed(1)}% p.a.`);
+    bindPair('fwdYears', 'fwdYearsRange', 'fwdYearsValue', (v) => `${Math.round(v)} year${Math.round(v) === 1 ? '' : 's'}`);
+    bindPair('fwdTax', 'fwdTaxRange', 'fwdTaxValue', (v) => `${v.toFixed(1)}% exit tax on gains`);
+    bindTaxChips('fwdTaxChips', 'fwdTax', 'fwdTaxRange', 'fwdTaxValue', (v) => `${v.toFixed(1)}% exit tax on gains`);
+
+    // Tab switching
+    const tabBtns = [...document.querySelectorAll('.tab-btn')];
+    const tabPanels = {
+      cagr: document.getElementById('panelCagr'),
+      rule72: document.getElementById('panelRule72'),
+      forward: document.getElementById('panelForward')
+    };
+
+    function switchTab(nextTab) {
+      activeTab = nextTab;
+      tabBtns.forEach(btn => {
+        const isActive = btn.dataset.tab === nextTab;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+      Object.entries(tabPanels).forEach(([key, panel]) => {
+        panel.hidden = key !== nextTab;
+      });
+      calculate();
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Reset handlers
+    function setPairValue(numId, rangeId, labelId, val, formatter) {
+      const numEl = document.getElementById(numId);
+      const rangeEl = document.getElementById(rangeId);
+      numEl.value = String(val);
+      rangeEl.value = String(Math.min(Number(rangeEl.max), Math.max(Number(rangeEl.min), val)));
+      updateSliderProgress(rangeEl);
+      if (labelId && formatter) document.getElementById(labelId).textContent = formatter(val);
+    }
+
+    document.getElementById('cagrResetBtn').addEventListener('click', () => {
+      const d = DEFAULTS.cagr;
+      setPairValue('cagrInitial', 'cagrInitialRange', 'cagrInitialValue', d.initial, formatIndianCompact);
+      setPairValue('cagrFinal', 'cagrFinalRange', 'cagrFinalValue', d.final, formatIndianCompact);
+      setPairValue('cagrYears', 'cagrYearsRange', null, d.years);
+      document.getElementById('cagrMonths').value = String(d.months);
+      setPairValue('cagrInflation', 'cagrInflationRange', 'cagrInflationValue', d.inflation, (v) => `${v.toFixed(1)}% p.a.`);
+      setPairValue('cagrTax', 'cagrTaxRange', 'cagrTaxValue', d.tax, (v) => `${v.toFixed(1)}% on positive gains`);
+      calculate();
+    });
+
+    document.getElementById('r72ResetBtn').addEventListener('click', () => {
+      const d = DEFAULTS.rule72;
+      setPairValue('r72Rate', 'r72RateRange', 'r72RateValue', d.rate, (v) => `${v.toFixed(1)}% p.a.`);
+      setPairValue('r72Inflation', 'r72InflationRange', 'r72InflationValue', d.inflation, (v) => `${v.toFixed(1)}% p.a.`);
+      r72Multiple = d.multiple;
+      document.getElementById('r72MultipleGroup').querySelectorAll('.mult-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.mult) === d.multiple);
+      });
+      calculate();
+    });
+
+    document.getElementById('fwdResetBtn').addEventListener('click', () => {
+      const d = DEFAULTS.forward;
+      setPairValue('fwdStart', 'fwdStartRange', 'fwdStartValue', d.start, formatIndianCompact);
+      setPairValue('fwdReturn', 'fwdReturnRange', 'fwdReturnValue', d.rate, (v) => `${v.toFixed(1)}% p.a.`);
+      setPairValue('fwdInflation', 'fwdInflationRange', 'fwdInflationValue', d.inflation, (v) => `${v.toFixed(1)}% p.a.`);
+      setPairValue('fwdYears', 'fwdYearsRange', 'fwdYearsValue', d.years, (v) => `${v} years`);
+      setPairValue('fwdTax', 'fwdTaxRange', 'fwdTaxValue', d.tax, (v) => `${v.toFixed(1)}% exit tax on gains`);
+      calculate();
+    });
+
+    document.getElementById('cagrCalcBtn').addEventListener('click', calculate);
+    document.getElementById('r72CalcBtn').addEventListener('click', calculate);
+    document.getElementById('fwdCalcBtn').addEventListener('click', calculate);
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+
+    // Initial render
+    calculate();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (chartOne) chartOne.update('none');
+        if (chartTwo) chartTwo.update('none');
+      });
+    }
+  </script>
+</body>
+</html>

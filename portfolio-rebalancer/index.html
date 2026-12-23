@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio Rebalancer · SD Wealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin></script>
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --bg-input: rgba(255, 255, 255, 0.05);
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --text-primary: #F9FAFB;
+      --text-secondary: #D1D5DB;
+      --text-muted: #9CA3AF;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-light: rgba(255, 255, 255, 0.06);
+      --accent: #10B981;
+      --accent-dark: #047857;
+      --accent-glow: rgba(16, 185, 129, 0.3);
+      --accent-secondary: #06D6A0;
+      --neutral: #9CA3AF;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --body-gradient: radial-gradient(ellipse at 20% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+      --buy-color: #10B981;
+      --sell-color: #F87171;
+      --cyan-color: #06B6D4;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #FCD34D;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.45);
+      --danger-text: #FCA5A5;
+      --milestone-bg: rgba(16, 185, 129, 0.12);
+      --milestone-border: rgba(16, 185, 129, 0.4);
+      --milestone-row-bg: rgba(16, 185, 129, 0.07);
+    }
+
+    body.light {
+      --bg-primary: #ffffff;
+      --bg-secondary: #F9FAFB;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-input: rgba(0, 0, 0, 0.04);
+      --bg-hover: rgba(17, 24, 39, 0.04);
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --border: rgba(17, 24, 39, 0.1);
+      --border-light: rgba(17, 24, 39, 0.06);
+      --accent: #064E3B;
+      --accent-dark: #047857;
+      --accent-glow: rgba(6, 78, 59, 0.15);
+      --accent-secondary: #10B981;
+      --chart-grid: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --body-gradient: none;
+      --buy-color: #064E3B;
+      --sell-color: #B91C1C;
+      --cyan-color: #0E7490;
+      --warn-bg: rgba(217, 119, 6, 0.09);
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400E;
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.4);
+      --danger-text: #991B1B;
+      --milestone-bg: rgba(6, 78, 59, 0.08);
+      --milestone-border: rgba(6, 78, 59, 0.3);
+      --milestone-row-bg: rgba(6, 78, 59, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      background-image: var(--body-gradient);
+      color: var(--text-primary);
+      font-family: 'Work Sans', sans-serif;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .logo-link { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; flex: 1 1 auto; min-width: 0; }
+    .icon-square { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--accent); border-radius: 12px; color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 15px var(--accent-glow); transition: all 0.3s; }
+    .icon-square svg { width: 24px; height: 24px; }
+    .logo-link:hover .icon-square { background: var(--accent); color: #fff; box-shadow: 0 0 20px var(--accent-glow); }
+    .wordmark { font-weight: 600; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-actions, .action-left, .action-right { display: flex; align-items: center; gap: 12px; }
+    .header-actions { flex-shrink: 0; }
+    .home-btn, .theme-toggle, .hamburger-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; text-decoration: none; transition: all 0.3s; }
+    .home-btn svg, .theme-toggle svg, .hamburger-btn svg { width: 20px; height: 20px; }
+    .home-btn:hover, .theme-toggle:hover, .hamburger-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .hamburger-btn { display: none; }
+
+    .layout { max-width: 1440px; margin: 0 auto; padding: 24px 32px; display: flex; gap: 32px; align-items: flex-start; }
+    #shared-sidebar { flex: 0 0 240px; position: sticky; top: 90px; align-self: flex-start; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-link { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+    .sidebar-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link.active { border-color: var(--accent); color: #fff; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link .sidebar-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent); }
+    .sidebar-link .sidebar-icon svg { width: 16px; height: 16px; }
+    .sidebar-link.active .sidebar-icon { color: #fff; }
+    .sidebar-home { font-weight: 600; text-align: center; }
+
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 30; }
+    .drawer-overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; left: -80%; width: 80%; max-width: 300px; height: 100vh; padding: 24px; overflow-y: auto; background: var(--bg-primary); border-right: 1px solid var(--border); z-index: 40; transition: left 0.3s ease; }
+    .drawer.open { left: 0; }
+    .drawer-close { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+    .drawer-close svg { width: 18px; height: 18px; }
+    .drawer .sidebar-link { margin-bottom: 8px; }
+
+    .main-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+    .card { border: 1px solid var(--border); border-radius: 16px; padding: 28px; background: var(--bg-card); backdrop-filter: blur(16px); box-shadow: var(--shadow-card); transition: background 0.3s, border-color 0.3s; }
+    .card h2 { font: 700 28px 'Cormorant Garamond', serif; margin-bottom: 6px; color: var(--text-primary); }
+    .card-description { color: var(--text-secondary); font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
+    .rule-note { margin: 0 0 22px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg-hover); color: var(--text-secondary); font-size: 12.5px; line-height: 1.55; }
+    .rule-note strong { color: var(--text-primary); }
+
+    .input-section-title {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-light);
+      margin-top: 6px;
+    }
+    .input-section-title:first-child { margin-top: 0; }
+
+    .mode-toggle-grid {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .mode-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: 'Work Sans', sans-serif;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .mode-card:hover { border-color: var(--accent); background: var(--bg-hover); }
+    .mode-card:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .mode-card.active {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .mode-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .mode-card-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
+    .mode-card-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.45; }
+    .label-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font: 500 10.5px 'IBM Plex Mono', monospace;
+      color: var(--accent);
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+      white-space: nowrap;
+    }
+    .label-pill.warn {
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px 20px; }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    .field label { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .field-slider-row input[type=number] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font: 500 14px 'IBM Plex Mono', monospace;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field-slider-row input[type=number]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .slider-value { min-height: 16px; color: var(--text-muted); font: 500 12px 'IBM Plex Mono', monospace; }
+    .field-hint { color: var(--text-muted); font-size: 11px; line-height: 1.4; }
+    .quick-cash-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .quick-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font: 500 11px 'IBM Plex Mono', monospace;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .quick-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .preset-btn {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font: 500 12.5px 'Work Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .editor-section { margin-top: 22px; }
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .editor-header-left h3 { font: 700 20px 'Cormorant Garamond', serif; color: var(--text-primary); }
+    .editor-header-left p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .editor-header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .editor-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+    .editor-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    .editor-table thead th {
+      text-align: left;
+      padding: 11px 12px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      font: 500 10.5px 'IBM Plex Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .editor-table thead th.num,
+    .editor-table tbody td.num,
+    .editor-table tfoot td.num { text-align: right; }
+    .editor-table thead th.center,
+    .editor-table tbody td.center { text-align: center; }
+    .editor-table tbody td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+    .editor-table tbody tr:hover td { background: var(--bg-hover); }
+    .editor-table tfoot td {
+      padding: 11px 12px;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      font: 600 12.5px 'IBM Plex Mono', monospace;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .asset-name-cell { display: flex; align-items: center; gap: 9px; min-width: 190px; }
+    .color-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .asset-input-text,
+    .asset-input-num {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .asset-input-text { font: 500 13px 'Work Sans', sans-serif; min-width: 150px; }
+    .asset-input-num { font: 500 13px 'IBM Plex Mono', monospace; text-align: right; font-variant-numeric: tabular-nums; min-width: 118px; }
+    .asset-input-num.pct { min-width: 82px; max-width: 102px; display: inline-block; }
+    .asset-input-text:focus,
+    .asset-input-num:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .mono-cell { font: 500 12.5px 'IBM Plex Mono', monospace; color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .drift-pos { color: var(--sell-color); font-weight: 600; }
+    .drift-neg { color: var(--cyan-color); font-weight: 600; }
+    .drift-ok { color: var(--accent); font-weight: 500; }
+
+    .remove-row-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .remove-row-btn svg { width: 15px; height: 15px; }
+    .remove-row-btn:hover:not(:disabled) {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+    .remove-row-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .target-warning-bar {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--warn-border);
+      border-radius: 10px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 13px;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .target-warning-bar[hidden] { display: none; }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    .btn { padding: 11px 20px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font: 600 13.5px 'Work Sans', sans-serif; letter-spacing: 0.02em; cursor: pointer; transition: all 0.25s; }
+    .btn:hover { background: var(--accent-dark); box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-outline { background: transparent; color: var(--accent); }
+    .btn-outline:hover { background: var(--accent); color: #fff; }
+    .btn-warn { border-color: var(--warn-border); background: var(--warn-text); color: #0B1120; }
+    body.light .btn-warn { color: #fff; background: #B45309; }
+    .btn-warn:hover { opacity: 0.92; box-shadow: none; background: #D97706; color: #fff; }
+    .btn-sm { padding: 7px 13px; font-size: 12px; }
+
+    .status {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent-glow);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .status strong { color: var(--accent); }
+    .status.status-warning {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--text-primary);
+    }
+    .status.status-warning strong { color: var(--warn-text); }
+    .status-note { margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .result-item {
+      padding: 16px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .result-item.highlight { border-color: var(--accent); background: var(--accent-glow); }
+    .result-label { color: var(--text-muted); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .result-value { color: var(--accent); font: 600 18px 'IBM Plex Mono', monospace; word-break: break-word; font-variant-numeric: tabular-nums; }
+    .result-value.value-buy { color: var(--buy-color); }
+    .result-value.value-sell { color: var(--sell-color); }
+    .result-value.value-cyan { color: var(--cyan-color); }
+    .result-value.value-warn { color: var(--warn-text); }
+    .result-sub { color: var(--text-muted); font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; line-height: 1.35; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .chart-card h3 {
+      font: 700 20px 'Cormorant Garamond', serif;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+    .chart-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 310px;
+      width: 100%;
+    }
+    .chart-canvas-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .table-container { margin-top: 28px; }
+    .table-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .table-header-row h3 {
+      font: 700 22px 'Cormorant Garamond', serif;
+      color: var(--text-primary);
+    }
+    .table-header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      min-width: 820px;
+    }
+    .table-wrap thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-secondary);
+      z-index: 2;
+      text-align: right;
+      padding: 12px 13px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .table-wrap thead th:first-child,
+    .table-wrap tbody td:first-child,
+    .table-wrap tfoot td:first-child,
+    .table-wrap thead th:last-child,
+    .table-wrap tbody td:last-child,
+    .table-wrap tfoot td:last-child {
+      text-align: left;
+    }
+    .table-wrap tbody td {
+      text-align: right;
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .table-wrap tfoot td {
+      text-align: right;
+      padding: 11px 13px;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .table-wrap tbody td.col-asset {
+      font-family: 'Work Sans', sans-serif;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+    .table-wrap tbody td.col-buy { color: var(--buy-color); font-weight: 600; }
+    .table-wrap tbody td.col-sell { color: var(--sell-color); font-weight: 600; }
+    .table-wrap tbody td.col-hold { color: var(--text-muted); font-weight: 500; }
+    .table-wrap tbody td.col-total { color: var(--text-primary); font-weight: 600; }
+    .table-wrap tbody tr:hover td { background: var(--bg-hover); }
+    .table-wrap tbody tr.rebalance-row td { background: var(--warn-bg); }
+    .table-asset-label { display: inline-flex; align-items: center; gap: 8px; }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font: 500 10px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.03em;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: var(--bg-input);
+      white-space: nowrap;
+    }
+    .status-pill.ok {
+      border-color: var(--milestone-border);
+      background: var(--milestone-bg);
+      color: var(--accent);
+    }
+    .status-pill.warn {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .status-pill.danger {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 980px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 16px; flex-direction: column; align-items: stretch; gap: 12px; }
+      .logo-link { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .action-left { order: 0; }
+      .action-right { order: 1; }
+      .hamburger-btn { display: flex; }
+      .layout { flex-direction: column; padding: 16px; gap: 16px; }
+      #shared-sidebar { display: none; }
+      .main-content { width: 100%; }
+      .card { padding: 16px; }
+      .mode-toggle-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
+      .chart-canvas-wrap { height: 260px; }
+    }
+  </style>
+  <link rel="stylesheet" href="../shared-theme.css" />
+</head>
+<body>
+  <header class="header">
+    <a href="../index.html" class="logo-link">
+      <div class="icon-square">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M5 8h14M6 8l-3 7h6l-3-7zm12 0l-3 7h6l-3-7zM8 21h8" /></svg>
+      </div>
+      <p class="wordmark">SD Wealth · Portfolio Rebalancer</p>
+      <span class="system-time" id="systemTime" aria-live="polite"></span>
+    </a>
+    <div class="header-actions">
+      <div class="action-left">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+      </div>
+      <div class="action-right">
+        <a href="../index.html" class="home-btn" aria-label="Home">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        </a>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open navigation menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <div class="drawer" id="mobileDrawer"></div>
+
+  <div class="layout">
+    <aside id="shared-sidebar" aria-label="Calculator navigation"></aside>
+    <main class="main-content">
+      <div class="card">
+        <h2>Portfolio Rebalancer Calculator</h2>
+        <p class="card-description">Bring your asset allocation back to target weights with exact buy/sell trade instructions, or deploy fresh cash solely into underweight assets to cut drift without triggering capital gains tax.</p>
+        <div class="rule-note">
+          <strong>Rebalancing Discipline (India):</strong> In <strong>Cash-Flow Only</strong> mode, fresh capital is routed strictly to underweight holdings in proportion to their shortfall — <strong>zero sells</strong>, which avoids triggering STCG/LTCG taxes and exit loads. Flag assets breaching your <strong>±drift threshold</strong> (typically 5%) before rebalancing.
+        </div>
+
+        <div class="form-grid">
+          <div class="input-section-title">Rebalance Strategy</div>
+          <div class="mode-toggle-grid" role="group" aria-label="Rebalance mode">
+            <button type="button" class="mode-card active" id="modeSellBuyBtn" data-mode="sell-buy" aria-pressed="true">
+              <div class="mode-card-top">
+                <span class="mode-card-title">Standard Rebalance (Buy &amp; Sell)</span>
+                <span class="label-pill">Exact Target</span>
+              </div>
+              <span class="mode-card-desc">Trim overweight assets and top up underweight holdings (plus any fresh cash) to hit exact target % weights.</span>
+            </button>
+            <button type="button" class="mode-card" id="modeCashOnlyBtn" data-mode="cash-only" aria-pressed="false">
+              <div class="mode-card-top">
+                <span class="mode-card-title">Cash-Flow Only (No Selling)</span>
+                <span class="label-pill">Zero Tax Trigger</span>
+              </div>
+              <span class="mode-card-desc">Allocate only fresh cash inflow across underweight assets to minimize drift without selling winners.</span>
+            </button>
+          </div>
+
+          <div class="input-section-title">Cash Inflow &amp; Drift Tolerance</div>
+          <div class="field">
+            <label for="freshCash">
+              <span>Fresh Cash Inflow (₹)</span>
+              <span class="label-pill" id="freshCashPill">Optional</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="freshCash" value="0" min="0" max="50000000" step="5000" />
+              <span class="slider-value" id="freshCashValue">₹0 fresh inflow</span>
+              <input type="range" id="freshCashRange" min="0" max="2500000" value="0" step="5000" aria-label="Fresh cash inflow slider" />
+            </div>
+            <div class="quick-cash-row">
+              <button type="button" class="quick-chip" data-cash="0">₹0</button>
+              <button type="button" class="quick-chip" data-cash="100000">Try ₹1L</button>
+              <button type="button" class="quick-chip" data-cash="200000">Try ₹2L</button>
+              <button type="button" class="quick-chip" data-cash="500000">Try ₹5L</button>
+            </div>
+            <span class="field-hint" id="freshCashHint">Add new investable cash (e.g., bonus or SIP lump sum) to deploy during rebalancing.</span>
+          </div>
+
+          <div class="field">
+            <label for="driftThreshold">
+              <span>Drift Threshold (±%)</span>
+              <span class="label-pill">Tolerance Band</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="driftThreshold" value="5.0" min="0.5" max="25.0" step="0.5" />
+              <span class="slider-value" id="driftThresholdValue">±5.0% tolerance</span>
+              <input type="range" id="driftThresholdRange" min="0.5" max="15.0" value="5.0" step="0.5" aria-label="Drift threshold slider" />
+            </div>
+            <span class="field-hint">Assets whose current weight drifts beyond ±threshold% from target are flagged as <strong>Rebalance Needed</strong>.</span>
+          </div>
+
+          <div class="input-section-title">Quick Preset Templates</div>
+          <div class="field field-wide">
+            <div class="preset-row" id="presetRow" role="group" aria-label="Allocation preset templates">
+              <button type="button" class="preset-btn" data-preset="balanced">60/30/10 Balanced</button>
+              <button type="button" class="preset-btn" data-preset="growth">70/20/10 Growth</button>
+              <button type="button" class="preset-btn" data-preset="conservative">40/50/10 Conservative</button>
+              <button type="button" class="preset-btn active" data-preset="all-weather">All-Weather India</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="editor-section">
+          <div class="editor-header">
+            <div class="editor-header-left">
+              <h3>Current Holdings &amp; Target Allocation</h3>
+              <p>Edit names, current rupee values, and target percentages — add or remove rows freely.</p>
+            </div>
+            <div class="editor-header-actions">
+              <button class="btn btn-outline btn-sm" id="addAssetBtn" type="button">+ Add Asset</button>
+              <button class="btn btn-outline btn-sm" id="normalizeHeaderBtn" type="button" hidden>Normalize to 100%</button>
+            </div>
+          </div>
+
+          <div class="editor-table-wrap">
+            <table class="editor-table" aria-label="Editable portfolio holdings and targets">
+              <thead>
+                <tr>
+                  <th>Asset Class</th>
+                  <th class="num">Current Value (₹)</th>
+                  <th class="num">Current %</th>
+                  <th class="num">Target %</th>
+                  <th class="num">Drift %</th>
+                  <th class="center">Remove</th>
+                </tr>
+              </thead>
+              <tbody id="assetEditorBody"></tbody>
+              <tfoot>
+                <tr>
+                  <td>Portfolio Total</td>
+                  <td class="num" id="editorTotalCurrent">₹0</td>
+                  <td class="num" id="editorTotalCurrentPct">0.0%</td>
+                  <td class="num" id="editorTotalTargetPct">100.0%</td>
+                  <td class="num" id="editorMaxDrift">—</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="target-warning-bar" id="targetWarningBar" role="alert" hidden>
+            <span id="targetWarningText">Target percentages must sum to 100%.</span>
+            <button type="button" class="btn btn-warn btn-sm" id="normalizeBtn">Normalize to 100%</button>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn" id="calculateBtn" type="button">Recalculate</button>
+          <button class="btn btn-outline" id="resetBtn" type="button">Reset Defaults</button>
+        </div>
+
+        <div class="status" id="statusMessage" role="status" aria-live="polite"></div>
+
+        <div class="results-grid">
+          <div class="result-item">
+            <div class="result-label">Current Portfolio</div>
+            <div class="result-value" id="kpiCurrentTotal">₹0</div>
+            <div class="result-sub" id="kpiCurrentTotalSub">5 asset classes</div>
+          </div>
+          <div class="result-item highlight">
+            <div class="result-label">Post-Rebalance Total</div>
+            <div class="result-value" id="kpiPostTotal">₹0</div>
+            <div class="result-sub" id="kpiPostTotalSub">incl. ₹0 fresh cash</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Total Buys</div>
+            <div class="result-value value-buy" id="kpiTotalBuys">₹0</div>
+            <div class="result-sub" id="kpiTotalBuysSub">0 assets to buy</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Total Sells</div>
+            <div class="result-value value-sell" id="kpiTotalSells">₹0</div>
+            <div class="result-sub" id="kpiTotalSellsSub">0 assets to trim</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Max Drift (Before → After)</div>
+            <div class="result-value value-cyan" id="kpiMaxDrift">0.0% → 0.0%</div>
+            <div class="result-sub" id="kpiMaxDriftSub">absolute max weight gap</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Assets Out of Tolerance</div>
+            <div class="result-value" id="kpiOutOfTol">0 of 5</div>
+            <div class="result-sub" id="kpiOutOfTolSub">exceeding ±5.0% drift</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Current vs. Target vs. Post-Rebalance %</h3>
+            <p class="chart-sub" id="barChartSub">Grouped allocation comparison across all holdings</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="comparisonChart" aria-label="Grouped bar chart comparing current, target, and post-rebalance allocation percentages"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Target Allocation Mix</h3>
+            <p class="chart-sub" id="doughnutChartSub">Intended portfolio weights (normalized target sum: 100%)</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="targetChart" aria-label="Target portfolio allocation doughnut chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header-row">
+            <div>
+              <h3>Rebalance Action Plan</h3>
+              <p class="table-header-sub">Exact trade amounts, resulting rupee balances, post-rebalance weights, and drift status</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="exportCsvBtn" type="button">Export CSV</button>
+          </div>
+          <div class="table-wrap" id="actionTableWrap"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">Calculations are illustrative; verify exit loads, STT, brokerage, and STCG/LTCG tax impacts before placing trades. · SD Wealth · Private Office</footer>
+
+  <script src="../shared-nav.js"></script>
+  <script>
+    document.querySelectorAll('input[type="number"]').forEach((input) => {
+      input.dataset.amountWordsReady = 'true';
+    });
+
+    injectSharedSidebar('rebalancer', '../');
+    injectMobileDrawer('rebalancer', '../');
+    initSharedClock();
+
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', () => toggleMobileDrawer());
+    if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => toggleMobileDrawer(true));
+    if (drawerOverlay) drawerOverlay.addEventListener('click', () => toggleMobileDrawer(true));
+  </script>
+
+  <script>
+    const DARK_PALETTE = ['#10B981', '#06B6D4', '#F59E0B', '#8B5CF6', '#9CA3AF', '#34D399'];
+    const LIGHT_PALETTE = ['#064E3B', '#0E7490', '#B45309', '#6D28D9', '#4B5563', '#059669'];
+
+    const DEFAULT_ASSETS = [
+      { id: 1, name: 'Indian Equity', currentVal: 1400000, targetPct: 50 },
+      { id: 2, name: 'Debt / Fixed Income', currentVal: 650000, targetPct: 25 },
+      { id: 3, name: 'Gold / SGB', currentVal: 200000, targetPct: 10 },
+      { id: 4, name: 'International Equity', currentVal: 150000, targetPct: 10 },
+      { id: 5, name: 'Cash / Liquid', currentVal: 100000, targetPct: 5 }
+    ];
+
+    const PRESETS = {
+      balanced: [
+        { name: 'Indian Equity', targetPct: 60 },
+        { name: 'Debt / Fixed Income', targetPct: 30 },
+        { name: 'Gold / SGB', targetPct: 10 }
+      ],
+      growth: [
+        { name: 'Indian Equity', targetPct: 70 },
+        { name: 'Debt / Fixed Income', targetPct: 20 },
+        { name: 'Gold / SGB', targetPct: 10 }
+      ],
+      conservative: [
+        { name: 'Indian Equity', targetPct: 40 },
+        { name: 'Debt / Fixed Income', targetPct: 50 },
+        { name: 'Gold / SGB', targetPct: 10 }
+      ],
+      'all-weather': [
+        { name: 'Indian Equity', targetPct: 50 },
+        { name: 'Debt / Fixed Income', targetPct: 25 },
+        { name: 'Gold / SGB', targetPct: 10 },
+        { name: 'International Equity', targetPct: 10 },
+        { name: 'Cash / Liquid', targetPct: 5 }
+      ]
+    };
+
+    const DEFAULTS = {
+      mode: 'sell-buy',
+      freshCash: 0,
+      driftThreshold: 5.0
+    };
+
+    let nextAssetId = 6;
+    let assets = DEFAULT_ASSETS.map((a) => ({ ...a }));
+    let currentMode = DEFAULTS.mode;
+    let activePreset = 'all-weather';
+    let comparisonChart = null;
+    let targetChart = null;
+    let lastResult = null;
+
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    const savedTheme = localStorage.getItem('sd-wealth-theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      sunIcon.style.display = 'none';
+      moonIcon.style.display = 'block';
+    }
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      localStorage.setItem('sd-wealth-theme', isLight ? 'light' : 'dark');
+      sunIcon.style.display = isLight ? 'none' : 'block';
+      moonIcon.style.display = isLight ? 'block' : 'none';
+      refreshSwatchColors();
+      updateChartColors();
+    });
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function getSeriesColors() {
+      return document.body.classList.contains('light') ? LIGHT_PALETTE : DARK_PALETTE;
+    }
+
+    function getAssetColor(index) {
+      const palette = getSeriesColors();
+      return palette[index % palette.length];
+    }
+
+    function getThemePalette() {
+      const isLight = document.body.classList.contains('light');
+      return {
+        currentBar: isLight ? '#6B7280' : '#9CA3AF',
+        targetBar: isLight ? '#0E7490' : '#06B6D4',
+        postBar: isLight ? '#064E3B' : '#10B981',
+        textMuted: getCSSVar('--text-muted') || (isLight ? '#6B7280' : '#9CA3AF'),
+        textSecondary: getCSSVar('--text-secondary') || (isLight ? '#4B5563' : '#D1D5DB'),
+        grid: getCSSVar('--chart-grid') || (isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)'),
+        cardBg: isLight ? '#FFFFFF' : '#111827',
+        series: getSeriesColors()
+      };
+    }
+
+    function escapeText(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function escapeAttribute(value) {
+      return escapeText(value).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function formatCurrency(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '₹0';
+      const rounded = Math.round(Math.abs(num));
+      const sign = num < -0.5 ? '-' : '';
+      return sign + '₹' + rounded.toLocaleString('en-IN');
+    }
+
+    function formatSignedCurrency(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num) || Math.abs(num) < 0.5) return '₹0';
+      return (num > 0 ? '+' : '-') + '₹' + Math.round(Math.abs(num)).toLocaleString('en-IN');
+    }
+
+    function formatIndianCompact(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '₹0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return '₹' + (amount / 10000000).toFixed(2) + ' Crore';
+      if (abs >= 100000) return '₹' + (amount / 100000).toFixed(2) + ' Lakh';
+      if (abs >= 1000) return '₹' + (amount / 1000).toFixed(1) + ' Thousand';
+      return '₹' + Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatCashLabel(val) {
+      const num = Math.max(0, Number(val) || 0);
+      if (num === 0) return '₹0 fresh inflow';
+      return `${formatIndianCompact(num)} fresh inflow`;
+    }
+
+    function formatThresholdLabel(val) {
+      const num = Math.max(0, Number(val) || 0);
+      return `±${num.toFixed(1)}% tolerance`;
+    }
+
+    function formatSignedPct(val, decimals = 1) {
+      const num = Number(val);
+      if (!Number.isFinite(num)) return '0.0%';
+      if (Math.abs(num) < 0.05 && decimals === 1) return '0.0%';
+      const sign = num > 0 ? '+' : (num < 0 ? '-' : '');
+      return `${sign}${Math.abs(num).toFixed(decimals)}%`;
+    }
+
+    function updateSliderProgress(rangeInput) {
+      const min = Number(rangeInput.min) || 0;
+      const max = Number(rangeInput.max) || 100;
+      const val = Number(rangeInput.value);
+      const clamped = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
+      const pct = max > min ? ((clamped - min) / (max - min)) * 100 : 0;
+      rangeInput.style.setProperty('--slider-progress', pct.toFixed(2) + '%');
+    }
+
+    function parseNonNegativeInput(el, fallback = 0) {
+      if (!el) return fallback;
+      const raw = String(el.value ?? '').trim();
+      if (raw === '') return 0;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.max(0, num);
+    }
+
+    /**
+     * Proportionally scales asset targetPct values to sum to exactly 100.00%.
+     * Applies any rounding residual to the largest non-zero weight (or first row if equal).
+     */
+    function normalizeTargets(list) {
+      if (!Array.isArray(list) || list.length === 0) return [];
+      const sanitized = list.map((a) => ({
+        ...a,
+        targetPct: Math.max(0, Number(a.targetPct) || 0)
+      }));
+      const sum = sanitized.reduce((acc, a) => acc + a.targetPct, 0);
+
+      let scaled;
+      if (sum <= 0) {
+        const equal = Math.floor((10000 / sanitized.length)) / 100;
+        scaled = sanitized.map(() => equal);
+      } else {
+        scaled = sanitized.map((a) => Math.round(((a.targetPct / sum) * 100) * 100) / 100);
+      }
+
+      const scaledSum = scaled.reduce((acc, v) => acc + v, 0);
+      const residual = Math.round((100 - scaledSum) * 100) / 100;
+      if (Math.abs(residual) > 0) {
+        let maxIdx = 0;
+        for (let i = 1; i < scaled.length; i++) {
+          if (scaled[i] > scaled[maxIdx]) maxIdx = i;
+        }
+        scaled[maxIdx] = Math.round((scaled[maxIdx] + residual) * 100) / 100;
+      }
+
+      return sanitized.map((a, idx) => ({ ...a, targetPct: Math.max(0, scaled[idx]) }));
+    }
+
+    /**
+     * Exact portfolio rebalancing engine.
+     * - sell-buy: targetVal[i] = newTotal * (targetPct[i] / 100); action[i] = targetVal[i] - currentVal[i]
+     * - cash-only: allocates freshCash proportionally to each underweight asset's deficit (zero sells)
+     */
+    function computeRebalance({ assetList, freshCash, mode, driftThreshold }) {
+      const safeCash = Math.max(0, Number(freshCash) || 0);
+      const safeThreshold = Math.max(0, Number(driftThreshold) || 0);
+      const safeMode = mode === 'cash-only' ? 'cash-only' : 'sell-buy';
+
+      const sanitized = (Array.isArray(assetList) ? assetList : []).map((a, idx) => ({
+        id: a.id ?? idx + 1,
+        name: String(a.name || `Asset ${idx + 1}`).trim() || `Asset ${idx + 1}`,
+        currentVal: Math.max(0, Number(a.currentVal) || 0),
+        targetPct: Math.max(0, Number(a.targetPct) || 0)
+      }));
+
+      const currentTotal = sanitized.reduce((acc, a) => acc + a.currentVal, 0);
+      const newTotal = currentTotal + safeCash;
+      const targetSum = sanitized.reduce((acc, a) => acc + a.targetPct, 0);
+      const isValidTargetSum = sanitized.length > 0 && Math.abs(targetSum - 100) <= 0.01;
+
+      const targets = sanitized.map((a) => newTotal * (a.targetPct / 100));
+      const deficits = sanitized.map((a, i) => Math.max(0, targets[i] - a.currentVal));
+      const totalDeficit = deficits.reduce((acc, d) => acc + d, 0);
+
+      const actions = sanitized.map((a, i) => {
+        if (safeMode === 'sell-buy') {
+          return targets[i] - a.currentVal;
+        }
+        if (safeCash <= 0) return 0;
+        if (totalDeficit > 0) {
+          return safeCash * (deficits[i] / totalDeficit);
+        }
+        if (targetSum > 0) {
+          return safeCash * (a.targetPct / targetSum);
+        }
+        return sanitized.length > 0 ? safeCash / sanitized.length : 0;
+      });
+
+      const rows = sanitized.map((a, i) => {
+        const currentPct = currentTotal > 0 ? (a.currentVal / currentTotal) * 100 : 0;
+        const driftPct = currentTotal > 0 ? currentPct - a.targetPct : 0;
+        const action = actions[i];
+        const postVal = a.currentVal + action;
+        const postPct = newTotal > 0 ? (postVal / newTotal) * 100 : 0;
+        const postDriftPct = newTotal > 0 ? postPct - a.targetPct : 0;
+        const outOfTolerance = currentTotal > 0 && Math.abs(driftPct) > safeThreshold;
+        const postOutOfTolerance = newTotal > 0 && Math.abs(postDriftPct) > safeThreshold;
+
+        let statusText = 'On Target';
+        let statusKind = 'ok';
+        if (currentTotal <= 0 && newTotal <= 0) {
+          statusText = 'Empty';
+          statusKind = 'neutral';
+        } else if (currentTotal <= 0 && newTotal > 0) {
+          statusText = 'New Allocation';
+          statusKind = 'ok';
+        } else if (outOfTolerance) {
+          statusText = 'Rebalance Needed';
+          statusKind = Math.abs(driftPct) >= safeThreshold * 2 ? 'danger' : 'warn';
+        } else if (Math.abs(driftPct) >= 0.1) {
+          statusText = 'Within Drift';
+          statusKind = 'ok';
+        }
+
+        return {
+          ...a,
+          index: i,
+          currentPct,
+          driftPct,
+          targetVal: targets[i],
+          deficit: deficits[i],
+          action,
+          postVal,
+          postPct,
+          postDriftPct,
+          outOfTolerance,
+          postOutOfTolerance,
+          statusText,
+          statusKind
+        };
+      });
+
+      const totalBuys = rows.reduce((acc, r) => acc + Math.max(0, r.action), 0);
+      const totalSells = rows.reduce((acc, r) => acc + Math.max(0, -r.action), 0);
+      const buyCount = rows.filter((r) => r.action > 0.5).length;
+      const sellCount = rows.filter((r) => r.action < -0.5).length;
+      const netActionSum = rows.reduce((acc, r) => acc + r.action, 0);
+      const postTotal = rows.reduce((acc, r) => acc + r.postVal, 0);
+      const maxDriftBefore = currentTotal > 0 ? rows.reduce((m, r) => Math.max(m, Math.abs(r.driftPct)), 0) : 0;
+      const maxDriftAfter = newTotal > 0 ? rows.reduce((m, r) => Math.max(m, Math.abs(r.postDriftPct)), 0) : 0;
+      const outOfToleranceCount = rows.filter((r) => r.outOfTolerance).length;
+      const postOutOfToleranceCount = rows.filter((r) => r.postOutOfTolerance).length;
+
+      return {
+        mode: safeMode,
+        freshCash: safeCash,
+        driftThreshold: safeThreshold,
+        currentTotal,
+        newTotal,
+        postTotal,
+        targetSum,
+        isValidTargetSum,
+        totalDeficit,
+        totalBuys,
+        totalSells,
+        buyCount,
+        sellCount,
+        netActionSum,
+        maxDriftBefore,
+        maxDriftAfter,
+        outOfToleranceCount,
+        postOutOfToleranceCount,
+        rows
+      };
+    }
+
+    const modeSellBuyBtn = document.getElementById('modeSellBuyBtn');
+    const modeCashOnlyBtn = document.getElementById('modeCashOnlyBtn');
+    const freshCashEl = document.getElementById('freshCash');
+    const freshCashRangeEl = document.getElementById('freshCashRange');
+    const freshCashValueEl = document.getElementById('freshCashValue');
+    const freshCashPillEl = document.getElementById('freshCashPill');
+    const freshCashHintEl = document.getElementById('freshCashHint');
+    const driftThresholdEl = document.getElementById('driftThreshold');
+    const driftThresholdRangeEl = document.getElementById('driftThresholdRange');
+    const driftThresholdValueEl = document.getElementById('driftThresholdValue');
+    const editorBodyEl = document.getElementById('assetEditorBody');
+    const presetRowEl = document.getElementById('presetRow');
+    const normalizeBtnEl = document.getElementById('normalizeBtn');
+    const normalizeHeaderBtnEl = document.getElementById('normalizeHeaderBtn');
+    const targetWarningBarEl = document.getElementById('targetWarningBar');
+    const targetWarningTextEl = document.getElementById('targetWarningText');
+
+    function setMode(nextMode) {
+      currentMode = nextMode === 'cash-only' ? 'cash-only' : 'sell-buy';
+      const isCashOnly = currentMode === 'cash-only';
+      modeSellBuyBtn.classList.toggle('active', !isCashOnly);
+      modeSellBuyBtn.setAttribute('aria-pressed', String(!isCashOnly));
+      modeCashOnlyBtn.classList.toggle('active', isCashOnly);
+      modeCashOnlyBtn.setAttribute('aria-pressed', String(isCashOnly));
+
+      if (isCashOnly) {
+        freshCashPillEl.textContent = 'Drives Buys';
+        freshCashHintEl.textContent = 'Hint: Enter fresh cash (e.g., ₹2,00,000) to allocate across underweight assets with zero sells & zero tax trigger.';
+      } else {
+        freshCashPillEl.textContent = 'Optional';
+        freshCashHintEl.textContent = 'Add new investable cash (e.g., bonus or SIP lump sum) to deploy during rebalancing.';
+      }
+      calculate();
+    }
+
+    function setFreshCashValue(val) {
+      const num = Math.max(0, Number(val) || 0);
+      freshCashEl.value = String(num);
+      const rMin = Number(freshCashRangeEl.min);
+      const rMax = Number(freshCashRangeEl.max);
+      freshCashRangeEl.value = String(Math.min(rMax, Math.max(rMin, num)));
+      updateSliderProgress(freshCashRangeEl);
+      freshCashValueEl.textContent = formatCashLabel(num);
+    }
+
+    function setPresetActive(presetKey) {
+      activePreset = presetKey;
+      presetRowEl.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.preset === presetKey);
+      });
+    }
+
+    function applyPreset(presetKey) {
+      const template = PRESETS[presetKey];
+      if (!template) return;
+
+      const existingByName = new Map();
+      assets.forEach((a) => {
+        existingByName.set(String(a.name || '').trim().toLowerCase(), a.currentVal);
+      });
+
+      const oldTotal = assets.reduce((acc, a) => acc + Math.max(0, Number(a.currentVal) || 0), 0);
+      const nextRows = template.map((item) => {
+        const key = item.name.trim().toLowerCase();
+        const prevVal = existingByName.has(key) ? existingByName.get(key) : 0;
+        if (existingByName.has(key)) existingByName.delete(key);
+        return {
+          id: nextAssetId++,
+          name: item.name,
+          currentVal: prevVal,
+          targetPct: item.targetPct
+        };
+      });
+
+      const droppedTotal = Array.from(existingByName.values()).reduce((acc, v) => acc + v, 0);
+      if (droppedTotal > 0 && nextRows.length > 0) {
+        const keptSum = nextRows.reduce((acc, r) => acc + r.currentVal, 0);
+        if (keptSum > 0) {
+          nextRows.forEach((r) => {
+            r.currentVal = Math.round(r.currentVal + droppedTotal * (r.currentVal / keptSum));
+          });
+        } else {
+          nextRows.forEach((r) => {
+            r.currentVal = Math.round(oldTotal * (r.targetPct / 100));
+          });
+        }
+        const newSum = nextRows.reduce((acc, r) => acc + r.currentVal, 0);
+        const diff = Math.round(oldTotal - newSum);
+        if (diff !== 0) {
+          nextRows[0].currentVal = Math.max(0, nextRows[0].currentVal + diff);
+        }
+      }
+
+      assets = nextRows;
+      setPresetActive(presetKey);
+      renderEditorRows();
+      calculate();
+    }
+
+    function renderEditorRows() {
+      editorBodyEl.innerHTML = assets.map((asset, idx) => {
+        const color = getAssetColor(idx);
+        const disableRemove = assets.length <= 1 ? 'disabled' : '';
+        return `
+          <tr data-asset-id="${asset.id}">
+            <td>
+              <div class="asset-name-cell">
+                <span class="color-dot" data-swatch-idx="${idx}" style="background:${color};"></span>
+                <input type="text" class="asset-input-text" data-field="name" value="${escapeAttribute(asset.name)}" aria-label="Asset name ${idx + 1}" />
+              </div>
+            </td>
+            <td class="num">
+              <input type="number" class="asset-input-num" data-field="currentVal" value="${asset.currentVal}" min="0" step="1000" aria-label="Current value for ${escapeAttribute(asset.name)}" />
+            </td>
+            <td class="num mono-cell" data-cell="currentPct">0.0%</td>
+            <td class="num">
+              <input type="number" class="asset-input-num pct" data-field="targetPct" value="${asset.targetPct}" min="0" max="100" step="0.5" aria-label="Target percentage for ${escapeAttribute(asset.name)}" />
+            </td>
+            <td class="num mono-cell" data-cell="driftPct">0.0%</td>
+            <td class="center">
+              <button type="button" class="remove-row-btn" data-action="remove" aria-label="Remove ${escapeAttribute(asset.name)}" ${disableRemove}>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      editorBodyEl.querySelectorAll('input[type="number"]').forEach((input) => {
+        input.dataset.amountWordsReady = 'true';
+      });
+
+      editorBodyEl.querySelectorAll('tr').forEach((row) => {
+        const id = Number(row.dataset.assetId);
+        const nameInput = row.querySelector('input[data-field="name"]');
+        const valInput = row.querySelector('input[data-field="currentVal"]');
+        const pctInput = row.querySelector('input[data-field="targetPct"]');
+        const removeBtn = row.querySelector('button[data-action="remove"]');
+
+        nameInput.addEventListener('input', () => {
+          const item = assets.find((a) => a.id === id);
+          if (!item) return;
+          item.name = nameInput.value;
+          calculate();
+        });
+
+        valInput.addEventListener('input', () => {
+          const item = assets.find((a) => a.id === id);
+          if (!item) return;
+          item.currentVal = parseNonNegativeInput(valInput, 0);
+          calculate();
+        });
+
+        pctInput.addEventListener('input', () => {
+          const item = assets.find((a) => a.id === id);
+          if (!item) return;
+          item.targetPct = parseNonNegativeInput(pctInput, 0);
+          setPresetActive('');
+          calculate();
+        });
+
+        removeBtn.addEventListener('click', () => {
+          if (assets.length <= 1) return;
+          assets = assets.filter((a) => a.id !== id);
+          setPresetActive('');
+          renderEditorRows();
+          calculate();
+        });
+      });
+    }
+
+    function refreshSwatchColors() {
+      editorBodyEl.querySelectorAll('.color-dot').forEach((dot) => {
+        const idx = Number(dot.dataset.swatchIdx) || 0;
+        dot.style.background = getAssetColor(idx);
+      });
+    }
+
+    function updateEditorReadouts(result) {
+      const trs = editorBodyEl.querySelectorAll('tr');
+      result.rows.forEach((r, idx) => {
+        const tr = trs[idx];
+        if (!tr) return;
+        const currCell = tr.querySelector('[data-cell="currentPct"]');
+        const driftCell = tr.querySelector('[data-cell="driftPct"]');
+        if (currCell) {
+          currCell.textContent = result.currentTotal > 0 ? `${r.currentPct.toFixed(1)}%` : '0.0%';
+        }
+        if (driftCell) {
+          if (result.currentTotal <= 0) {
+            driftCell.textContent = '—';
+            driftCell.className = 'num mono-cell';
+          } else {
+            driftCell.textContent = formatSignedPct(r.driftPct, 1);
+            const cls = r.outOfTolerance
+              ? (r.driftPct > 0 ? 'drift-pos' : 'drift-neg')
+              : 'drift-ok';
+            driftCell.className = `num mono-cell ${cls}`;
+          }
+        }
+      });
+
+      document.getElementById('editorTotalCurrent').textContent = formatCurrency(result.currentTotal);
+      document.getElementById('editorTotalCurrentPct').textContent = result.currentTotal > 0 ? '100.0%' : '0.0%';
+      const targetTotalEl = document.getElementById('editorTotalTargetPct');
+      targetTotalEl.textContent = `${result.targetSum.toFixed(result.targetSum % 1 === 0 ? 1 : 2)}%`;
+      targetTotalEl.style.color = result.isValidTargetSum ? 'var(--accent)' : 'var(--warn-text)';
+      document.getElementById('editorMaxDrift').textContent = result.currentTotal > 0
+        ? `Max ±${result.maxDriftBefore.toFixed(1)}%`
+        : '—';
+
+      if (result.isValidTargetSum) {
+        targetWarningBarEl.hidden = true;
+        normalizeHeaderBtnEl.hidden = true;
+      } else {
+        const diff = 100 - result.targetSum;
+        const direction = diff > 0 ? `short by ${diff.toFixed(2)}%` : `over by ${Math.abs(diff).toFixed(2)}%`;
+        targetWarningTextEl.textContent = `Target allocation sums to ${result.targetSum.toFixed(2)}% (${direction}). Click Normalize to scale weights cleanly to 100%.`;
+        targetWarningBarEl.hidden = false;
+        normalizeHeaderBtnEl.hidden = false;
+      }
+    }
+
+    function renderKPIs(result) {
+      const assetCount = result.rows.length;
+      const assetWord = assetCount === 1 ? 'asset class' : 'asset classes';
+
+      document.getElementById('kpiCurrentTotal').textContent = formatCurrency(result.currentTotal);
+      document.getElementById('kpiCurrentTotalSub').textContent = `${assetCount} ${assetWord}`;
+
+      document.getElementById('kpiPostTotal').textContent = formatCurrency(result.postTotal);
+      document.getElementById('kpiPostTotalSub').textContent = result.freshCash > 0
+        ? `incl. ${formatIndianCompact(result.freshCash)} cash`
+        : 'no fresh cash added';
+
+      document.getElementById('kpiTotalBuys').textContent = formatCurrency(result.totalBuys);
+      document.getElementById('kpiTotalBuysSub').textContent = `${result.buyCount} asset${result.buyCount === 1 ? '' : 's'} to buy`;
+
+      const sellsEl = document.getElementById('kpiTotalSells');
+      document.getElementById('kpiTotalSells').textContent = formatCurrency(result.totalSells);
+      if (result.mode === 'cash-only') {
+        sellsEl.classList.remove('value-sell');
+        sellsEl.classList.add('value-buy');
+        document.getElementById('kpiTotalSellsSub').textContent = 'zero tax trigger';
+      } else {
+        sellsEl.classList.remove('value-buy');
+        sellsEl.classList.add('value-sell');
+        document.getElementById('kpiTotalSellsSub').textContent = `${result.sellCount} asset${result.sellCount === 1 ? '' : 's'} to sell`;
+      }
+
+      document.getElementById('kpiMaxDrift').textContent = result.currentTotal > 0
+        ? `${result.maxDriftBefore.toFixed(1)}% → ${result.maxDriftAfter.toFixed(1)}%`
+        : (result.newTotal > 0 ? `— → ${result.maxDriftAfter.toFixed(1)}%` : '0.0% → 0.0%');
+      document.getElementById('kpiMaxDriftSub').textContent = result.currentTotal > 0
+        ? (result.maxDriftAfter <= 0.05 ? 'fully aligned to target' : `cut by ${(result.maxDriftBefore - result.maxDriftAfter).toFixed(1)}%`)
+        : 'add holdings to measure drift';
+
+      const tolEl = document.getElementById('kpiOutOfTol');
+      tolEl.classList.remove('value-warn', 'value-buy');
+      tolEl.textContent = `${result.outOfToleranceCount} of ${assetCount}`;
+      if (result.outOfToleranceCount > 0) {
+        tolEl.classList.add('value-warn');
+      } else if (result.currentTotal > 0) {
+        tolEl.classList.add('value-buy');
+      }
+      document.getElementById('kpiOutOfTolSub').textContent = `exceeding ±${result.driftThreshold.toFixed(1)}% drift`;
+
+      document.getElementById('barChartSub').textContent = result.mode === 'cash-only'
+        ? 'Cash-flow only: fresh capital narrows drift without selling winners'
+        : 'Standard buy & sell: post-rebalance weights hit target exactly';
+      document.getElementById('doughnutChartSub').textContent = result.isValidTargetSum
+        ? `Target mix summing to ${result.targetSum.toFixed(result.targetSum % 1 === 0 ? 0 : 2)}%`
+        : `Warning: target sum is ${result.targetSum.toFixed(2)}% (≠ 100%)`;
+    }
+
+    function renderStatus(result) {
+      const el = document.getElementById('statusMessage');
+      el.className = 'status';
+      const notes = [];
+      let primaryHtml = '';
+
+      if (!result.isValidTargetSum) {
+        el.classList.add('status-warning');
+        primaryHtml = `<strong>Target allocation totals ${result.targetSum.toFixed(2)}% (≠ 100%).</strong> Normalize targets to 100% for exact cash conservation and drift alignment.`;
+      } else if (result.currentTotal <= 0 && result.freshCash <= 0) {
+        el.classList.add('status-warning');
+        primaryHtml = `<strong>Portfolio is ₹0.</strong> Enter current holding values or a fresh cash inflow to generate your allocation plan.`;
+      } else if (result.currentTotal <= 0 && result.freshCash > 0) {
+        primaryHtml = `<strong>Initial Deployment Plan:</strong> Investing <strong>${formatCurrency(result.freshCash)}</strong> directly across your target weights (${result.rows.length} asset classes).`;
+      } else if (result.mode === 'cash-only') {
+        if (result.freshCash <= 0) {
+          el.classList.add('status-warning');
+          primaryHtml = `<strong>Cash-Flow Only Mode:</strong> Max drift is currently <strong>${result.maxDriftBefore.toFixed(1)}%</strong> (${result.outOfToleranceCount > 0 ? `exceeds ±${result.driftThreshold.toFixed(1)}% band` : `within ±${result.driftThreshold.toFixed(1)}% band`}). Enter a fresh cash inflow (e.g., <strong>₹2,00,000</strong>) to allocate without selling any holdings.`;
+        } else {
+          const reduced = Math.max(0, result.maxDriftBefore - result.maxDriftAfter);
+          primaryHtml = `<strong>Cash-Flow Only Rebalance (Zero Tax Trigger):</strong> Deploying <strong>${formatCurrency(result.freshCash)}</strong> into underweight assets cuts max drift from <strong>${result.maxDriftBefore.toFixed(1)}%</strong> to <strong>${result.maxDriftAfter.toFixed(1)}%</strong> (−${reduced.toFixed(1)} pts) with <strong>₹0 sold</strong>.`;
+        }
+        notes.push(`<strong>Tax-Free Advantage:</strong> Because no units are redeemed, this plan triggers <strong>₹0 STCG/LTCG tax</strong> and zero exit loads in India.`);
+      } else {
+        const breachedText = result.outOfToleranceCount > 0
+          ? `${result.outOfToleranceCount} asset${result.outOfToleranceCount === 1 ? '' : 's'} breached your ±${result.driftThreshold.toFixed(1)}% threshold`
+          : `all holdings are already within ±${result.driftThreshold.toFixed(1)}% tolerance`;
+        if (result.outOfToleranceCount > 0) {
+          el.classList.add('status-warning');
+        }
+        primaryHtml = `<strong>Standard Rebalance:</strong> Max drift drops from <strong>${result.maxDriftBefore.toFixed(1)}%</strong> to <strong>${result.maxDriftAfter.toFixed(1)}%</strong> (${breachedText}). Buy <strong>${formatCurrency(result.totalBuys)}</strong> and sell <strong>${formatCurrency(result.totalSells)}</strong>${result.freshCash > 0 ? ` (net cash deployed: ${formatCurrency(result.freshCash)})` : ''}.`;
+        notes.push(`<strong>Tip:</strong> Want to avoid LTCG/STCG tax from selling winners? Switch to <strong>Cash-Flow Only</strong> mode and deploy new savings into underweight holdings instead.`);
+      }
+
+      if (result.isValidTargetSum && result.currentTotal > 0 && result.mode === 'cash-only' && result.postOutOfToleranceCount > 0 && result.freshCash > 0) {
+        notes.push(`${result.postOutOfToleranceCount} asset${result.postOutOfToleranceCount === 1 ? ' remains' : 's remain'} beyond ±${result.driftThreshold.toFixed(1)}% drift after investing ${formatCurrency(result.freshCash)}; add more cash or switch to Buy &amp; Sell to reach exact targets.`);
+      }
+
+      if (result.isValidTargetSum && result.newTotal > 0 && result.outOfToleranceCount === 0 && result.currentTotal > 0) {
+        notes.push(`All assets are currently inside your ±${result.driftThreshold.toFixed(1)}% drift tolerance band — rebalancing is optional today.`);
+      }
+
+      el.innerHTML = primaryHtml + notes.map((n) => `<div class="status-note">• ${n}</div>`).join('');
+    }
+
+    function renderComparisonChart(result) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('comparisonChart').getContext('2d');
+      const labels = result.rows.map((r) => r.name);
+      const currentData = result.rows.map((r) => Number(r.currentPct.toFixed(2)));
+      const targetData = result.rows.map((r) => Number(r.targetPct.toFixed(2)));
+      const postData = result.rows.map((r) => Number(r.postPct.toFixed(2)));
+
+      if (comparisonChart) comparisonChart.destroy();
+
+      comparisonChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Current %',
+              data: currentData,
+              backgroundColor: palette.currentBar,
+              borderRadius: 4
+            },
+            {
+              label: 'Target %',
+              data: targetData,
+              backgroundColor: palette.targetBar,
+              borderRadius: 4
+            },
+            {
+              label: 'Post-Rebalance %',
+              data: postData,
+              backgroundColor: palette.postBar,
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => `${context.dataset.label}: ${Number(context.raw).toFixed(2)}%`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: palette.textMuted,
+                maxRotation: 25,
+                autoSkip: false,
+                font: { family: 'Work Sans', size: 11 }
+              },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              suggestedMax: Math.min(100, Math.max(10, Math.ceil(Math.max(...currentData, ...targetData, ...postData, 10) / 10) * 10)),
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => `${val}%`
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTargetChart(result) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('targetChart').getContext('2d');
+      const positiveRows = result.rows.filter((r) => r.targetPct > 0);
+      const hasData = positiveRows.length > 0;
+
+      const labels = hasData ? positiveRows.map((r) => r.name) : ['No Target Allocation'];
+      const data = hasData ? positiveRows.map((r) => r.targetPct) : [1];
+      const colors = hasData
+        ? positiveRows.map((r) => palette.series[r.index % palette.series.length])
+        : [palette.grid];
+
+      if (targetChart) targetChart.destroy();
+
+      targetChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data,
+            backgroundColor: colors,
+            borderColor: palette.cardBg,
+            borderWidth: 2,
+            hoverOffset: hasData ? 8 : 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          cutout: '60%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 12,
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  if (!hasData) return 'Enter target percentages above 0%';
+                  const row = positiveRows[context.dataIndex];
+                  return `${row.name}: ${row.targetPct.toFixed(1)}% (${formatCurrency(row.targetVal)})`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChartColors() {
+      if (!lastResult) return;
+      const palette = getThemePalette();
+
+      if (comparisonChart) {
+        comparisonChart.data.datasets[0].backgroundColor = palette.currentBar;
+        comparisonChart.data.datasets[1].backgroundColor = palette.targetBar;
+        comparisonChart.data.datasets[2].backgroundColor = palette.postBar;
+        comparisonChart.options.scales.x.ticks.color = palette.textMuted;
+        comparisonChart.options.scales.y.ticks.color = palette.textMuted;
+        comparisonChart.options.scales.y.grid.color = palette.grid;
+        comparisonChart.options.plugins.legend.labels.color = palette.textSecondary;
+        comparisonChart.update();
+      }
+
+      if (targetChart) {
+        const positiveRows = lastResult.rows.filter((r) => r.targetPct > 0);
+        const colors = positiveRows.length > 0
+          ? positiveRows.map((r) => palette.series[r.index % palette.series.length])
+          : [palette.grid];
+        targetChart.data.datasets[0].backgroundColor = colors;
+        targetChart.data.datasets[0].borderColor = palette.cardBg;
+        targetChart.options.plugins.legend.labels.color = palette.textSecondary;
+        targetChart.update();
+      }
+    }
+
+    function renderActionTable(result) {
+      const wrap = document.getElementById('actionTableWrap');
+      const totalCurrentPct = result.currentTotal > 0 ? 100 : 0;
+      const totalPostPct = result.postTotal > 0 ? (result.postTotal / Math.max(result.newTotal, 1)) * 100 : 0;
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Current ₹</th>
+              <th>Current %</th>
+              <th>Target %</th>
+              <th>Drift %</th>
+              <th>Action (Buy/Sell ₹)</th>
+              <th>New ₹</th>
+              <th>New %</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      result.rows.forEach((r) => {
+        const color = getAssetColor(r.index);
+        const isBuy = r.action > 0.5;
+        const isSell = r.action < -0.5;
+        const actionClass = isBuy ? 'col-buy' : (isSell ? 'col-sell' : 'col-hold');
+        const actionText = isBuy
+          ? `Buy ${formatCurrency(r.action)}`
+          : (isSell
+            ? `Sell ${formatCurrency(Math.abs(r.action))}`
+            : (result.mode === 'cash-only' && r.driftPct > 0.1 ? 'Hold ₹0 (No Sell)' : 'Hold ₹0'));
+        const driftClass = result.currentTotal > 0
+          ? (r.outOfTolerance ? (r.driftPct > 0 ? 'col-sell' : 'drift-neg') : '')
+          : '';
+        const rowClass = r.outOfTolerance ? ' class="rebalance-row"' : '';
+
+        html += `
+          <tr${rowClass}>
+            <td class="col-asset">
+              <span class="table-asset-label">
+                <span class="color-dot" style="background:${color};"></span>
+                <span>${escapeText(r.name)}</span>
+              </span>
+            </td>
+            <td>${formatCurrency(r.currentVal)}</td>
+            <td>${result.currentTotal > 0 ? r.currentPct.toFixed(1) + '%' : '0.0%'}</td>
+            <td>${r.targetPct.toFixed(1)}%</td>
+            <td class="${driftClass}">${result.currentTotal > 0 ? formatSignedPct(r.driftPct, 1) : '—'}</td>
+            <td class="${actionClass}">${actionText}</td>
+            <td class="col-total">${formatCurrency(r.postVal)}</td>
+            <td>${result.newTotal > 0 ? r.postPct.toFixed(1) + '%' : '0.0%'}</td>
+            <td><span class="status-pill ${r.statusKind}">${r.statusText}</span></td>
+          </tr>
+        `;
+      });
+
+      html += `
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>Total / Net</td>
+              <td>${formatCurrency(result.currentTotal)}</td>
+              <td>${totalCurrentPct.toFixed(1)}%</td>
+              <td>${result.targetSum.toFixed(result.targetSum % 1 === 0 ? 1 : 2)}%</td>
+              <td>${result.currentTotal > 0 ? `Max ±${result.maxDriftBefore.toFixed(1)}%` : '—'}</td>
+              <td>${result.isValidTargetSum ? formatSignedCurrency(result.netActionSum) : 'Check %'}</td>
+              <td>${formatCurrency(result.postTotal)}</td>
+              <td>${result.newTotal > 0 ? totalPostPct.toFixed(1) + '%' : '0.0%'}</td>
+              <td>${result.mode === 'cash-only' ? 'Zero Sells' : 'Buy &amp; Sell'}</td>
+            </tr>
+          </tfoot>
+        </table>
+      `;
+      wrap.innerHTML = html;
+    }
+
+    function exportCSV() {
+      if (!lastResult || !lastResult.rows.length) return;
+      const headers = [
+        'Asset',
+        'Current Value (INR)',
+        'Current %',
+        'Target %',
+        'Drift %',
+        'Action Type',
+        'Action Amount (INR)',
+        'New Value (INR)',
+        'New %',
+        'Post Drift %',
+        'Status'
+      ];
+      const csvRows = [headers.join(',')];
+      lastResult.rows.forEach((r) => {
+        const actionType = r.action > 0.5 ? 'Buy' : (r.action < -0.5 ? 'Sell' : 'Hold');
+        const safeName = `"${String(r.name).replace(/"/g, '""')}"`;
+        csvRows.push([
+          safeName,
+          Math.round(r.currentVal),
+          r.currentPct.toFixed(2),
+          r.targetPct.toFixed(2),
+          r.driftPct.toFixed(2),
+          actionType,
+          Math.round(r.action),
+          Math.round(r.postVal),
+          r.postPct.toFixed(2),
+          r.postDriftPct.toFixed(2),
+          `"${r.statusText}"`
+        ].join(','));
+      });
+
+      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `sd-wealth-portfolio-rebalance-${lastResult.mode}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function calculate() {
+      const freshCash = parseNonNegativeInput(freshCashEl, DEFAULTS.freshCash);
+      const driftThreshold = parseNonNegativeInput(driftThresholdEl, DEFAULTS.driftThreshold);
+      const result = computeRebalance({
+        assetList: assets,
+        freshCash,
+        mode: currentMode,
+        driftThreshold
+      });
+      lastResult = result;
+
+      updateEditorReadouts(result);
+      renderKPIs(result);
+      renderStatus(result);
+      renderComparisonChart(result);
+      renderTargetChart(result);
+      renderActionTable(result);
+    }
+
+    function handleNormalize() {
+      assets = normalizeTargets(assets);
+      setPresetActive('');
+      renderEditorRows();
+      calculate();
+    }
+
+    function resetDefaults() {
+      assets = DEFAULT_ASSETS.map((a) => ({ ...a }));
+      nextAssetId = 6;
+      setPresetActive('all-weather');
+      setFreshCashValue(DEFAULTS.freshCash);
+      driftThresholdEl.value = String(DEFAULTS.driftThreshold);
+      driftThresholdRangeEl.value = String(DEFAULTS.driftThreshold);
+      updateSliderProgress(driftThresholdRangeEl);
+      driftThresholdValueEl.textContent = formatThresholdLabel(DEFAULTS.driftThreshold);
+      renderEditorRows();
+      setMode(DEFAULTS.mode);
+    }
+
+    modeSellBuyBtn.addEventListener('click', () => setMode('sell-buy'));
+    modeCashOnlyBtn.addEventListener('click', () => setMode('cash-only'));
+
+    freshCashEl.addEventListener('input', () => {
+      const num = parseNonNegativeInput(freshCashEl, 0);
+      const rMin = Number(freshCashRangeEl.min);
+      const rMax = Number(freshCashRangeEl.max);
+      freshCashRangeEl.value = String(Math.min(rMax, Math.max(rMin, num)));
+      updateSliderProgress(freshCashRangeEl);
+      freshCashValueEl.textContent = formatCashLabel(num);
+      calculate();
+    });
+
+    freshCashRangeEl.addEventListener('input', () => {
+      const num = Number(freshCashRangeEl.value) || 0;
+      freshCashEl.value = String(num);
+      updateSliderProgress(freshCashRangeEl);
+      freshCashValueEl.textContent = formatCashLabel(num);
+      calculate();
+    });
+
+    document.querySelectorAll('.quick-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        setFreshCashValue(Number(chip.dataset.cash) || 0);
+        calculate();
+      });
+    });
+
+    driftThresholdEl.addEventListener('input', () => {
+      const num = parseNonNegativeInput(driftThresholdEl, DEFAULTS.driftThreshold);
+      const rMin = Number(driftThresholdRangeEl.min);
+      const rMax = Number(driftThresholdRangeEl.max);
+      driftThresholdRangeEl.value = String(Math.min(rMax, Math.max(rMin, num)));
+      updateSliderProgress(driftThresholdRangeEl);
+      driftThresholdValueEl.textContent = formatThresholdLabel(num);
+      calculate();
+    });
+
+    driftThresholdRangeEl.addEventListener('input', () => {
+      const num = Number(driftThresholdRangeEl.value) || DEFAULTS.driftThreshold;
+      driftThresholdEl.value = String(num);
+      updateSliderProgress(driftThresholdRangeEl);
+      driftThresholdValueEl.textContent = formatThresholdLabel(num);
+      calculate();
+    });
+
+    presetRowEl.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+
+    document.getElementById('addAssetBtn').addEventListener('click', () => {
+      assets.push({
+        id: nextAssetId++,
+        name: `Asset ${assets.length + 1}`,
+        currentVal: 0,
+        targetPct: 0
+      });
+      setPresetActive('');
+      renderEditorRows();
+      calculate();
+      const inputs = editorBodyEl.querySelectorAll('input[data-field="name"]');
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    });
+
+    normalizeBtnEl.addEventListener('click', handleNormalize);
+    normalizeHeaderBtnEl.addEventListener('click', handleNormalize);
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+    document.getElementById('resetBtn').addEventListener('click', resetDefaults);
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+
+    updateSliderProgress(freshCashRangeEl);
+    updateSliderProgress(driftThresholdRangeEl);
+    freshCashValueEl.textContent = formatCashLabel(DEFAULTS.freshCash);
+    driftThresholdValueEl.textContent = formatThresholdLabel(DEFAULTS.driftThreshold);
+    renderEditorRows();
+    calculate();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (comparisonChart) comparisonChart.update('none');
+        if (targetChart) targetChart.update('none');
+      });
+    }
+  </script>
+</body>
+</html>
