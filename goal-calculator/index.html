@@ -361,6 +361,226 @@
             margin: 0 0 20px;
         }
 
+        /* ===================== GOAL PRESETS & INFLATION ===================== */
+        .goal-presets-bar {
+            margin-bottom: 22px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: var(--bg-hover);
+            border: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .presets-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .presets-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+        }
+
+        .presets-note {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .preset-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .preset-chip {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+            padding: 7px 12px;
+            border-radius: 9px;
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s, color 0.2s, box-shadow 0.2s;
+            font-family: 'Work Sans', sans-serif;
+            text-align: left;
+        }
+
+        .preset-chip:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .preset-chip:focus-visible {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .preset-chip-title {
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .preset-chip-meta {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.2;
+        }
+
+        .preset-chip:hover .preset-chip-meta {
+            color: var(--accent);
+        }
+
+        .preset-chip.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            box-shadow: 0 2px 10px var(--accent-glow);
+        }
+
+        .preset-chip.active .preset-chip-meta {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .inflation-controls-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .inflation-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .inflation-toggle input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+            pointer-events: none;
+        }
+
+        .inflation-switch {
+            position: relative;
+            width: 36px;
+            height: 20px;
+            border-radius: 999px;
+            background: var(--slider-track);
+            border: 1px solid var(--input-border);
+            transition: background 0.2s, border-color 0.2s;
+            flex-shrink: 0;
+        }
+
+        .inflation-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--text-secondary);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .inflation-toggle input[type="checkbox"]:checked + .inflation-switch {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .inflation-toggle input[type="checkbox"]:checked + .inflation-switch::after {
+            transform: translateX(16px);
+            background: #fff;
+        }
+
+        .inflation-toggle input[type="checkbox"]:focus-visible + .inflation-switch {
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .inflation-rate-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            transition: opacity 0.2s;
+        }
+
+        .inflation-rate-group.is-disabled {
+            opacity: 0.55;
+        }
+
+        .inflation-rate-group input[type="number"] {
+            width: 78px;
+            padding: 6px 8px;
+            border-radius: 8px;
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--input-text);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            font-weight: 500;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            -moz-appearance: textfield;
+        }
+
+        .inflation-rate-group input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .inflation-rate-group input[type="number"]:disabled {
+            cursor: not-allowed;
+        }
+
+        .inflation-rate-group input[type="number"]::-webkit-outer-spin-button,
+        .inflation-rate-group input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .inflation-readout {
+            margin-left: auto;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: var(--badge-bg);
+            border: 1px solid var(--accent);
+            color: var(--badge-text);
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+
+        .inflation-readout[hidden] {
+            display: none;
+        }
+
         /* ===================== INPUTS GRID ===================== */
         .inputs-grid {
             display: grid;
@@ -870,6 +1090,20 @@
                 border-radius: 14px;
             }
 
+            .goal-presets-bar {
+                padding: 12px;
+                margin-bottom: 18px;
+            }
+            .preset-chip {
+                flex: 1 1 calc(50% - 4px);
+                min-width: 132px;
+            }
+            .inflation-readout {
+                margin-left: 0;
+                width: 100%;
+                border-radius: 8px;
+            }
+
             .inputs-grid {
                 grid-template-columns: 1fr;
                 gap: 14px;
@@ -1013,12 +1247,54 @@
                 <div class="calculator-card" id="calculatorCard">
                     <h2 class="card-title">Goal Based Calculator</h2>
 
+                    <!-- ========== GOAL PRESETS & INFLATION ========== -->
+                    <div class="goal-presets-bar" id="goalPresetsBar">
+                        <div class="presets-header">
+                            <span class="presets-label">Goal Presets</span>
+                            <span class="presets-note">Click a preset to fill today's cost, horizon, inflation &amp; return (starts at ₹0 current savings)</span>
+                        </div>
+                        <div class="preset-chips" id="presetChips" role="group" aria-label="Goal presets">
+                            <button type="button" class="preset-chip" data-preset="education" title="₹25,00,000 today · 12 yrs · 10.0% inflation · 12% return">
+                                <span class="preset-chip-title">Child Education</span>
+                                <span class="preset-chip-meta">₹25L · 12 yrs · 10% infl</span>
+                            </button>
+                            <button type="button" class="preset-chip" data-preset="marriage" title="₹20,00,000 today · 18 yrs · 8.0% inflation · 11% return">
+                                <span class="preset-chip-title">Child Marriage</span>
+                                <span class="preset-chip-meta">₹20L · 18 yrs · 8% infl</span>
+                            </button>
+                            <button type="button" class="preset-chip" data-preset="home" title="₹20,00,000 today · 5 yrs · 7.0% inflation · 8.5% return">
+                                <span class="preset-chip-title">Home Down Payment</span>
+                                <span class="preset-chip-meta">₹20L · 5 yrs · 7% infl</span>
+                            </button>
+                            <button type="button" class="preset-chip" data-preset="travel" title="₹5,00,000 today · 3 yrs · 6.0% inflation · 8% return">
+                                <span class="preset-chip-title">International Travel</span>
+                                <span class="preset-chip-meta">₹5L · 3 yrs · 6% infl</span>
+                            </button>
+                            <button type="button" class="preset-chip" data-preset="medical" title="₹10,00,000 today · 10 yrs · 12.0% inflation · 9% return">
+                                <span class="preset-chip-title">Medical Buffer</span>
+                                <span class="preset-chip-meta">₹10L · 10 yrs · 12% infl</span>
+                            </button>
+                        </div>
+                        <div class="inflation-controls-row">
+                            <label class="inflation-toggle" for="adjustInflation">
+                                <input type="checkbox" id="adjustInflation" />
+                                <span class="inflation-switch" aria-hidden="true"></span>
+                                <span>Adjust Goal for Inflation</span>
+                            </label>
+                            <div class="inflation-rate-group is-disabled" id="inflationRateGroup">
+                                <label for="goalInflation">Expected Goal Inflation (%)</label>
+                                <input type="number" id="goalInflation" value="6.0" step="0.5" min="0" max="25" disabled />
+                            </div>
+                            <div class="inflation-readout" id="inflationReadout" hidden aria-live="polite"></div>
+                        </div>
+                    </div>
+
                     <!-- ========== INPUTS ========== -->
                     <div class="inputs-grid" id="inputsGrid">
                         <!-- Goal Amount -->
                         <div class="param-group">
                             <div class="param-label">
-                                <span>Goal Amount</span>
+                                <span id="goalAmountLabelText">Goal Amount</span>
                                 <span class="param-value currency" id="goalAmountDisplay">₹5.00 Cr</span>
                             </div>
                             <div class="param-input-row">
@@ -1166,6 +1442,9 @@
 
     <!-- ==================== MAIN APP ==================== -->
     <script>
+        document.querySelectorAll('input[type="number"]').forEach(function(el) {
+            el.dataset.amountWordsReady = 'true';
+        });
         initSharedClock();
         (function() {
             'use strict';
@@ -1301,7 +1580,6 @@
                         r = Math.floor(r / 100);
                     }
                     groups.reverse();
-                    groups[groups.length - 1] = parseInt(groups[groups.length - 1]).toString();
                     // If first group has leading zero, remove it
                     if (groups[0].length > 1 && groups[0].startsWith('0')) {
                         groups[0] = groups[0].replace(/^0+/, '');
@@ -1354,6 +1632,20 @@
             const calcBtn = document.getElementById('calculateBtn');
             const autoSIPBtn = document.getElementById('autoSIPBtn');
             const resetBtn = document.getElementById('resetBtn');
+            const inflationToggle = document.getElementById('adjustInflation');
+            const inflationInput = document.getElementById('goalInflation');
+            const inflationRateGroup = document.getElementById('inflationRateGroup');
+            const inflationReadout = document.getElementById('inflationReadout');
+            const goalAmountLabelText = document.getElementById('goalAmountLabelText');
+            const presetChipBtns = document.querySelectorAll('#presetChips .preset-chip');
+
+            const GOAL_PRESETS = {
+                education: { label: 'Child Education', amount: 2500000, years: 12, inflation: 10.0, returnPct: 12 },
+                marriage: { label: 'Child Marriage', amount: 2000000, years: 18, inflation: 8.0, returnPct: 11 },
+                home: { label: 'Home Down Payment', amount: 2000000, years: 5, inflation: 7.0, returnPct: 8.5 },
+                travel: { label: 'International Travel', amount: 500000, years: 3, inflation: 6.0, returnPct: 8 },
+                medical: { label: 'Medical Buffer', amount: 1000000, years: 10, inflation: 12.0, returnPct: 9 },
+            };
 
             let currentView = 'yearly'; // 'yearly' | 'monthly'
             let chartInstance = null;
@@ -1445,12 +1737,26 @@
             // 6. CALCULATOR LOGIC
             // --------------------------------------------------------------
             function getValues() {
+                const baseGoal = parseFloat(inputs.goalAmount.value) || 0;
+                const years = parseFloat(inputs.timeHorizon.value) || 1;
+                const current = parseFloat(inputs.currentSavings.value) || 0;
+                const returnPct = parseFloat(inputs.expectedReturn.value) || 0;
+                const sip = parseFloat(inputs.monthlySIP.value) || 0;
+                const inflationEnabled = Boolean(inflationToggle && inflationToggle.checked);
+                const rawInflation = parseFloat(inflationInput ? inflationInput.value : 0);
+                const inflationPct = Number.isFinite(rawInflation) && rawInflation >= 0 ? rawInflation : 0;
+                const effectiveGoal = inflationEnabled
+                    ? Math.round(baseGoal * Math.pow(1 + inflationPct / 100, years))
+                    : baseGoal;
                 return {
-                    goal: parseFloat(inputs.goalAmount.value) || 0,
-                    years: parseFloat(inputs.timeHorizon.value) || 1,
-                    current: parseFloat(inputs.currentSavings.value) || 0,
-                    returnPct: parseFloat(inputs.expectedReturn.value) || 0,
-                    sip: parseFloat(inputs.monthlySIP.value) || 0,
+                    goal: effectiveGoal,
+                    baseGoal: baseGoal,
+                    inflationEnabled: inflationEnabled,
+                    inflationPct: inflationPct,
+                    years: years,
+                    current: current,
+                    returnPct: returnPct,
+                    sip: sip,
                 };
             }
 
@@ -1635,7 +1941,7 @@
                             tension: 0.3,
                             fill: true,
                         }, {
-                            label: 'Goal',
+                            label: (inflationToggle && inflationToggle.checked) ? 'Inflation-Adjusted Goal' : 'Goal',
                             data: goalValues,
                             borderColor: colors.goalLine,
                             backgroundColor: colors.goalLine + '30',
@@ -1765,11 +2071,96 @@
             }
 
             // --------------------------------------------------------------
-            // 9. MAIN UPDATE
+            // 9. PRESETS, INFLATION UI & MAIN UPDATE
             // --------------------------------------------------------------
+            function clearActivePreset() {
+                presetChipBtns.forEach(btn => {
+                    btn.classList.remove('active');
+                    btn.setAttribute('aria-pressed', 'false');
+                });
+            }
+
+            function syncInflationUI(vals) {
+                const enabled = Boolean(vals.inflationEnabled);
+                if (inflationInput) {
+                    inflationInput.disabled = !enabled;
+                }
+                if (inflationRateGroup) {
+                    inflationRateGroup.classList.toggle('is-disabled', !enabled);
+                }
+                if (goalAmountLabelText) {
+                    goalAmountLabelText.textContent = enabled ? "Goal Amount (Today's Cost)" : 'Goal Amount';
+                }
+                if (inflationReadout) {
+                    if (enabled) {
+                        inflationReadout.hidden = false;
+                        inflationReadout.textContent = `Today: ${formatIndianCurrency(vals.baseGoal)} → Future Target: ${formatIndianCurrency(vals.goal)} (at ${vals.inflationPct.toFixed(1)}% inflation)`;
+                    } else {
+                        inflationReadout.hidden = true;
+                        inflationReadout.textContent = '';
+                    }
+                }
+            }
+
+            function syncAutoSIPToValues(vals) {
+                const reqSIP = computeRequiredSIP(vals.goal, vals.years, vals.current, vals.returnPct);
+                const roundedSIP = Math.max(0, Math.round(reqSIP / 1000) * 1000);
+                inputs.monthlySIP.value = roundedSIP;
+                inputs.monthlySIPRange.value = roundedSIP;
+                displays.monthlySIPDisplay.textContent = currencyDisplay(roundedSIP);
+                displays.monthlySIPCompact.textContent = currencyDisplay(roundedSIP);
+            }
+
+            function applyPreset(presetKey) {
+                const preset = GOAL_PRESETS[presetKey];
+                if (!preset) return;
+
+                inputs.goalAmount.value = preset.amount;
+                inputs.goalAmountRange.value = preset.amount;
+                displays.goalAmountDisplay.textContent = currencyDisplay(preset.amount);
+                displays.goalAmountCompact.textContent = currencyDisplay(preset.amount);
+
+                inputs.timeHorizon.value = preset.years;
+                inputs.timeHorizonRange.value = preset.years;
+                displays.timeHorizonDisplay.textContent = yearsDisplay(preset.years);
+                displays.timeHorizonCompact.textContent = yearsDisplay(preset.years);
+
+                inputs.currentSavings.value = 0;
+                inputs.currentSavingsRange.value = 0;
+                displays.currentSavingsDisplay.textContent = currencyDisplay(0);
+                displays.currentSavingsCompact.textContent = currencyDisplay(0);
+
+                inputs.expectedReturn.value = preset.returnPct;
+                inputs.expectedReturnRange.value = preset.returnPct;
+                displays.expectedReturnDisplay.textContent = percentDisplay(preset.returnPct);
+                displays.expectedReturnCompact.textContent = percentDisplay(preset.returnPct);
+
+                if (inflationToggle) {
+                    inflationToggle.checked = true;
+                }
+                if (inflationInput) {
+                    inflationInput.disabled = false;
+                    inflationInput.value = preset.inflation.toFixed(1);
+                }
+
+                clearActivePreset();
+                presetChipBtns.forEach(btn => {
+                    if (btn.dataset.preset === presetKey) {
+                        btn.classList.add('active');
+                        btn.setAttribute('aria-pressed', 'true');
+                    }
+                });
+
+                window._userEditedSIP = false;
+                syncAutoSIPToValues(getValues());
+                updateCalculator();
+            }
+
             function updateCalculator() {
                 const vals = getValues();
                 const { goal, years, current, returnPct, sip } = vals;
+
+                syncInflationUI(vals);
 
                 // Compute required SIP
                 const reqSIP = computeRequiredSIP(goal, years, current, returnPct);
@@ -1822,6 +2213,38 @@
             // --------------------------------------------------------------
             // 11. EVENT LISTENERS
             // --------------------------------------------------------------
+            // Preset chips
+            presetChipBtns.forEach(btn => {
+                btn.setAttribute('aria-pressed', 'false');
+                btn.addEventListener('click', function() {
+                    applyPreset(this.dataset.preset);
+                });
+            });
+
+            // Inflation toggle & rate input
+            if (inflationToggle) {
+                inflationToggle.addEventListener('change', function() {
+                    clearActivePreset();
+                    if (inflationInput) {
+                        inflationInput.disabled = !this.checked;
+                    }
+                    if (!window._userEditedSIP) {
+                        syncAutoSIPToValues(getValues());
+                    }
+                    updateCalculator();
+                });
+            }
+
+            if (inflationInput) {
+                inflationInput.addEventListener('input', function() {
+                    clearActivePreset();
+                    if (!window._userEditedSIP) {
+                        syncAutoSIPToValues(getValues());
+                    }
+                    updateCalculator();
+                });
+            }
+
             // All inputs trigger update
             const allInputs = [
                 inputs.goalAmount, inputs.goalAmountRange,
@@ -1831,11 +2254,20 @@
                 inputs.monthlySIP, inputs.monthlySIPRange,
             ];
 
+            const presetBoundInputs = new Set([
+                inputs.goalAmount, inputs.goalAmountRange,
+                inputs.timeHorizon, inputs.timeHorizonRange,
+                inputs.expectedReturn, inputs.expectedReturnRange,
+            ]);
+
             allInputs.forEach(el => {
                 el.addEventListener('input', function() {
                     // If SIP input changes, mark user edit
                     if (this === inputs.monthlySIP || this === inputs.monthlySIPRange) {
                         window._userEditedSIP = true;
+                    }
+                    if (presetBoundInputs.has(this)) {
+                        clearActivePreset();
                     }
                     updateCalculator();
                 });
@@ -1883,15 +2315,26 @@
                 inputs.monthlySIP.value = defaults.monthlySIP;
                 inputs.monthlySIPRange.value = defaults.monthlySIP;
 
+                if (inflationToggle) {
+                    inflationToggle.checked = false;
+                }
+                if (inflationInput) {
+                    inflationInput.value = '6.0';
+                    inflationInput.disabled = true;
+                }
+                clearActivePreset();
+
                 // Update displays
                 displays.goalAmountDisplay.textContent = currencyDisplay(defaults.goalAmount);
-                displays.goalAmountCompact.textContent = formatIndianCompactWords(defaults.goalAmount);
+                displays.goalAmountCompact.textContent = currencyDisplay(defaults.goalAmount);
                 displays.timeHorizonDisplay.textContent = yearsDisplay(defaults.timeHorizon);
+                displays.timeHorizonCompact.textContent = yearsDisplay(defaults.timeHorizon);
                 displays.currentSavingsDisplay.textContent = currencyDisplay(defaults.currentSavings);
-                displays.currentSavingsCompact.textContent = formatIndianCompactWords(defaults.currentSavings);
+                displays.currentSavingsCompact.textContent = currencyDisplay(defaults.currentSavings);
                 displays.expectedReturnDisplay.textContent = percentDisplay(defaults.expectedReturn);
+                displays.expectedReturnCompact.textContent = percentDisplay(defaults.expectedReturn);
                 displays.monthlySIPDisplay.textContent = currencyDisplay(defaults.monthlySIP);
-                displays.monthlySIPCompact.textContent = formatIndianCompactWords(defaults.monthlySIP);
+                displays.monthlySIPCompact.textContent = currencyDisplay(defaults.monthlySIP);
 
                 window._userEditedSIP = false;
                 updateCalculator();
@@ -1926,6 +2369,8 @@
                 getValues: getValues,
                 computeRequiredSIP: computeRequiredSIP,
                 computeRequiredLumpsum: computeRequiredLumpsum,
+                applyPreset: applyPreset,
+                presets: GOAL_PRESETS,
             };
 
         })();
