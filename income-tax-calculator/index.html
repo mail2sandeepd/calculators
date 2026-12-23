@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Income Tax Calculator (FY 2026–27) · SD Wealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin></script>
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --bg-input: rgba(255, 255, 255, 0.05);
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --text-primary: #F9FAFB;
+      --text-secondary: #D1D5DB;
+      --text-muted: #9CA3AF;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-light: rgba(255, 255, 255, 0.06);
+      --accent: #10B981;
+      --accent-dark: #047857;
+      --accent-glow: rgba(16, 185, 129, 0.3);
+      --accent-secondary: #06D6A0;
+      --neutral: #9CA3AF;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --body-gradient: radial-gradient(ellipse at 20% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+      --new-color: #10B981;
+      --old-color: #06B6D4;
+      --surcharge-color: #F59E0B;
+      --cess-color: #9CA3AF;
+      --winner-bg: rgba(16, 185, 129, 0.14);
+      --winner-border: rgba(16, 185, 129, 0.45);
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #FCD34D;
+    }
+
+    body.light {
+      --bg-primary: #ffffff;
+      --bg-secondary: #F9FAFB;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-input: rgba(0, 0, 0, 0.04);
+      --bg-hover: rgba(17, 24, 39, 0.04);
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --border: rgba(17, 24, 39, 0.1);
+      --border-light: rgba(17, 24, 39, 0.06);
+      --accent: #064E3B;
+      --accent-dark: #047857;
+      --accent-glow: rgba(6, 78, 59, 0.15);
+      --accent-secondary: #10B981;
+      --chart-grid: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --body-gradient: none;
+      --new-color: #064E3B;
+      --old-color: #0D9488;
+      --surcharge-color: #D97706;
+      --cess-color: #6B7280;
+      --winner-bg: rgba(6, 78, 59, 0.09);
+      --winner-border: rgba(6, 78, 59, 0.35);
+      --warn-bg: rgba(217, 119, 6, 0.09);
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400E;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      background-image: var(--body-gradient);
+      color: var(--text-primary);
+      font-family: 'Work Sans', sans-serif;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .logo-link { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; flex: 1 1 auto; min-width: 0; }
+    .icon-square { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--accent); border-radius: 12px; color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 15px var(--accent-glow); transition: all 0.3s; }
+    .icon-square svg { width: 24px; height: 24px; }
+    .logo-link:hover .icon-square { background: var(--accent); color: #fff; box-shadow: 0 0 20px var(--accent-glow); }
+    .wordmark { font-weight: 600; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-actions, .action-left, .action-right { display: flex; align-items: center; gap: 12px; }
+    .header-actions { flex-shrink: 0; }
+    .home-btn, .theme-toggle, .hamburger-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; text-decoration: none; transition: all 0.3s; }
+    .home-btn svg, .theme-toggle svg, .hamburger-btn svg { width: 20px; height: 20px; }
+    .home-btn:hover, .theme-toggle:hover, .hamburger-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .hamburger-btn { display: none; }
+
+    .layout { max-width: 1440px; margin: 0 auto; padding: 24px 32px; display: flex; gap: 32px; align-items: flex-start; }
+    #shared-sidebar { flex: 0 0 240px; position: sticky; top: 90px; align-self: flex-start; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-link { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+    .sidebar-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link.active { border-color: var(--accent); color: #fff; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link .sidebar-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent); }
+    .sidebar-link .sidebar-icon svg { width: 16px; height: 16px; }
+    .sidebar-link.active .sidebar-icon { color: #fff; }
+    .sidebar-home { font-weight: 600; text-align: center; }
+
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 30; }
+    .drawer-overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; left: -80%; width: 80%; max-width: 300px; height: 100vh; padding: 24px; overflow-y: auto; background: var(--bg-primary); border-right: 1px solid var(--border); z-index: 40; transition: left 0.3s ease; }
+    .drawer.open { left: 0; }
+    .drawer-close { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+    .drawer-close svg { width: 18px; height: 18px; }
+    .drawer .sidebar-link { margin-bottom: 8px; }
+
+    .main-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+    .card { border: 1px solid var(--border); border-radius: 16px; padding: 28px; background: var(--bg-card); backdrop-filter: blur(16px); box-shadow: var(--shadow-card); transition: background 0.3s, border-color 0.3s; }
+    .card h2 { font: 700 28px 'Cormorant Garamond', serif; margin-bottom: 6px; color: var(--text-primary); }
+    .card-description { color: var(--text-secondary); font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
+    .rule-note { margin: 0 0 24px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg-hover); color: var(--text-secondary); font-size: 12.5px; line-height: 1.55; }
+    .rule-note strong { color: var(--text-primary); }
+
+    .input-section-title {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-light);
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .input-section-title:first-child { margin-top: 0; }
+    .section-title-note {
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      color: var(--text-muted);
+    }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 16px 20px; }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    .field-half { grid-column: span 2; }
+    .field label {
+      color: var(--text-secondary);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .label-text { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+    .regime-tag {
+      font: 500 9.5px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: var(--bg-input);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .regime-tag.both-regimes {
+      border-color: var(--winner-border);
+      background: var(--winner-bg);
+      color: var(--accent);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .seg-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font: 500 13px 'Work Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .seg-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .seg-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .seg-btn.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .field-slider-row input[type=number] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font: 500 14px 'IBM Plex Mono', monospace;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field-slider-row input[type=number]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .slider-value { min-height: 16px; color: var(--text-muted); font: 500 12px 'IBM Plex Mono', monospace; }
+    .slider-value.capped { color: var(--warn-text); }
+    .field-hint { color: var(--text-muted); font-size: 11px; line-height: 1.35; }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-light);
+    }
+    .preset-label {
+      font: 500 11px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .preset-chip {
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font: 500 11.5px 'IBM Plex Mono', monospace;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+    .btn { padding: 11px 20px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font: 600 13.5px 'Work Sans', sans-serif; letter-spacing: 0.02em; cursor: pointer; transition: all 0.25s; }
+    .btn:hover { background: var(--accent-dark); box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-outline { background: transparent; color: var(--accent); }
+    .btn-outline:hover { background: var(--accent); color: #fff; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
+
+    .status {
+      margin-top: 22px;
+      padding: 15px 18px;
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      background: var(--accent-glow);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .status strong { color: var(--accent); }
+    .status.status-tie {
+      border-color: var(--border);
+      background: var(--bg-hover);
+    }
+    .status.status-tie strong { color: var(--text-primary); }
+    .status-note { margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .result-item {
+      padding: 16px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .result-item.highlight { border-color: var(--accent); background: var(--accent-glow); }
+    .result-label { color: var(--text-muted); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .result-value { color: var(--accent); font: 600 19px 'IBM Plex Mono', monospace; word-break: break-word; font-variant-numeric: tabular-nums; }
+    .result-value.value-new { color: var(--new-color); }
+    .result-value.value-old { color: var(--old-color); }
+    .result-value.value-neutral { color: var(--text-primary); }
+    .result-sub { color: var(--text-muted); font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; line-height: 1.35; }
+    .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+    .swatch-new { background: var(--new-color); }
+    .swatch-old { background: var(--old-color); }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .chart-card h3 {
+      font: 700 20px 'Cormorant Garamond', serif;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+    .chart-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+    .chart-canvas-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .table-container { margin-top: 26px; }
+    .table-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .table-header-row h3 {
+      font: 700 22px 'Cormorant Garamond', serif;
+      color: var(--text-primary);
+    }
+    .table-header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      min-width: 560px;
+    }
+    .table-wrap thead th {
+      background: var(--bg-secondary);
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .table-wrap thead th:first-child,
+    .table-wrap tbody td:first-child {
+      text-align: left;
+      font-family: 'Work Sans', sans-serif;
+    }
+    .table-wrap tbody td {
+      text-align: right;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .table-wrap tbody tr:last-child td { border-bottom: none; }
+    .table-wrap tbody tr:hover td { background: var(--bg-hover); }
+    .table-wrap tbody tr.row-subtotal td {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .table-wrap tbody tr.row-total td {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 13.5px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .table-wrap tbody td.cell-winner {
+      background: var(--winner-bg);
+      color: var(--accent);
+    }
+    .table-wrap tbody td.cell-deduction {
+      color: var(--accent);
+    }
+    .table-wrap tbody td.cell-relief {
+      color: var(--warn-text);
+    }
+    .win-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font: 600 9.5px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--winner-bg);
+      border: 1px solid var(--winner-border);
+      color: var(--accent);
+      vertical-align: middle;
+    }
+
+    .slab-tabs {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .slab-summary {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px 18px;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      background: var(--bg-hover);
+      font: 500 12px 'IBM Plex Mono', monospace;
+      color: var(--text-secondary);
+    }
+    .slab-summary strong { color: var(--text-primary); }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 980px) {
+      .charts-grid { grid-template-columns: 1fr; }
+      .field-half { grid-column: 1 / -1; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 16px; flex-direction: column; align-items: stretch; gap: 12px; }
+      .logo-link { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .action-left { order: 0; }
+      .action-right { order: 1; }
+      .hamburger-btn { display: flex; }
+      .layout { flex-direction: column; padding: 16px; gap: 16px; }
+      #shared-sidebar { display: none; }
+      .main-content { width: 100%; }
+      .card { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
+      .chart-canvas-wrap { height: 260px; }
+      .wordmark { white-space: normal; text-align: center; }
+    }
+  </style>
+  <link rel="stylesheet" href="../shared-theme.css" />
+</head>
+<body>
+  <header class="header">
+    <a href="../index.html" class="logo-link">
+      <div class="icon-square">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" /></svg>
+      </div>
+      <p class="wordmark">SD Wealth · Income Tax (FY 2026–27)</p>
+      <span class="system-time" id="systemTime" aria-live="polite"></span>
+    </a>
+    <div class="header-actions">
+      <div class="action-left">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+      </div>
+      <div class="action-right">
+        <a href="../index.html" class="home-btn" aria-label="Home">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        </a>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open navigation menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <div class="drawer" id="mobileDrawer"></div>
+
+  <div class="layout">
+    <aside id="shared-sidebar" aria-label="Calculator navigation"></aside>
+    <main class="main-content">
+      <div class="card">
+        <h2>Income Tax Calculator — Old vs. New Regime</h2>
+        <p class="card-description">Compare India income tax liability under the default New Tax Regime and the Old Tax Regime for FY 2026–27, complete with rebate marginal relief, surcharge marginal relief at every threshold, slab breakdowns, and break-even deduction analysis.</p>
+        <div class="rule-note">
+          <strong>Tax Year / FY 2026–27 (Income-tax Act, 2025 effective 1 Apr 2026).</strong> Applies to normal slab-rate income of resident individuals; excludes special-rate capital gains (LTCG/STCG), crypto, and lottery income. New Regime allows <strong>₹75,000</strong> standard deduction (salaried) and Sec 156 (old 87A) rebate up to <strong>₹60,000</strong> for taxable income ≤ ₹12L (zero tax up to <strong>₹12.75 L</strong> gross for salaried), plus rebate marginal relief above ₹12L and surcharge capped at <strong>25%</strong>. Old Regime allows <strong>₹50,000</strong> standard deduction and Sec 156 rebate up to <strong>₹12,500</strong> for taxable income ≤ ₹5L (no rebate marginal relief; surcharge up to <strong>37%</strong>).
+        </div>
+
+        <div class="form-grid">
+          <div class="input-section-title">Taxpayer Profile</div>
+          <div class="field">
+            <label id="taxpayerTypeLabel">Taxpayer Type</label>
+            <div class="seg-group" role="group" aria-labelledby="taxpayerTypeLabel" id="taxpayerTypeGroup">
+              <button type="button" class="seg-btn active" data-value="salaried" aria-pressed="true">Salaried / Pensioner</button>
+              <button type="button" class="seg-btn" data-value="nonsalaried" aria-pressed="false">Non-Salaried / Business</button>
+            </div>
+            <span class="field-hint" id="stdDedHint">Standard Deduction: ₹75,000 (New) · ₹50,000 (Old)</span>
+          </div>
+          <div class="field field-half">
+            <label id="ageGroupLabel">Age Group <span class="regime-tag">Affects Old Regime slabs</span></label>
+            <div class="seg-group" role="group" aria-labelledby="ageGroupLabel" id="ageGroupGroup">
+              <button type="button" class="seg-btn active" data-value="below60" aria-pressed="true">Below 60</button>
+              <button type="button" class="seg-btn" data-value="senior" aria-pressed="false">60–79 (Senior)</button>
+              <button type="button" class="seg-btn" data-value="supersenior" aria-pressed="false">80+ (Super Senior)</button>
+            </div>
+            <span class="field-hint" id="ageHint">Old Regime basic exemption: ₹2.5L (Below 60) · New Regime is ₹4L for all ages.</span>
+          </div>
+
+          <div class="input-section-title">Annual Income</div>
+          <div class="field">
+            <label for="grossIncome"><span class="label-text">Gross Annual Salary / Income (₹)</span></label>
+            <div class="field-slider-row">
+              <input type="number" id="grossIncome" value="1800000" min="0" max="500000000" step="25000" />
+              <span class="slider-value" id="grossIncomeValue">18.00 Lakh</span>
+              <input type="range" id="grossIncomeRange" min="0" max="10000000" value="1800000" step="25000" aria-label="Gross annual salary or income slider" />
+            </div>
+            <span class="field-hint">Slider spans up to ₹1 Cr; type directly for higher incomes (e.g., ₹3 Cr or ₹6 Cr).</span>
+          </div>
+          <div class="field">
+            <label for="otherIncome"><span class="label-text">Other Taxable Income (₹)</span></label>
+            <div class="field-slider-row">
+              <input type="number" id="otherIncome" value="0" min="0" max="500000000" step="10000" />
+              <span class="slider-value" id="otherIncomeValue">0</span>
+              <input type="range" id="otherIncomeRange" min="0" max="5000000" value="0" step="10000" aria-label="Other taxable income slider" />
+            </div>
+            <span class="field-hint">FD/savings interest, rental income, or other slab-rate income.</span>
+          </div>
+
+          <div class="input-section-title">
+            <span>Deductions &amp; Exemptions</span>
+            <span class="section-title-note">Statutory caps are automatically enforced in tax calculations</span>
+          </div>
+          <div class="field">
+            <label for="ded80C">
+              <span class="label-text">Sec 80C / Sec 123 (₹)</span>
+              <span class="regime-tag">Old only</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="ded80C" value="150000" min="0" max="500000" step="5000" />
+              <span class="slider-value" id="ded80CValue">1.50 Lakh</span>
+              <input type="range" id="ded80CRange" min="0" max="150000" value="150000" step="5000" aria-label="Section 80C deduction slider" />
+            </div>
+            <span class="field-hint">EPF, PPF, ELSS, LIC, tuition fees, principal · Cap ₹1,50,000.</span>
+          </div>
+          <div class="field">
+            <label for="ded80CCD1B">
+              <span class="label-text">Sec 80CCD(1B) Self NPS / Vatsalya (₹)</span>
+              <span class="regime-tag">Old only</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="ded80CCD1B" value="50000" min="0" max="200000" step="5000" />
+              <span class="slider-value" id="ded80CCD1BValue">50.0 Thousand</span>
+              <input type="range" id="ded80CCD1BRange" min="0" max="50000" value="50000" step="5000" aria-label="Section 80CCD(1B) NPS deduction slider" />
+            </div>
+            <span class="field-hint">Additional self Tier-I NPS / NPS Vatsalya · Cap ₹50,000.</span>
+          </div>
+          <div class="field">
+            <label for="ded80D">
+              <span class="label-text">Sec 80D Health Insurance (₹)</span>
+              <span class="regime-tag">Old only</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="ded80D" value="25000" min="0" max="200000" step="5000" />
+              <span class="slider-value" id="ded80DValue">25.0 Thousand</span>
+              <input type="range" id="ded80DRange" min="0" max="100000" value="25000" step="5000" aria-label="Section 80D health insurance deduction slider" />
+            </div>
+            <span class="field-hint">Self ₹25k (₹50k senior) + Parents ₹25k (₹50k senior) · Cap ₹1,00,000.</span>
+          </div>
+          <div class="field">
+            <label for="dedHRA">
+              <span class="label-text">HRA Exemption (₹)</span>
+              <span class="regime-tag">Old only</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="dedHRA" value="0" min="0" max="10000000" step="10000" />
+              <span class="slider-value" id="dedHRAValue">0</span>
+              <input type="range" id="dedHRARange" min="0" max="1200000" value="0" step="10000" aria-label="HRA exemption slider" />
+            </div>
+            <span class="field-hint">Enter eligible exemption (dedicated HRA calculator coming in Phase 2).</span>
+          </div>
+          <div class="field">
+            <label for="dedHomeLoan">
+              <span class="label-text">Home Loan Interest · Sec 24(b) (₹)</span>
+              <span class="regime-tag">Old only</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="dedHomeLoan" value="0" min="0" max="1000000" step="10000" />
+              <span class="slider-value" id="dedHomeLoanValue">0</span>
+              <input type="range" id="dedHomeLoanRange" min="0" max="200000" value="0" step="10000" aria-label="Home loan interest deduction slider" />
+            </div>
+            <span class="field-hint">Self-occupied property interest · Cap ₹2,00,000.</span>
+          </div>
+          <div class="field">
+            <label for="ded80CCD2">
+              <span class="label-text">Employer NPS · 80CCD(2) / Sec 124 (₹)</span>
+              <span class="regime-tag both-regimes">Both regimes</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="ded80CCD2" value="0" min="0" max="2000000" step="5000" />
+              <span class="slider-value" id="ded80CCD2Value">0</span>
+              <input type="range" id="ded80CCD2Range" min="0" max="750000" value="0" step="5000" aria-label="Employer NPS 80CCD(2) deduction slider" />
+            </div>
+            <span class="field-hint">Cap: 14% of Basic+DA in New (all employers); 10% private / 14% govt in Old. ₹7.5L aggregate cap with EPF.</span>
+          </div>
+          <div class="field">
+            <label for="dedOther">
+              <span class="label-text">Other Deductions (₹)</span>
+              <span class="regime-tag">Old only</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="dedOther" value="0" min="0" max="5000000" step="5000" />
+              <span class="slider-value" id="dedOtherValue">0</span>
+              <input type="range" id="dedOtherRange" min="0" max="500000" value="0" step="5000" aria-label="Other deductions slider" />
+            </div>
+            <span class="field-hint">Sec 80TTA/80TTB interest, 80E education loan, 80G donations, etc.</span>
+          </div>
+        </div>
+
+        <div class="preset-row" aria-label="Quick income presets">
+          <span class="preset-label">Quick Check:</span>
+          <button type="button" class="preset-chip" data-income="1275000">₹12.75 L (Zero Tax)</button>
+          <button type="button" class="preset-chip" data-income="1280000">₹12.80 L (Marginal Relief)</button>
+          <button type="button" class="preset-chip" data-income="1800000">₹18 L (Default)</button>
+          <button type="button" class="preset-chip" data-income="5100000">₹51 L (Surcharge Relief)</button>
+          <button type="button" class="preset-chip" data-income="30000000">₹3 Cr (25% vs 25%)</button>
+          <button type="button" class="preset-chip" data-income="60000000">₹6 Cr (25% vs 37%)</button>
+        </div>
+
+        <div class="action-row">
+          <button class="btn" id="calculateBtn" type="button">Recalculate</button>
+          <button class="btn btn-outline" id="resetBtn" type="button">Reset Defaults</button>
+        </div>
+
+        <div class="status" id="statusMessage" role="status" aria-live="polite"></div>
+
+        <div class="results-grid">
+          <div class="result-item highlight">
+            <div class="result-label">Recommended Regime</div>
+            <div class="result-value" id="kpiWinner">—</div>
+            <div class="result-sub" id="kpiWinnerSub">—</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label"><span class="swatch swatch-new"></span>New Regime Tax</div>
+            <div class="result-value value-new" id="kpiNewTax">₹0</div>
+            <div class="result-sub" id="kpiNewTaxSub">Eff. 0.00%</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label"><span class="swatch swatch-old"></span>Old Regime Tax</div>
+            <div class="result-value value-old" id="kpiOldTax">₹0</div>
+            <div class="result-sub" id="kpiOldTaxSub">Eff. 0.00%</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Monthly TDS (Best)</div>
+            <div class="result-value value-neutral" id="kpiMonthlyTds">₹0</div>
+            <div class="result-sub" id="kpiMonthlyTdsSub">Take-home ₹0 / mo</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Break-even Old Ded.</div>
+            <div class="result-value value-neutral" id="kpiBreakeven">₹0</div>
+            <div class="result-sub" id="kpiBreakevenSub">Excl. standard deduction</div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header-row">
+            <div>
+              <h3>Side-by-Side Tax Comparison</h3>
+              <p class="table-header-sub">Complete FY 2026–27 computation for normal slab-rate income</p>
+            </div>
+          </div>
+          <div class="table-wrap" id="comparisonTableWrap"></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Old vs. New Tax Breakdown</h3>
+            <p class="chart-sub">Stacked composition: tax after rebate, surcharge (net of relief), and 4% cess</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="breakdownChart" aria-label="Old vs New tax breakdown stacked bar chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Tax Across Income Levels (₹5L – ₹50L)</h3>
+            <p class="chart-sub" id="curveChartSub">Old vs. New total tax at your current taxpayer profile &amp; deductions</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="curveChart" aria-label="Tax payable across income levels line chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header-row">
+            <div>
+              <h3>Slab-by-Slab Breakdown</h3>
+              <p class="table-header-sub">Inspect how your net taxable income is taxed across each statutory slab</p>
+            </div>
+            <div class="slab-tabs" role="tablist" aria-label="Slab breakdown regime tabs">
+              <button type="button" class="seg-btn active" role="tab" id="tabNewSlab" data-regime="new" aria-selected="true">New Regime</button>
+              <button type="button" class="seg-btn" role="tab" id="tabOldSlab" data-regime="old" aria-selected="false">Old Regime</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="slabTableWrap"></div>
+          <div class="slab-summary" id="slabSummary"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">Estimates are illustrative for normal slab-rate income of resident individuals (FY 2026–27). Consult a CA for complex filings. · SD Wealth · Private Office</footer>
+
+  <script src="../shared-nav.js"></script>
+  <script>
+    injectSharedSidebar('incometax', '../');
+    injectMobileDrawer('incometax', '../');
+    initSharedClock();
+
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', () => toggleMobileDrawer());
+    if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => toggleMobileDrawer(true));
+    if (drawerOverlay) drawerOverlay.addEventListener('click', () => toggleMobileDrawer(true));
+  </script>
+
+  <script>
+    const DEFAULTS = {
+      taxpayerType: 'salaried',
+      ageGroup: 'below60',
+      grossIncome: 1800000,
+      otherIncome: 0,
+      ded80C: 150000,
+      ded80CCD1B: 50000,
+      ded80D: 25000,
+      dedHRA: 0,
+      dedHomeLoan: 0,
+      ded80CCD2: 0,
+      dedOther: 0
+    };
+
+    const STATUTORY_CAPS = {
+      newStdDed: 75000,
+      oldStdDed: 50000,
+      ded80C: 150000,
+      ded80CCD1B: 50000,
+      ded80D: 100000,
+      dedHomeLoan: 200000
+    };
+
+    const NEW_SLABS = [
+      { limit: 400000, rate: 0.00, label: '₹0 – ₹4,00,000' },
+      { limit: 800000, rate: 0.05, label: '₹4,00,001 – ₹8,00,000' },
+      { limit: 1200000, rate: 0.10, label: '₹8,00,001 – ₹12,00,000' },
+      { limit: 1600000, rate: 0.15, label: '₹12,00,001 – ₹16,00,000' },
+      { limit: 2000000, rate: 0.20, label: '₹16,00,001 – ₹20,00,000' },
+      { limit: 2400000, rate: 0.25, label: '₹20,00,001 – ₹24,00,000' },
+      { limit: Infinity, rate: 0.30, label: 'Above ₹24,00,000' }
+    ];
+
+    const OLD_SLABS = {
+      below60: [
+        { limit: 250000, rate: 0.00, label: '₹0 – ₹2,50,000' },
+        { limit: 500000, rate: 0.05, label: '₹2,50,001 – ₹5,00,000' },
+        { limit: 1000000, rate: 0.20, label: '₹5,00,001 – ₹10,00,000' },
+        { limit: Infinity, rate: 0.30, label: 'Above ₹10,00,000' }
+      ],
+      senior: [
+        { limit: 300000, rate: 0.00, label: '₹0 – ₹3,00,000' },
+        { limit: 500000, rate: 0.05, label: '₹3,00,001 – ₹5,00,000' },
+        { limit: 1000000, rate: 0.20, label: '₹5,00,001 – ₹10,00,000' },
+        { limit: Infinity, rate: 0.30, label: 'Above ₹10,00,000' }
+      ],
+      supersenior: [
+        { limit: 500000, rate: 0.00, label: '₹0 – ₹5,00,000' },
+        { limit: 1000000, rate: 0.20, label: '₹5,00,001 – ₹10,00,000' },
+        { limit: Infinity, rate: 0.30, label: 'Above ₹10,00,000' }
+      ]
+    };
+
+    const NEW_SURCHARGE_TIERS = [
+      { threshold: 0, rate: 0.00 },
+      { threshold: 5000000, rate: 0.10 },
+      { threshold: 10000000, rate: 0.15 },
+      { threshold: 20000000, rate: 0.25 }
+    ];
+
+    const OLD_SURCHARGE_TIERS = [
+      { threshold: 0, rate: 0.00 },
+      { threshold: 5000000, rate: 0.10 },
+      { threshold: 10000000, rate: 0.15 },
+      { threshold: 20000000, rate: 0.25 },
+      { threshold: 50000000, rate: 0.37 }
+    ];
+
+    const CESS_RATE = 0.04;
+
+    let taxpayerType = DEFAULTS.taxpayerType;
+    let ageGroup = DEFAULTS.ageGroup;
+    let activeSlabTab = 'new';
+    let breakdownChart = null;
+    let curveChart = null;
+    let lastComparison = null;
+
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    const savedTheme = localStorage.getItem('sd-wealth-theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      sunIcon.style.display = 'none';
+      moonIcon.style.display = 'block';
+    }
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      localStorage.setItem('sd-wealth-theme', isLight ? 'light' : 'dark');
+      sunIcon.style.display = isLight ? 'none' : 'block';
+      moonIcon.style.display = isLight ? 'block' : 'none';
+      updateChartColors();
+    });
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function getThemePalette() {
+      const isLight = document.body.classList.contains('light');
+      return {
+        newColor: getCSSVar('--new-color') || (isLight ? '#064E3B' : '#10B981'),
+        oldColor: getCSSVar('--old-color') || (isLight ? '#0D9488' : '#06B6D4'),
+        surchargeColor: getCSSVar('--surcharge-color') || (isLight ? '#D97706' : '#F59E0B'),
+        cessColor: getCSSVar('--cess-color') || (isLight ? '#6B7280' : '#9CA3AF'),
+        markerLine: isLight ? 'rgba(17, 24, 39, 0.45)' : 'rgba(249, 250, 251, 0.45)',
+        textMuted: getCSSVar('--text-muted') || (isLight ? '#6B7280' : '#9CA3AF'),
+        textSecondary: getCSSVar('--text-secondary') || (isLight ? '#4B5563' : '#D1D5DB'),
+        grid: getCSSVar('--chart-grid') || (isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)')
+      };
+    }
+
+    function formatIndianCompact(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return (amount / 10000000).toFixed(2) + ' Crore';
+      if (abs >= 100000) return (amount / 100000).toFixed(2) + ' Lakh';
+      if (abs >= 1000) return (amount / 1000).toFixed(1) + ' Thousand';
+      return Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatIndianShort(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '₹0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return '₹' + (amount / 10000000).toFixed(2) + ' Cr';
+      if (abs >= 100000) return '₹' + (amount / 100000).toFixed(abs >= 1000000 ? 1 : 2) + ' L';
+      if (abs >= 1000) return '₹' + (amount / 1000).toFixed(0) + ' K';
+      return '₹' + Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatCurrency(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '₹0';
+      const rounded = Math.round(num);
+      if (rounded < 0) return '−₹' + Math.abs(rounded).toLocaleString('en-IN');
+      return '₹' + rounded.toLocaleString('en-IN');
+    }
+
+    function formatDeductionRow(value) {
+      const rounded = Math.round(Number(value) || 0);
+      if (rounded <= 0) return '₹0';
+      return '−' + formatCurrency(rounded);
+    }
+
+    function formatPct(value, decimals = 2) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return (0).toFixed(decimals) + '%';
+      return num.toFixed(decimals) + '%';
+    }
+
+    function parseNonNegative(id, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const raw = el.value.trim();
+      if (raw === '') return 0;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.max(0, num);
+    }
+
+    function updateSliderProgress(rangeInput) {
+      const min = Number(rangeInput.min) || 0;
+      const max = Number(rangeInput.max) || 100;
+      const val = Number(rangeInput.value);
+      const clamped = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
+      const pct = max > min ? ((clamped - min) / (max - min)) * 100 : 0;
+      rangeInput.style.setProperty('--slider-progress', pct.toFixed(2) + '%');
+    }
+
+    const fieldConfigs = [
+      ['grossIncome', 'grossIncomeRange', 'grossIncomeValue', null],
+      ['otherIncome', 'otherIncomeRange', 'otherIncomeValue', null],
+      ['ded80C', 'ded80CRange', 'ded80CValue', STATUTORY_CAPS.ded80C],
+      ['ded80CCD1B', 'ded80CCD1BRange', 'ded80CCD1BValue', STATUTORY_CAPS.ded80CCD1B],
+      ['ded80D', 'ded80DRange', 'ded80DValue', STATUTORY_CAPS.ded80D],
+      ['dedHRA', 'dedHRARange', 'dedHRAValue', null],
+      ['dedHomeLoan', 'dedHomeLoanRange', 'dedHomeLoanValue', STATUTORY_CAPS.dedHomeLoan],
+      ['ded80CCD2', 'ded80CCD2Range', 'ded80CCD2Value', null],
+      ['dedOther', 'dedOtherRange', 'dedOtherValue', null]
+    ];
+
+    function updateFieldLabel(labelEl, value, cap) {
+      const safeVal = Math.max(0, value);
+      if (cap !== null && safeVal > cap) {
+        labelEl.textContent = `${formatIndianCompact(cap)} (capped from ${formatIndianCompact(safeVal)})`;
+        labelEl.classList.add('capped');
+      } else {
+        labelEl.textContent = formatIndianCompact(safeVal);
+        labelEl.classList.remove('capped');
+      }
+    }
+
+    function bindFieldPair(numberId, rangeId, valueId, cap) {
+      const numberEl = document.getElementById(numberId);
+      const rangeEl = document.getElementById(rangeId);
+      const labelEl = document.getElementById(valueId);
+
+      const syncFromNumber = () => {
+        const raw = numberEl.value.trim();
+        const num = raw === '' ? 0 : Number(raw);
+        if (!Number.isFinite(num)) return;
+        const min = Number(rangeEl.min);
+        const max = Number(rangeEl.max);
+        rangeEl.value = String(Math.min(max, Math.max(min, num)));
+        updateSliderProgress(rangeEl);
+        updateFieldLabel(labelEl, num, cap);
+        calculate();
+      };
+
+      const syncFromRange = () => {
+        numberEl.value = rangeEl.value;
+        updateSliderProgress(rangeEl);
+        updateFieldLabel(labelEl, Number(rangeEl.value), cap);
+        calculate();
+      };
+
+      numberEl.addEventListener('input', syncFromNumber);
+      rangeEl.addEventListener('input', syncFromRange);
+
+      updateSliderProgress(rangeEl);
+      updateFieldLabel(labelEl, Number(numberEl.value), cap);
+    }
+
+    fieldConfigs.forEach(cfg => bindFieldPair(...cfg));
+
+    function bindSegmentedGroup(groupId, onSelect) {
+      const group = document.getElementById(groupId);
+      if (!group) return;
+      group.addEventListener('click', (event) => {
+        const btn = event.target.closest('.seg-btn');
+        if (!btn || !group.contains(btn)) return;
+        group.querySelectorAll('.seg-btn').forEach(b => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        onSelect(btn.dataset.value);
+      });
+    }
+
+    bindSegmentedGroup('taxpayerTypeGroup', (val) => {
+      taxpayerType = val;
+      document.getElementById('stdDedHint').textContent = val === 'salaried'
+        ? 'Standard Deduction: ₹75,000 (New) · ₹50,000 (Old)'
+        : 'Standard Deduction: ₹0 for non-salaried / business income';
+      calculate();
+    });
+
+    bindSegmentedGroup('ageGroupGroup', (val) => {
+      ageGroup = val;
+      const exemption = val === 'supersenior' ? '₹5L' : (val === 'senior' ? '₹3L' : '₹2.5L');
+      const label = val === 'supersenior' ? '80+ Super Senior' : (val === 'senior' ? '60–79 Senior' : 'Below 60');
+      document.getElementById('ageHint').textContent =
+        `Old Regime basic exemption: ${exemption} (${label}) · New Regime is ₹4L for all ages.`;
+      calculate();
+    });
+
+    document.querySelectorAll('.preset-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const val = Number(chip.dataset.income);
+        const numEl = document.getElementById('grossIncome');
+        const rangeEl = document.getElementById('grossIncomeRange');
+        const labelEl = document.getElementById('grossIncomeValue');
+        numEl.value = String(val);
+        rangeEl.value = String(Math.min(Number(rangeEl.max), val));
+        updateSliderProgress(rangeEl);
+        updateFieldLabel(labelEl, val, null);
+        calculate();
+      });
+    });
+
+    document.querySelectorAll('.slab-tabs .seg-btn').forEach(tab => {
+      tab.addEventListener('click', () => {
+        activeSlabTab = tab.dataset.regime;
+        document.querySelectorAll('.slab-tabs .seg-btn').forEach(b => {
+          const isSelected = b === tab;
+          b.classList.toggle('active', isSelected);
+          b.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        });
+        if (lastComparison) renderSlabTable(lastComparison);
+      });
+    });
+
+    // ===================== TAX ENGINE (FY 2026-27) =====================
+    function computeSlabs(taxableIncome, slabs) {
+      const income = Math.max(0, taxableIncome);
+      let prevLimit = 0;
+      let total = 0;
+      const rows = slabs.map(slab => {
+        const width = slab.limit === Infinity ? Math.max(0, income - prevLimit) : Math.max(0, Math.min(income, slab.limit) - prevLimit);
+        const tax = width * slab.rate;
+        total += tax;
+        prevLimit = slab.limit;
+        return {
+          label: slab.label,
+          rate: slab.rate,
+          incomeInSlab: width,
+          tax
+        };
+      });
+      return { rows, slabTax: total };
+    }
+
+    function slabTaxOnly(taxableIncome, slabs) {
+      const income = Math.max(0, taxableIncome);
+      let prevLimit = 0;
+      let total = 0;
+      for (let i = 0; i < slabs.length; i++) {
+        const slab = slabs[i];
+        const width = slab.limit === Infinity ? Math.max(0, income - prevLimit) : Math.max(0, Math.min(income, slab.limit) - prevLimit);
+        total += width * slab.rate;
+        prevLimit = slab.limit;
+      }
+      return total;
+    }
+
+    function getSurchargeTier(income, tiers) {
+      let activeIndex = 0;
+      for (let i = 1; i < tiers.length; i++) {
+        if (income > tiers[i].threshold) {
+          activeIndex = i;
+        }
+      }
+      return activeIndex;
+    }
+
+    function computeSurchargeWithRelief(taxableIncome, baseTax, tiers, slabs) {
+      const idx = getSurchargeTier(taxableIncome, tiers);
+      const tier = tiers[idx];
+      if (tier.rate === 0 || baseTax <= 0) {
+        return { rate: 0, rawSurcharge: 0, marginalRelief: 0, surcharge: 0, thresholdApplied: 0 };
+      }
+
+      const rawSurcharge = baseTax * tier.rate;
+      const totalRaw = baseTax + rawSurcharge;
+      const prevTier = tiers[idx - 1];
+      const T = tier.threshold;
+      const taxAtT = slabTaxOnly(T, slabs);
+      const surchargeAtT = taxAtT * prevTier.rate;
+      const maxAllowed = taxAtT + surchargeAtT + (taxableIncome - T);
+
+      if (totalRaw > maxAllowed) {
+        const marginalRelief = totalRaw - maxAllowed;
+        const surcharge = Math.max(0, rawSurcharge - marginalRelief);
+        return { rate: tier.rate, rawSurcharge, marginalRelief, surcharge, thresholdApplied: T };
+      }
+
+      return { rate: tier.rate, rawSurcharge, marginalRelief: 0, surcharge: rawSurcharge, thresholdApplied: 0 };
+    }
+
+    function computeNewRegime(params) {
+      const grossSalary = Math.max(0, params.grossIncome);
+      const otherIncome = Math.max(0, params.otherIncome);
+      const grossTotal = grossSalary + otherIncome;
+      const isSalaried = params.taxpayerType === 'salaried';
+      const stdDed = isSalaried ? Math.min(grossSalary, STATUTORY_CAPS.newStdDed) : 0;
+      const empNps = Math.min(Math.max(0, grossTotal - stdDed), Math.max(0, params.ded80CCD2));
+      const taxableIncome = Math.max(0, grossTotal - stdDed - empNps);
+
+      const { rows: slabRows, slabTax } = computeSlabs(taxableIncome, NEW_SLABS);
+
+      let rebate = 0;
+      let rebateMarginalRelief = 0;
+      let taxAfterRebate = slabTax;
+
+      if (taxableIncome <= 1200000) {
+        rebate = Math.min(slabTax, 60000);
+        taxAfterRebate = Math.max(0, slabTax - rebate);
+      } else {
+        const excessOver12L = taxableIncome - 1200000;
+        if (slabTax > excessOver12L) {
+          rebateMarginalRelief = slabTax - excessOver12L;
+          taxAfterRebate = excessOver12L;
+        }
+      }
+
+      const sur = computeSurchargeWithRelief(taxableIncome, taxAfterRebate, NEW_SURCHARGE_TIERS, NEW_SLABS);
+      const taxPlusSurcharge = taxAfterRebate + sur.surcharge;
+      const cess = taxPlusSurcharge * CESS_RATE;
+      const totalTax = taxPlusSurcharge + cess;
+      const effectiveRate = grossTotal > 0 ? (totalTax / grossTotal) * 100 : 0;
+
+      return {
+        regime: 'new',
+        label: 'New Regime',
+        grossSalary,
+        otherIncome,
+        grossTotal,
+        stdDed,
+        empNps,
+        otherDeductions: 0,
+        totalDeductions: empNps,
+        taxableIncome,
+        slabRows,
+        slabTax,
+        rebate,
+        rebateMarginalRelief,
+        taxAfterRebate,
+        surchargeRate: sur.rate,
+        rawSurcharge: sur.rawSurcharge,
+        surchargeMarginalRelief: sur.marginalRelief,
+        surchargeThreshold: sur.thresholdApplied,
+        surcharge: sur.surcharge,
+        cess,
+        totalTax,
+        effectiveRate,
+        postTaxAnnual: Math.max(0, grossTotal - totalTax),
+        postTaxMonthly: Math.max(0, (grossTotal - totalTax) / 12)
+      };
+    }
+
+    function computeOldRegimeWithDeductions(params, totalExtraDeductions, empNpsOverride = null) {
+      const grossSalary = Math.max(0, params.grossIncome);
+      const otherIncome = Math.max(0, params.otherIncome);
+      const grossTotal = grossSalary + otherIncome;
+      const isSalaried = params.taxpayerType === 'salaried';
+      const stdDed = isSalaried ? Math.min(grossSalary, STATUTORY_CAPS.oldStdDed) : 0;
+      const maxAllowedDed = Math.max(0, grossTotal - stdDed);
+      const cappedTotalDed = Math.min(maxAllowedDed, Math.max(0, totalExtraDeductions));
+      const empNps = empNpsOverride !== null ? Math.min(cappedTotalDed, empNpsOverride) : 0;
+      const otherDeductions = Math.max(0, cappedTotalDed - empNps);
+      const taxableIncome = Math.max(0, grossTotal - stdDed - cappedTotalDed);
+
+      const slabs = OLD_SLABS[params.ageGroup] || OLD_SLABS.below60;
+      const { rows: slabRows, slabTax } = computeSlabs(taxableIncome, slabs);
+
+      let rebate = 0;
+      if (taxableIncome <= 500000) {
+        rebate = Math.min(slabTax, 12500);
+      }
+      const taxAfterRebate = Math.max(0, slabTax - rebate);
+
+      const sur = computeSurchargeWithRelief(taxableIncome, taxAfterRebate, OLD_SURCHARGE_TIERS, slabs);
+      const taxPlusSurcharge = taxAfterRebate + sur.surcharge;
+      const cess = taxPlusSurcharge * CESS_RATE;
+      const totalTax = taxPlusSurcharge + cess;
+      const effectiveRate = grossTotal > 0 ? (totalTax / grossTotal) * 100 : 0;
+
+      return {
+        regime: 'old',
+        label: 'Old Regime',
+        grossSalary,
+        otherIncome,
+        grossTotal,
+        stdDed,
+        empNps,
+        otherDeductions,
+        totalDeductions: cappedTotalDed,
+        taxableIncome,
+        slabRows,
+        slabTax,
+        rebate,
+        rebateMarginalRelief: 0,
+        taxAfterRebate,
+        surchargeRate: sur.rate,
+        rawSurcharge: sur.rawSurcharge,
+        surchargeMarginalRelief: sur.marginalRelief,
+        surchargeThreshold: sur.thresholdApplied,
+        surcharge: sur.surcharge,
+        cess,
+        totalTax,
+        effectiveRate,
+        postTaxAnnual: Math.max(0, grossTotal - totalTax),
+        postTaxMonthly: Math.max(0, (grossTotal - totalTax) / 12)
+      };
+    }
+
+    function computeOldRegime(params) {
+      const capped80C = Math.min(STATUTORY_CAPS.ded80C, Math.max(0, params.ded80C));
+      const capped80CCD1B = Math.min(STATUTORY_CAPS.ded80CCD1B, Math.max(0, params.ded80CCD1B));
+      const capped80D = Math.min(STATUTORY_CAPS.ded80D, Math.max(0, params.ded80D));
+      const hra = Math.max(0, params.dedHRA);
+      const cappedHomeLoan = Math.min(STATUTORY_CAPS.dedHomeLoan, Math.max(0, params.dedHomeLoan));
+      const empNps = Math.max(0, params.ded80CCD2);
+      const other = Math.max(0, params.dedOther);
+
+      const oldOnlySum = capped80C + capped80CCD1B + capped80D + hra + cappedHomeLoan + other;
+      const rawTotal = oldOnlySum + empNps;
+
+      return computeOldRegimeWithDeductions(params, rawTotal, empNps);
+    }
+
+    function computeBreakevenOldDeductions(params, newTaxTotal) {
+      const grossTotal = Math.max(0, params.grossIncome) + Math.max(0, params.otherIncome);
+      const isSalaried = params.taxpayerType === 'salaried';
+      const oldStdDed = isSalaried ? Math.min(Math.max(0, params.grossIncome), STATUTORY_CAPS.oldStdDed) : 0;
+      const maxDed = Math.max(0, grossTotal - oldStdDed);
+
+      if (grossTotal === 0) return { amount: 0, status: 'zero_income' };
+
+      const taxAtZero = computeOldRegimeWithDeductions(params, 0).totalTax;
+      if (taxAtZero <= newTaxTotal + 0.5) {
+        return { amount: 0, status: 'always_old' };
+      }
+
+      if (newTaxTotal <= 0.5) {
+        const tieAmt = Math.max(0, maxDed - 500000);
+        return { amount: Math.ceil(tieAmt), status: 'tie_zero' };
+      }
+
+      // Binary search smallest integer extra deduction D in [0, maxDed] where oldTax(D) <= newTaxTotal
+      let lo = 0;
+      let hi = Math.ceil(maxDed);
+      while (lo < hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        const taxMid = computeOldRegimeWithDeductions(params, mid).totalTax;
+        if (taxMid <= newTaxTotal) {
+          hi = mid;
+        } else {
+          lo = mid + 1;
+        }
+      }
+      return { amount: lo, status: 'exact' };
+    }
+
+    function compareRegimes(params) {
+      const newRes = computeNewRegime(params);
+      const oldRes = computeOldRegime(params);
+      const diff = oldRes.totalTax - newRes.totalTax;
+      let winner = 'tie';
+      if (Math.abs(diff) < 1) {
+        winner = 'tie';
+      } else if (newRes.totalTax < oldRes.totalTax) {
+        winner = 'new';
+      } else {
+        winner = 'old';
+      }
+      const savings = Math.abs(diff);
+      const breakeven = computeBreakevenOldDeductions(params, newRes.totalTax);
+
+      return {
+        params,
+        newRes,
+        oldRes,
+        winner,
+        savings,
+        monthlySavings: savings / 12,
+        breakeven
+      };
+    }
+
+    // ===================== RENDERERS =====================
+    function renderStatus(cmp) {
+      const el = document.getElementById('statusMessage');
+      el.className = 'status';
+      const notes = [];
+
+      if (cmp.newRes.rebateMarginalRelief >= 0.5) {
+        notes.push(`New Regime rebate marginal relief applied: saved ${formatCurrency(cmp.newRes.rebateMarginalRelief)} so pre-cess tax is capped at income above ₹12,00,000 (${formatCurrency(cmp.newRes.taxAfterRebate)}).`);
+      }
+      if (cmp.newRes.surchargeMarginalRelief >= 0.5) {
+        notes.push(`New Regime surcharge marginal relief at ${formatIndianShort(cmp.newRes.surchargeThreshold)} saved ${formatCurrency(cmp.newRes.surchargeMarginalRelief)}.`);
+      }
+      if (cmp.oldRes.surchargeMarginalRelief >= 0.5) {
+        notes.push(`Old Regime surcharge marginal relief at ${formatIndianShort(cmp.oldRes.surchargeThreshold)} saved ${formatCurrency(cmp.oldRes.surchargeMarginalRelief)}.`);
+      }
+      if (cmp.newRes.totalTax === 0 && cmp.newRes.grossTotal > 0) {
+        notes.push(`Under FY 2026–27 New Regime, your net taxable income of ${formatCurrency(cmp.newRes.taxableIncome)} qualifies for full Sec 156 (old 87A) rebate — ₹0 tax payable!`);
+      }
+
+      let primaryHtml = '';
+      if (cmp.newRes.grossTotal === 0) {
+        el.classList.add('status-tie');
+        primaryHtml = `<strong>No income entered.</strong> Enter your annual income to compare Old vs. New Tax Regimes for FY 2026–27.`;
+      } else if (cmp.winner === 'new') {
+        primaryHtml = `<strong>New Regime wins!</strong> Saves <strong>${formatCurrency(cmp.savings)}/year</strong> (${formatCurrency(cmp.monthlySavings)}/month) compared to Old Regime.`;
+      } else if (cmp.winner === 'old') {
+        primaryHtml = `<strong>Old Regime wins!</strong> Saves <strong>${formatCurrency(cmp.savings)}/year</strong> (${formatCurrency(cmp.monthlySavings)}/month) compared to New Regime.`;
+      } else {
+        el.classList.add('status-tie');
+        primaryHtml = `<strong>It's a tie!</strong> Both regimes result in ${formatCurrency(cmp.newRes.totalTax)} annual tax payable.`;
+      }
+
+      const notesHtml = notes.map(n => `<div class="status-note">• ${n}</div>`).join('');
+      el.innerHTML = primaryHtml + notesHtml;
+    }
+
+    function renderKPIs(cmp) {
+      const winnerEl = document.getElementById('kpiWinner');
+      const winnerSubEl = document.getElementById('kpiWinnerSub');
+      if (cmp.newRes.grossTotal === 0) {
+        winnerEl.textContent = '—';
+        winnerSubEl.textContent = 'Enter annual income';
+      } else if (cmp.winner === 'new') {
+        winnerEl.textContent = 'New Regime';
+        winnerSubEl.textContent = `Saves ${formatCurrency(cmp.savings)}/yr · ${formatCurrency(cmp.monthlySavings)}/mo`;
+      } else if (cmp.winner === 'old') {
+        winnerEl.textContent = 'Old Regime';
+        winnerSubEl.textContent = `Saves ${formatCurrency(cmp.savings)}/yr · ${formatCurrency(cmp.monthlySavings)}/mo`;
+      } else {
+        winnerEl.textContent = 'Tie (₹0 diff)';
+        winnerSubEl.textContent = `Both pay ${formatCurrency(cmp.newRes.totalTax)}/yr`;
+      }
+
+      document.getElementById('kpiNewTax').textContent = formatCurrency(cmp.newRes.totalTax);
+      document.getElementById('kpiNewTaxSub').textContent = `Eff. ${formatPct(cmp.newRes.effectiveRate)} · ${formatCurrency(cmp.newRes.totalTax / 12)}/mo`;
+
+      document.getElementById('kpiOldTax').textContent = formatCurrency(cmp.oldRes.totalTax);
+      document.getElementById('kpiOldTaxSub').textContent = `Eff. ${formatPct(cmp.oldRes.effectiveRate)} · ${formatCurrency(cmp.oldRes.totalTax / 12)}/mo`;
+
+      const best = cmp.winner === 'old' ? cmp.oldRes : cmp.newRes;
+      document.getElementById('kpiMonthlyTds').textContent = formatCurrency(best.totalTax / 12);
+      document.getElementById('kpiMonthlyTdsSub').textContent = `Take-home ${formatCurrency(best.postTaxMonthly)}/mo`;
+
+      const beEl = document.getElementById('kpiBreakeven');
+      const beSubEl = document.getElementById('kpiBreakevenSub');
+      const currentOldDed = cmp.oldRes.totalDeductions;
+      if (cmp.breakeven.status === 'zero_income') {
+        beEl.textContent = '₹0';
+        beSubEl.textContent = 'Excl. standard deduction';
+      } else if (cmp.breakeven.status === 'always_old') {
+        beEl.textContent = '₹0';
+        beSubEl.textContent = 'Old matches/beats with ₹0 extra';
+      } else if (cmp.breakeven.status === 'tie_zero') {
+        beEl.textContent = formatCurrency(cmp.breakeven.amount);
+        beSubEl.textContent = `To tie New at ₹0 (taxable ≤ ₹5L)`;
+      } else {
+        beEl.textContent = formatCurrency(cmp.breakeven.amount);
+        const gap = cmp.breakeven.amount - currentOldDed;
+        if (gap > 0) {
+          beSubEl.textContent = `Need ${formatIndianShort(gap)} more (excl. std ded)`;
+        } else if (gap < 0) {
+          beSubEl.textContent = `Cleared by ${formatIndianShort(Math.abs(gap))} (excl. std ded)`;
+        } else {
+          beSubEl.textContent = 'Exact break-even reached';
+        }
+      }
+    }
+
+    function renderComparisonTable(cmp) {
+      const n = cmp.newRes;
+      const o = cmp.oldRes;
+      const nWin = cmp.winner === 'new';
+      const oWin = cmp.winner === 'old';
+
+      const surchargeLabel = (r) => r.surchargeRate > 0 ? ` (${Math.round(r.surchargeRate * 100)}%)` : '';
+      const hasSurchargeRelief = n.surchargeMarginalRelief >= 0.5 || o.surchargeMarginalRelief >= 0.5;
+      const hasRebateRelief = n.rebateMarginalRelief >= 0.5 || o.rebateMarginalRelief >= 0.5;
+
+      const rows = [
+        { label: 'Gross Annual Income (Salary + Other)', newVal: formatCurrency(n.grossTotal), oldVal: formatCurrency(o.grossTotal) },
+        { label: 'Less: Standard Deduction', newVal: formatDeductionRow(n.stdDed), oldVal: formatDeductionRow(o.stdDed), cls: 'cell-deduction' },
+        { label: 'Less: Employer NPS (80CCD(2) / Sec 124)', newVal: formatDeductionRow(n.empNps), oldVal: formatDeductionRow(o.empNps), cls: 'cell-deduction' },
+        { label: 'Less: Other Deductions (80C, 80D, HRA, 24(b), etc.)', newVal: '—', oldVal: formatDeductionRow(o.otherDeductions), cls: 'cell-deduction' },
+        { label: 'Net Taxable Income', newVal: formatCurrency(n.taxableIncome), oldVal: formatCurrency(o.taxableIncome), rowCls: 'row-subtotal' },
+        { label: 'Slab Tax (Before Rebate)', newVal: formatCurrency(n.slabTax), oldVal: formatCurrency(o.slabTax) },
+        { label: 'Less: Rebate (Sec 156 / old Sec 87A)', newVal: formatDeductionRow(n.rebate), oldVal: formatDeductionRow(o.rebate), cls: 'cell-deduction' }
+      ];
+
+      if (hasRebateRelief) {
+        rows.push({
+          label: 'Less: Rebate Marginal Relief (above ₹12L)',
+          newVal: n.rebateMarginalRelief >= 0.5 ? formatDeductionRow(n.rebateMarginalRelief) : '—',
+          oldVal: '—',
+          cls: 'cell-relief'
+        });
+      }
+
+      rows.push({
+        label: `Surcharge${n.surchargeRate > 0 || o.surchargeRate > 0 ? ` (New ${Math.round(n.surchargeRate * 100)}% / Old ${Math.round(o.surchargeRate * 100)}%)` : ''}`,
+        newVal: hasSurchargeRelief ? formatCurrency(n.rawSurcharge) : formatCurrency(n.surcharge) + (n.surcharge > 0 ? surchargeLabel(n) : ''),
+        oldVal: hasSurchargeRelief ? formatCurrency(o.rawSurcharge) : formatCurrency(o.surcharge) + (o.surcharge > 0 ? surchargeLabel(o) : '')
+      });
+
+      if (hasSurchargeRelief) {
+        rows.push({
+          label: 'Less: Surcharge Marginal Relief',
+          newVal: n.surchargeMarginalRelief >= 0.5 ? formatDeductionRow(n.surchargeMarginalRelief) : '—',
+          oldVal: o.surchargeMarginalRelief >= 0.5 ? formatDeductionRow(o.surchargeMarginalRelief) : '—',
+          cls: 'cell-relief'
+        });
+      }
+
+      rows.push(
+        { label: 'Health & Education Cess (4%)', newVal: formatCurrency(n.cess), oldVal: formatCurrency(o.cess) },
+        {
+          label: 'Total Tax Payable',
+          newVal: formatCurrency(n.totalTax) + (nWin ? '<span class="win-badge">Best</span>' : ''),
+          oldVal: formatCurrency(o.totalTax) + (oWin ? '<span class="win-badge">Best</span>' : ''),
+          rowCls: 'row-total',
+          newCls: nWin ? 'cell-winner' : '',
+          oldCls: oWin ? 'cell-winner' : ''
+        },
+        { label: 'Effective Tax Rate (% of Gross)', newVal: formatPct(n.effectiveRate), oldVal: formatPct(o.effectiveRate) },
+        { label: 'Post-Tax Income (Annual)', newVal: formatCurrency(n.postTaxAnnual), oldVal: formatCurrency(o.postTaxAnnual) },
+        { label: 'Post-Tax Income (Monthly)', newVal: formatCurrency(n.postTaxMonthly), oldVal: formatCurrency(o.postTaxMonthly) }
+      );
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>New Regime (Default)</th>
+              <th>Old Regime</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      rows.forEach(r => {
+        const trCls = r.rowCls ? ` class="${r.rowCls}"` : '';
+        const newTdCls = r.newCls ? ` class="${r.newCls}"` : (r.cls && r.newVal !== '—' && r.newVal !== '₹0' ? ` class="${r.cls}"` : '');
+        const oldTdCls = r.oldCls ? ` class="${r.oldCls}"` : (r.cls && r.oldVal !== '—' && r.oldVal !== '₹0' ? ` class="${r.cls}"` : '');
+        html += `<tr${trCls}><td>${r.label}</td><td${newTdCls}>${r.newVal}</td><td${oldTdCls}>${r.oldVal}</td></tr>`;
+      });
+
+      html += '</tbody></table>';
+      document.getElementById('comparisonTableWrap').innerHTML = html;
+    }
+
+    function renderSlabTable(cmp) {
+      const res = activeSlabTab === 'old' ? cmp.oldRes : cmp.newRes;
+      const regimeName = activeSlabTab === 'old'
+        ? `Old Regime (${cmp.params.ageGroup === 'supersenior' ? '80+' : cmp.params.ageGroup === 'senior' ? '60–79' : 'Below 60'})`
+        : 'New Regime (FY 2026–27)';
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Income Slab · ${regimeName}</th>
+              <th>Rate</th>
+              <th>Income in Slab</th>
+              <th>Tax Computed</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      res.slabRows.forEach(row => {
+        html += `
+          <tr>
+            <td>${row.label}</td>
+            <td>${Math.round(row.rate * 100)}%</td>
+            <td>${formatCurrency(row.incomeInSlab)}</td>
+            <td>${formatCurrency(row.tax)}</td>
+          </tr>
+        `;
+      });
+
+      html += `
+          <tr class="row-total">
+            <td>Total Slab Tax (Before Rebate &amp; Relief)</td>
+            <td>—</td>
+            <td>${formatCurrency(res.taxableIncome)}</td>
+            <td>${formatCurrency(res.slabTax)}</td>
+          </tr>
+        </tbody>
+      </table>`;
+
+      document.getElementById('slabTableWrap').innerHTML = html;
+
+      const summaryParts = [
+        `<span>Rebate: <strong>${formatDeductionRow(res.rebate)}</strong></span>`,
+        ...(res.rebateMarginalRelief >= 0.5 ? [`<span>Rebate Relief: <strong>${formatDeductionRow(res.rebateMarginalRelief)}</strong></span>`] : []),
+        `<span>Surcharge: <strong>${formatCurrency(res.surcharge)}</strong></span>`,
+        ...(res.surchargeMarginalRelief >= 0.5 ? [`<span>Surcharge Relief: <strong>${formatDeductionRow(res.surchargeMarginalRelief)}</strong></span>`] : []),
+        `<span>Cess (4%): <strong>${formatCurrency(res.cess)}</strong></span>`,
+        `<span>Final Payable: <strong>${formatCurrency(res.totalTax)}</strong></span>`
+      ];
+      document.getElementById('slabSummary').innerHTML = summaryParts.join('');
+    }
+
+    // Inline vertical marker plugin for current income on curve chart
+    const currentIncomeMarkerPlugin = {
+      id: 'currentIncomeMarker',
+      afterDatasetsDraw(chart) {
+        const markerIndex = chart.options.plugins.currentIncomeMarker?.index;
+        if (markerIndex === null || markerIndex === undefined || markerIndex < 0) return;
+        const meta = chart.getDatasetMeta(0);
+        if (!meta || !meta.data || !meta.data[markerIndex]) return;
+        const x = meta.data[markerIndex].x;
+        const { top, bottom } = chart.chartArea;
+        const ctx = chart.ctx;
+        const palette = getThemePalette();
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = palette.markerLine;
+        ctx.lineWidth = 1.5;
+        ctx.moveTo(x, top);
+        ctx.lineTo(x, bottom);
+        ctx.stroke();
+        ctx.fillStyle = palette.textSecondary;
+        ctx.font = '500 10px "IBM Plex Mono", monospace';
+        ctx.textAlign = x > chart.chartArea.right - 70 ? 'right' : 'left';
+        const offsetX = x > chart.chartArea.right - 70 ? -6 : 6;
+        ctx.fillText('Your Income', x + offsetX, top + 12);
+        ctx.restore();
+      }
+    };
+
+    function renderBreakdownChart(cmp) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('breakdownChart').getContext('2d');
+      const n = cmp.newRes;
+      const o = cmp.oldRes;
+
+      if (breakdownChart) breakdownChart.destroy();
+
+      breakdownChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['New Regime', 'Old Regime'],
+          datasets: [
+            {
+              label: 'Tax After Rebate',
+              data: [Math.round(n.taxAfterRebate), Math.round(o.taxAfterRebate)],
+              backgroundColor: [palette.newColor, palette.oldColor],
+              borderRadius: 0,
+              maxBarThickness: 72
+            },
+            {
+              label: 'Surcharge (Net)',
+              data: [Math.round(n.surcharge), Math.round(o.surcharge)],
+              backgroundColor: palette.surchargeColor,
+              borderRadius: 0,
+              maxBarThickness: 72
+            },
+            {
+              label: 'Health & Ed. Cess (4%)',
+              data: [Math.round(n.cess), Math.round(o.cess)],
+              backgroundColor: palette.cessColor,
+              borderRadius: { topLeft: 4, topRight: 4 },
+              maxBarThickness: 72
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw)}`,
+                footer: (items) => {
+                  const total = items.reduce((sum, item) => sum + (Number(item.raw) || 0), 0);
+                  return `Total Tax: ${formatCurrency(total)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              ticks: {
+                color: palette.textSecondary,
+                font: { family: 'Work Sans', size: 12, weight: '500' }
+              },
+              grid: { display: false }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    function renderCurveChart(cmp) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('curveChart').getContext('2d');
+      const incomes = [];
+      const labels = [];
+      const newSeries = [];
+      const oldSeries = [];
+
+      for (let g = 500000; g <= 5000000; g += 100000) {
+        incomes.push(g);
+        labels.push(`₹${(g / 100000)}L`);
+        const p = { ...cmp.params, grossIncome: g, otherIncome: 0 };
+        newSeries.push(Math.round(computeNewRegime(p).totalTax));
+        oldSeries.push(Math.round(computeOldRegime(p).totalTax));
+      }
+
+      const currentTotal = cmp.newRes.grossTotal;
+      let markerIdx = -1;
+      if (currentTotal >= 500000 && currentTotal <= 5000000) {
+        markerIdx = Math.round((currentTotal - 500000) / 100000);
+      }
+
+      const subEl = document.getElementById('curveChartSub');
+      if (currentTotal > 5000000) {
+        subEl.textContent = `Showing ₹5L–₹50L curve at current deductions (your income ${formatIndianShort(currentTotal)} is above ₹50L)`;
+      } else {
+        subEl.textContent = `Old vs. New total tax from ₹5L to ₹50L at your current deductions (${formatIndianShort(cmp.oldRes.totalDeductions)} Old ded.)`;
+      }
+
+      if (curveChart) curveChart.destroy();
+
+      curveChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'New Regime Tax',
+              data: newSeries,
+              borderColor: palette.newColor,
+              backgroundColor: palette.newColor,
+              borderWidth: 2.5,
+              tension: 0.2,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              fill: false
+            },
+            {
+              label: 'Old Regime Tax',
+              data: oldSeries,
+              borderColor: palette.oldColor,
+              backgroundColor: palette.oldColor,
+              borderWidth: 2.5,
+              borderDash: [5, 4],
+              tension: 0.2,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            currentIncomeMarker: { index: markerIdx },
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                boxWidth: 16,
+                boxHeight: 3,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  if (!items.length) return '';
+                  const g = incomes[items[0].dataIndex];
+                  return `Gross Income: ${formatCurrency(g)}`;
+                },
+                label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw)}`,
+                footer: (items) => {
+                  if (items.length < 2) return '';
+                  const diff = Number(items[1].raw) - Number(items[0].raw);
+                  if (Math.abs(diff) < 1) return 'Tie at this income';
+                  return diff > 0
+                    ? `New saves ${formatCurrency(diff)}`
+                    : `Old saves ${formatCurrency(Math.abs(diff))}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: palette.textMuted,
+                autoSkip: true,
+                maxTicksLimit: 10,
+                font: { family: 'IBM Plex Mono', size: 11 }
+              },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        },
+        plugins: [currentIncomeMarkerPlugin]
+      });
+    }
+
+    function updateChartColors() {
+      const palette = getThemePalette();
+
+      if (breakdownChart) {
+        breakdownChart.data.datasets[0].backgroundColor = [palette.newColor, palette.oldColor];
+        breakdownChart.data.datasets[1].backgroundColor = palette.surchargeColor;
+        breakdownChart.data.datasets[2].backgroundColor = palette.cessColor;
+        breakdownChart.options.scales.x.ticks.color = palette.textSecondary;
+        breakdownChart.options.scales.y.ticks.color = palette.textMuted;
+        breakdownChart.options.scales.y.grid.color = palette.grid;
+        breakdownChart.options.plugins.legend.labels.color = palette.textSecondary;
+        breakdownChart.update();
+      }
+
+      if (curveChart) {
+        curveChart.data.datasets[0].borderColor = palette.newColor;
+        curveChart.data.datasets[0].backgroundColor = palette.newColor;
+        curveChart.data.datasets[1].borderColor = palette.oldColor;
+        curveChart.data.datasets[1].backgroundColor = palette.oldColor;
+        curveChart.options.scales.x.ticks.color = palette.textMuted;
+        curveChart.options.scales.y.ticks.color = palette.textMuted;
+        curveChart.options.scales.y.grid.color = palette.grid;
+        curveChart.options.plugins.legend.labels.color = palette.textSecondary;
+        curveChart.update();
+      }
+    }
+
+    function calculate() {
+      const params = {
+        taxpayerType,
+        ageGroup,
+        grossIncome: parseNonNegative('grossIncome', DEFAULTS.grossIncome),
+        otherIncome: parseNonNegative('otherIncome', DEFAULTS.otherIncome),
+        ded80C: parseNonNegative('ded80C', DEFAULTS.ded80C),
+        ded80CCD1B: parseNonNegative('ded80CCD1B', DEFAULTS.ded80CCD1B),
+        ded80D: parseNonNegative('ded80D', DEFAULTS.ded80D),
+        dedHRA: parseNonNegative('dedHRA', DEFAULTS.dedHRA),
+        dedHomeLoan: parseNonNegative('dedHomeLoan', DEFAULTS.dedHomeLoan),
+        ded80CCD2: parseNonNegative('ded80CCD2', DEFAULTS.ded80CCD2),
+        dedOther: parseNonNegative('dedOther', DEFAULTS.dedOther)
+      };
+
+      const cmp = compareRegimes(params);
+      lastComparison = cmp;
+
+      renderStatus(cmp);
+      renderKPIs(cmp);
+      renderComparisonTable(cmp);
+      renderBreakdownChart(cmp);
+      renderCurveChart(cmp);
+      renderSlabTable(cmp);
+    }
+
+    function resetDefaults() {
+      taxpayerType = DEFAULTS.taxpayerType;
+      ageGroup = DEFAULTS.ageGroup;
+
+      document.querySelectorAll('#taxpayerTypeGroup .seg-btn').forEach(b => {
+        const active = b.dataset.value === taxpayerType;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('#ageGroupGroup .seg-btn').forEach(b => {
+        const active = b.dataset.value === ageGroup;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      document.getElementById('stdDedHint').textContent = 'Standard Deduction: ₹75,000 (New) · ₹50,000 (Old)';
+      document.getElementById('ageHint').textContent = 'Old Regime basic exemption: ₹2.5L (Below 60) · New Regime is ₹4L for all ages.';
+
+      fieldConfigs.forEach(([numId, rangeId, valueId, cap]) => {
+        const val = DEFAULTS[numId];
+        const numEl = document.getElementById(numId);
+        const rangeEl = document.getElementById(rangeId);
+        const labelEl = document.getElementById(valueId);
+        numEl.value = String(val);
+        rangeEl.value = String(Math.min(Number(rangeEl.max), val));
+        updateSliderProgress(rangeEl);
+        updateFieldLabel(labelEl, val, cap);
+      });
+
+      calculate();
+    }
+
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+    document.getElementById('resetBtn').addEventListener('click', resetDefaults);
+
+    calculate();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (breakdownChart) breakdownChart.update('none');
+        if (curveChart) curveChart.update('none');
+      });
+    }
+  </script>
+</body>
+</html>

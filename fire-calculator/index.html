@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIRE &amp; Retirement Corpus Calculator · SD Wealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin></script>
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --bg-input: rgba(255, 255, 255, 0.05);
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --text-primary: #F9FAFB;
+      --text-secondary: #D1D5DB;
+      --text-muted: #9CA3AF;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-light: rgba(255, 255, 255, 0.06);
+      --accent: #10B981;
+      --accent-dark: #047857;
+      --accent-glow: rgba(16, 185, 129, 0.3);
+      --accent-secondary: #06D6A0;
+      --neutral: #9CA3AF;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --body-gradient: radial-gradient(ellipse at 20% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+      --series-primary: #10B981;
+      --series-secondary: #06B6D4;
+      --series-muted: #9CA3AF;
+      --series-contrast: #F9FAFB;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #FCD34D;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.45);
+      --danger-text: #FCA5A5;
+      --shortfall-row-bg: rgba(239, 68, 68, 0.10);
+      --retire-row-bg: rgba(6, 182, 212, 0.05);
+      --coast-bg: rgba(6, 182, 212, 0.12);
+      --coast-border: rgba(6, 182, 212, 0.4);
+    }
+
+    body.light {
+      --bg-primary: #ffffff;
+      --bg-secondary: #F9FAFB;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-input: rgba(0, 0, 0, 0.04);
+      --bg-hover: rgba(17, 24, 39, 0.04);
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --border: rgba(17, 24, 39, 0.1);
+      --border-light: rgba(17, 24, 39, 0.06);
+      --accent: #064E3B;
+      --accent-dark: #047857;
+      --accent-glow: rgba(6, 78, 59, 0.15);
+      --accent-secondary: #10B981;
+      --chart-grid: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --body-gradient: none;
+      --series-primary: #064E3B;
+      --series-secondary: #0D9488;
+      --series-muted: #6B7280;
+      --series-contrast: #111827;
+      --warn-bg: rgba(217, 119, 6, 0.09);
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400E;
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.4);
+      --danger-text: #991B1B;
+      --shortfall-row-bg: rgba(220, 38, 38, 0.07);
+      --retire-row-bg: rgba(13, 148, 136, 0.05);
+      --coast-bg: rgba(13, 148, 136, 0.09);
+      --coast-border: rgba(13, 148, 136, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      background-image: var(--body-gradient);
+      color: var(--text-primary);
+      font-family: 'Work Sans', sans-serif;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .logo-link { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; flex: 1 1 auto; min-width: 0; }
+    .icon-square { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--accent); border-radius: 12px; color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 15px var(--accent-glow); transition: all 0.3s; }
+    .icon-square svg { width: 24px; height: 24px; }
+    .logo-link:hover .icon-square { background: var(--accent); color: #fff; box-shadow: 0 0 20px var(--accent-glow); }
+    .wordmark { font-weight: 600; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-actions, .action-left, .action-right { display: flex; align-items: center; gap: 12px; }
+    .header-actions { flex-shrink: 0; }
+    .home-btn, .theme-toggle, .hamburger-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; text-decoration: none; transition: all 0.3s; }
+    .home-btn svg, .theme-toggle svg, .hamburger-btn svg { width: 20px; height: 20px; }
+    .home-btn:hover, .theme-toggle:hover, .hamburger-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .hamburger-btn { display: none; }
+
+    .layout { max-width: 1440px; margin: 0 auto; padding: 24px 32px; display: flex; gap: 32px; align-items: flex-start; }
+    #shared-sidebar { flex: 0 0 240px; position: sticky; top: 90px; align-self: flex-start; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-link { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+    .sidebar-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link.active { border-color: var(--accent); color: #fff; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link .sidebar-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent); }
+    .sidebar-link .sidebar-icon svg { width: 16px; height: 16px; }
+    .sidebar-link.active .sidebar-icon { color: #fff; }
+    .sidebar-home { font-weight: 600; text-align: center; }
+
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 30; }
+    .drawer-overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; left: -80%; width: 80%; max-width: 300px; height: 100vh; padding: 24px; overflow-y: auto; background: var(--bg-primary); border-right: 1px solid var(--border); z-index: 40; transition: left 0.3s ease; }
+    .drawer.open { left: 0; }
+    .drawer-close { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+    .drawer-close svg { width: 18px; height: 18px; }
+    .drawer .sidebar-link { margin-bottom: 8px; }
+
+    .main-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+    .card { border: 1px solid var(--border); border-radius: 16px; padding: 28px; background: var(--bg-card); backdrop-filter: blur(16px); box-shadow: var(--shadow-card); transition: background 0.3s, border-color 0.3s; }
+    .card h2 { font: 700 28px 'Cormorant Garamond', serif; margin-bottom: 6px; color: var(--text-primary); }
+    .card-description { color: var(--text-secondary); font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
+    .rule-note { margin: 0 0 24px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg-hover); color: var(--text-secondary); font-size: 12.5px; line-height: 1.55; }
+    .rule-note strong { color: var(--text-primary); }
+
+    .input-section-title {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-light);
+      margin-top: 6px;
+    }
+    .input-section-title:first-child { margin-top: 0; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 16px 20px; }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    .field label { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+
+    .field-slider-row input[type=number] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font: 500 14px 'IBM Plex Mono', monospace;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field-slider-row input[type=number]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .slider-value { min-height: 16px; color: var(--text-muted); font: 500 12px 'IBM Plex Mono', monospace; }
+    .field-hint { color: var(--text-muted); font-size: 11px; line-height: 1.35; }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .mode-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+      font-family: 'Work Sans', sans-serif;
+    }
+    .mode-tab:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+    .mode-tab:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .mode-tab.active {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      color: var(--text-primary);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .mode-tab-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .mode-tab.active .mode-tab-title { color: var(--accent); }
+    .mode-tab-mult {
+      margin-left: auto;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font: 500 11px 'IBM Plex Mono', monospace;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .mode-tab.active .mode-tab-mult {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .mode-tab-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+    .btn { padding: 11px 20px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font: 600 13.5px 'Work Sans', sans-serif; letter-spacing: 0.02em; cursor: pointer; transition: all 0.25s; }
+    .btn:hover { background: var(--accent-dark); box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-outline { background: transparent; color: var(--accent); }
+    .btn-outline:hover { background: var(--accent); color: #fff; }
+    .btn-sm { padding: 8px 14px; font-size: 12.5px; }
+
+    .status {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent-glow);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .status strong { color: var(--accent); }
+    .status.status-warning {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+    .status.status-warning strong { color: var(--warn-text); }
+    .status.status-danger {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+    .status.status-danger strong { color: var(--danger-text); }
+    .status-note { margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .result-item {
+      padding: 16px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .result-item.highlight { border-color: var(--accent); background: var(--accent-glow); }
+    .result-label { color: var(--text-muted); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .result-value { color: var(--accent); font: 600 18px 'IBM Plex Mono', monospace; word-break: break-word; font-variant-numeric: tabular-nums; }
+    .result-value.value-secondary { color: var(--series-secondary); }
+    .result-value.value-neutral { color: var(--text-primary); }
+    .result-value.value-danger { color: var(--danger-text); }
+    .result-value.value-warn { color: var(--warn-text); }
+    .result-sub { color: var(--text-muted); font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; line-height: 1.35; }
+
+    .section-subhead {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 26px;
+      margin-bottom: 12px;
+    }
+    .section-subhead h3 {
+      font: 700 22px 'Cormorant Garamond', serif;
+      color: var(--text-primary);
+    }
+    .section-subhead span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .compare-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+    .compare-card.clickable { cursor: pointer; }
+    .compare-card.clickable:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .compare-card.active {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+    .compare-card.coast-card {
+      border-color: var(--coast-border);
+      background: var(--coast-bg);
+    }
+    .compare-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .compare-title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+    .compare-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font: 500 10px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .compare-badge.badge-ok {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+    .compare-badge.badge-warn {
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+      background: var(--warn-bg);
+    }
+    .compare-badge.badge-danger {
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+      background: var(--danger-bg);
+    }
+    .compare-badge.badge-coast {
+      border-color: var(--series-secondary);
+      color: var(--series-secondary);
+    }
+    .compare-amount {
+      font: 600 18px 'IBM Plex Mono', monospace;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+    .compare-card.active .compare-amount { color: var(--accent); }
+    .compare-card.coast-card .compare-amount { color: var(--series-secondary); }
+    .compare-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-light);
+      font: 400 11.5px 'IBM Plex Mono', monospace;
+      color: var(--text-secondary);
+    }
+    .compare-meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .compare-meta-row span:first-child { color: var(--text-muted); }
+
+    .swr-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      background: var(--bg-hover);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .swr-strip strong {
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .chart-card h3 {
+      font: 700 20px 'Cormorant Garamond', serif;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+    .chart-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      min-height: 16px;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 310px;
+      width: 100%;
+    }
+    .chart-canvas-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .table-container { margin-top: 28px; }
+    .table-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .table-header-row h3 {
+      font: 700 22px 'Cormorant Garamond', serif;
+      color: var(--text-primary);
+    }
+    .table-header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .table-wrap {
+      max-height: 460px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      min-width: 760px;
+    }
+    .table-wrap thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-secondary);
+      z-index: 2;
+      text-align: right;
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .table-wrap thead th:first-child,
+    .table-wrap tbody td:first-child,
+    .table-wrap thead th:nth-child(2),
+    .table-wrap tbody td:nth-child(2) {
+      text-align: left;
+      white-space: nowrap;
+    }
+    .table-wrap tbody td {
+      text-align: right;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .table-wrap tbody td.col-total { color: var(--text-primary); font-weight: 600; }
+    .table-wrap tbody td.col-inflow { color: var(--accent); font-weight: 500; }
+    .table-wrap tbody td.col-outflow { color: var(--series-secondary); font-weight: 500; }
+    .table-wrap tbody tr:hover td { background: var(--bg-hover); }
+    .table-wrap tbody tr.retire-row td { background: var(--retire-row-bg); }
+    .table-wrap tbody tr.retire-start-row td { border-top: 2px solid var(--accent); }
+    .table-wrap tbody tr.shortfall-row td { background: var(--shortfall-row-bg); }
+    .table-wrap tbody tr.shortfall-row td:first-child,
+    .table-wrap tbody tr.shortfall-row td.col-outflow {
+      color: var(--danger-text);
+      font-weight: 600;
+    }
+
+    .phase-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .phase-badge.phase-accum {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+    .phase-badge.phase-retire {
+      color: var(--series-secondary);
+      border-color: var(--coast-border);
+      background: var(--coast-bg);
+    }
+    .phase-badge.phase-shortfall {
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+    .ref-tag {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-left: 5px;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 1120px) {
+      .compare-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 980px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 16px; flex-direction: column; align-items: stretch; gap: 12px; }
+      .logo-link { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .action-left { order: 0; }
+      .action-right { order: 1; }
+      .hamburger-btn { display: flex; }
+      .layout { flex-direction: column; padding: 16px; gap: 16px; }
+      #shared-sidebar { display: none; }
+      .main-content { width: 100%; }
+      .card { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .mode-tabs { grid-template-columns: 1fr; }
+      .compare-grid { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
+      .chart-canvas-wrap { height: 260px; }
+    }
+  </style>
+  <link rel="stylesheet" href="../shared-theme.css" />
+</head>
+<body>
+  <header class="header">
+    <a href="../index.html" class="logo-link">
+      <div class="icon-square">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2c.6 3.5-1 5.8-2.6 7.5C7.8 11.2 6.5 12.9 6.5 15a5.5 5.5 0 0011 0c0-2.6-1.4-4.7-2.6-6.2-.5 1.5-1.3 2.3-2.2 2.7.5-2.6-.1-5.8-.7-9.5z" /></svg>
+      </div>
+      <p class="wordmark">SD Wealth · FIRE &amp; Retirement Corpus</p>
+      <span class="system-time" id="systemTime" aria-live="polite"></span>
+    </a>
+    <div class="header-actions">
+      <div class="action-left">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+      </div>
+      <div class="action-right">
+        <a href="../index.html" class="home-btn" aria-label="Home">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        </a>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open navigation menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <div class="drawer" id="mobileDrawer"></div>
+
+  <div class="layout">
+    <aside id="shared-sidebar" aria-label="Calculator navigation"></aside>
+    <main class="main-content">
+      <div class="card">
+        <h2>FIRE &amp; Retirement Corpus Calculator</h2>
+        <p class="card-description">Estimate your Financial Independence, Retire Early (FIRE) target across Lean, Regular, Fat, and Coast FIRE using India-aware inflation, annuity-due longevity math, and annual SIP step-up compounding.</p>
+        <div class="rule-note">
+          <strong>Methodology &amp; Assumptions:</strong> Accumulation compounds monthly at the effective monthly rate matching your annual pre-retirement return, with SIPs invested at month-end and stepped up annually. Required corpus uses an <strong>annuity-due</strong> real-return model (withdrawals at the start of each retirement year, inflation-indexed) to last through Life Expectancy. All projections are <strong>pre-tax</strong>, deterministic, and illustrative—for long Indian retirements (30–40 yrs), implied SWRs around <strong>3.0%–3.5% (28×–33×)</strong> are more conservative than the US 4% (25×) rule.
+        </div>
+
+        <div class="form-grid">
+          <div class="input-section-title">FIRE Style</div>
+          <div class="field field-wide">
+            <label id="fireModeLabel">Active Withdrawal Style</label>
+            <div class="mode-tabs" role="tablist" aria-labelledby="fireModeLabel">
+              <button type="button" class="mode-tab" role="tab" id="tabLean" data-mode="lean" aria-selected="false">
+                <span class="mode-tab-title">Lean FIRE <span class="mode-tab-mult">0.75×</span></span>
+                <span class="mode-tab-desc">75% of current monthly expenses</span>
+              </button>
+              <button type="button" class="mode-tab active" role="tab" id="tabRegular" data-mode="regular" aria-selected="true">
+                <span class="mode-tab-title">Regular FIRE <span class="mode-tab-mult">1.00×</span></span>
+                <span class="mode-tab-desc">100% of current lifestyle expenses</span>
+              </button>
+              <button type="button" class="mode-tab" role="tab" id="tabFat" data-mode="fat" aria-selected="false">
+                <span class="mode-tab-title">Fat FIRE <span class="mode-tab-mult">1.50×</span></span>
+                <span class="mode-tab-desc">150% for spacious / travel lifestyle</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="input-section-title">Timeline &amp; Expenses</div>
+          <div class="field">
+            <label for="currentAge">Current Age</label>
+            <div class="field-slider-row">
+              <input type="number" id="currentAge" value="30" min="18" max="70" step="1" />
+              <span class="slider-value" id="currentAgeValue">Age 30</span>
+              <input type="range" id="currentAgeRange" min="18" max="70" value="30" step="1" aria-label="Current age slider" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="targetAge">Target Retirement Age</label>
+            <div class="field-slider-row">
+              <input type="number" id="targetAge" value="50" min="25" max="75" step="1" />
+              <span class="slider-value" id="targetAgeValue">Age 50</span>
+              <input type="range" id="targetAgeRange" min="25" max="75" value="50" step="1" aria-label="Target retirement age slider" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="lifeExp">Life Expectancy</label>
+            <div class="field-slider-row">
+              <input type="number" id="lifeExp" value="85" min="50" max="105" step="1" />
+              <span class="slider-value" id="lifeExpValue">Age 85</span>
+              <input type="range" id="lifeExpRange" min="50" max="105" value="85" step="1" aria-label="Life expectancy slider" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="monthlyExpense">Current Monthly Expenses (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="monthlyExpense" value="75000" min="5000" max="2000000" step="5000" />
+              <span class="slider-value" id="monthlyExpenseValue">75.0 Thousand</span>
+              <input type="range" id="monthlyExpenseRange" min="5000" max="2000000" value="75000" step="5000" aria-label="Current monthly expenses slider" />
+            </div>
+          </div>
+
+          <div class="input-section-title">Current Corpus &amp; Investments</div>
+          <div class="field">
+            <label for="currentCorpus">Current Retirement Savings / Corpus (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="currentCorpus" value="2500000" min="0" max="500000000" step="50000" />
+              <span class="slider-value" id="currentCorpusValue">25.00 Lakh</span>
+              <input type="range" id="currentCorpusRange" min="0" max="500000000" value="2500000" step="50000" aria-label="Current retirement corpus slider" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="monthlySip">Current Monthly Investment / SIP (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="monthlySip" value="60000" min="0" max="2000000" step="5000" />
+              <span class="slider-value" id="monthlySipValue">60.0 Thousand</span>
+              <input type="range" id="monthlySipRange" min="0" max="2000000" value="60000" step="5000" aria-label="Current monthly SIP slider" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="sipStepUp">Annual SIP Step-up (%)</label>
+            <div class="field-slider-row">
+              <input type="number" id="sipStepUp" value="8.0" min="0" max="30" step="0.5" />
+              <span class="slider-value" id="sipStepUpValue">8.0%</span>
+              <input type="range" id="sipStepUpRange" min="0" max="30" value="8.0" step="0.5" aria-label="Annual SIP step-up slider" />
+            </div>
+          </div>
+
+          <div class="input-section-title">Return &amp; Inflation Assumptions</div>
+          <div class="field">
+            <label for="preReturn">Pre-Retirement Annual Return (%)</label>
+            <div class="field-slider-row">
+              <input type="number" id="preReturn" value="11.0" min="0" max="25" step="0.1" />
+              <span class="slider-value" id="preReturnValue">11.0%</span>
+              <input type="range" id="preReturnRange" min="0" max="25" value="11.0" step="0.1" aria-label="Pre-retirement annual return slider" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="postReturn">Post-Retirement Annual Return (%)</label>
+            <div class="field-slider-row">
+              <input type="number" id="postReturn" value="8.0" min="0" max="20" step="0.1" />
+              <span class="slider-value" id="postReturnValue">8.0%</span>
+              <input type="range" id="postReturnRange" min="0" max="20" value="8.0" step="0.1" aria-label="Post-retirement annual return slider" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="inflationRate">Annual Inflation Rate (%)</label>
+            <div class="field-slider-row">
+              <input type="number" id="inflationRate" value="6.0" min="0" max="15" step="0.1" />
+              <span class="slider-value" id="inflationRateValue">6.0%</span>
+              <input type="range" id="inflationRateRange" min="0" max="15" value="6.0" step="0.1" aria-label="Annual inflation rate slider" />
+            </div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn" id="calculateBtn" type="button">Recalculate</button>
+          <button class="btn btn-outline" id="resetBtn" type="button">Reset Defaults</button>
+        </div>
+
+        <div class="status" id="statusMessage" role="status" aria-live="polite"></div>
+
+        <div class="results-grid">
+          <div class="result-item highlight">
+            <div class="result-label" id="kpiRequiredLabel">Required FIRE Corpus</div>
+            <div class="result-value" id="kpiRequired">₹0</div>
+            <div class="result-sub" id="kpiRequiredSub">—</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Projected Corpus</div>
+            <div class="result-value value-neutral" id="kpiProjected">₹0</div>
+            <div class="result-sub" id="kpiProjectedSub">—</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="kpiGapLabel">Surplus / Gap</div>
+            <div class="result-value" id="kpiGap">₹0</div>
+            <div class="result-sub" id="kpiGapSub">—</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Required Monthly SIP</div>
+            <div class="result-value value-neutral" id="kpiRequiredSip">₹0</div>
+            <div class="result-sub" id="kpiRequiredSipSub">—</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Coast FIRE Today</div>
+            <div class="result-value value-secondary" id="kpiCoast">₹0</div>
+            <div class="result-sub" id="kpiCoastSub">—</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Implied SWR</div>
+            <div class="result-value value-secondary" id="kpiSwr">0.00%</div>
+            <div class="result-sub" id="kpiSwrSub">—</div>
+          </div>
+          <div class="result-item highlight">
+            <div class="result-label">Est. FIRE Age</div>
+            <div class="result-value" id="kpiFireAge">—</div>
+            <div class="result-sub" id="kpiFireAgeSub">—</div>
+          </div>
+        </div>
+
+        <div class="section-subhead">
+          <h3>FIRE Milestones Comparison</h3>
+          <span>Click Lean, Regular, or Fat to switch the active projection</span>
+        </div>
+        <div class="compare-grid" id="compareGrid"></div>
+        <div class="swr-strip" id="swrStrip"></div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Accumulation vs. FIRE Target</h3>
+            <p class="chart-sub" id="accumChartSub">Projected corpus compared with Coast FIRE glidepath and total invested</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="accumulationChart" aria-label="Accumulation versus FIRE target line chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Post-Retirement Drawdown Projection</h3>
+            <p class="chart-sub" id="drawdownChartSub">Sustainability of your projected corpus versus exact required corpus</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="drawdownChart" aria-label="Post-retirement drawdown projection chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header-row">
+            <div>
+              <h3>Year-by-Year Wealth &amp; Drawdown Schedule</h3>
+              <p class="table-header-sub">Accumulation (SIP contributions) through retirement (inflation-adjusted withdrawals to life expectancy)</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="exportCsvBtn" type="button">Export CSV</button>
+          </div>
+          <div class="table-wrap" id="tableWrap"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">This projection is illustrative and pre-tax. · SD Wealth · Private Office</footer>
+
+  <script src="../shared-nav.js"></script>
+  <script>
+    injectSharedSidebar('fire', '../');
+    injectMobileDrawer('fire', '../');
+
+    // Mark numeric inputs as already having formatted compact units so shared-nav's initAmountWords does not inject duplicates.
+    document.querySelectorAll('input[type="number"]').forEach((el) => {
+      el.dataset.amountWordsReady = 'true';
+    });
+    initSharedClock();
+
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', () => toggleMobileDrawer());
+    if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => toggleMobileDrawer(true));
+    if (drawerOverlay) drawerOverlay.addEventListener('click', () => toggleMobileDrawer(true));
+  </script>
+
+  <script>
+    const FIRE_MODES = {
+      lean: { key: 'lean', label: 'Lean FIRE', shortLabel: 'Lean', multiplier: 0.75, desc: '75% of current expenses' },
+      regular: { key: 'regular', label: 'Regular FIRE', shortLabel: 'Regular', multiplier: 1.0, desc: '100% of current expenses' },
+      fat: { key: 'fat', label: 'Fat FIRE', shortLabel: 'Fat', multiplier: 1.5, desc: '150% of current expenses' }
+    };
+
+    const DEFAULTS = {
+      currentAge: 30,
+      targetAge: 50,
+      lifeExp: 85,
+      monthlyExpense: 75000,
+      currentCorpus: 2500000,
+      monthlySip: 60000,
+      sipStepUp: 8.0,
+      preReturn: 11.0,
+      postReturn: 8.0,
+      inflationRate: 6.0,
+      fireMode: 'regular'
+    };
+
+    let activeFireMode = DEFAULTS.fireMode;
+    let accumulationChart = null;
+    let drawdownChart = null;
+    let lastSimulation = null;
+
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    const savedTheme = localStorage.getItem('sd-wealth-theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      sunIcon.style.display = 'none';
+      moonIcon.style.display = 'block';
+    }
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      localStorage.setItem('sd-wealth-theme', isLight ? 'light' : 'dark');
+      sunIcon.style.display = isLight ? 'none' : 'block';
+      moonIcon.style.display = isLight ? 'block' : 'none';
+      updateChartColors();
+    });
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function getThemePalette() {
+      const isLight = document.body.classList.contains('light');
+      return {
+        primary: isLight ? '#064E3B' : '#10B981',
+        primaryFill: isLight ? 'rgba(6, 78, 59, 0.14)' : 'rgba(16, 185, 129, 0.16)',
+        secondary: isLight ? '#0D9488' : '#06B6D4',
+        secondaryFill: isLight ? 'rgba(13, 148, 136, 0.08)' : 'rgba(6, 182, 212, 0.10)',
+        muted: isLight ? '#6B7280' : '#9CA3AF',
+        contrast: isLight ? '#111827' : '#F9FAFB',
+        textMuted: getCSSVar('--text-muted') || (isLight ? '#6B7280' : '#9CA3AF'),
+        textSecondary: getCSSVar('--text-secondary') || (isLight ? '#4B5563' : '#D1D5DB'),
+        grid: getCSSVar('--chart-grid') || (isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)')
+      };
+    }
+
+    function formatIndianCompact(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return (amount / 10000000).toFixed(2) + ' Crore';
+      if (abs >= 100000) return (amount / 100000).toFixed(2) + ' Lakh';
+      if (abs >= 1000) return (amount / 1000).toFixed(1) + ' Thousand';
+      return Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatIndianShort(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '₹0';
+      const sign = amount < 0 ? '-' : '';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return sign + '₹' + (abs / 10000000).toFixed(2) + ' Cr';
+      if (abs >= 100000) return sign + '₹' + (abs / 100000).toFixed(2) + ' L';
+      if (abs >= 1000) return sign + '₹' + (abs / 1000).toFixed(1) + ' K';
+      return sign + '₹' + Math.round(abs).toLocaleString('en-IN');
+    }
+
+    function formatCurrency(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '₹0';
+      const rounded = Math.round(num);
+      const sign = rounded < 0 ? '-' : '';
+      return sign + '₹' + Math.abs(rounded).toLocaleString('en-IN');
+    }
+
+    function formatPercent(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '0.0%';
+      return num.toFixed(1) + '%';
+    }
+
+    function formatAge(value) {
+      const n = Math.round(Number(value) || 0);
+      return 'Age ' + n;
+    }
+
+    function parseNonNegative(id, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const raw = el.value.trim();
+      if (raw === '') return 0;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.max(0, num);
+    }
+
+    function updateSliderProgress(rangeInput) {
+      const min = Number(rangeInput.min) || 0;
+      const max = Number(rangeInput.max) || 100;
+      const val = Number(rangeInput.value);
+      const clamped = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
+      const pct = max > min ? ((clamped - min) / (max - min)) * 100 : 0;
+      rangeInput.style.setProperty('--slider-progress', pct.toFixed(2) + '%');
+    }
+
+    const fieldConfigs = [
+      ['currentAge', 'currentAgeRange', 'currentAgeValue', formatAge],
+      ['targetAge', 'targetAgeRange', 'targetAgeValue', formatAge],
+      ['lifeExp', 'lifeExpRange', 'lifeExpValue', formatAge],
+      ['monthlyExpense', 'monthlyExpenseRange', 'monthlyExpenseValue', formatIndianCompact],
+      ['currentCorpus', 'currentCorpusRange', 'currentCorpusValue', formatIndianCompact],
+      ['monthlySip', 'monthlySipRange', 'monthlySipValue', formatIndianCompact],
+      ['sipStepUp', 'sipStepUpRange', 'sipStepUpValue', formatPercent],
+      ['preReturn', 'preReturnRange', 'preReturnValue', formatPercent],
+      ['postReturn', 'postReturnRange', 'postReturnValue', formatPercent],
+      ['inflationRate', 'inflationRateRange', 'inflationRateValue', formatPercent]
+    ];
+
+    function bindFieldPair(numberId, rangeId, valueId, formatter) {
+      const numberEl = document.getElementById(numberId);
+      const rangeEl = document.getElementById(rangeId);
+      const labelEl = document.getElementById(valueId);
+
+      const syncFromNumber = () => {
+        const raw = numberEl.value.trim();
+        const num = raw === '' ? 0 : Number(raw);
+        if (!Number.isFinite(num)) return;
+        const min = Number(rangeEl.min);
+        const max = Number(rangeEl.max);
+        rangeEl.value = String(Math.min(max, Math.max(min, num)));
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(Math.max(0, num));
+        calculate();
+      };
+
+      const syncFromRange = () => {
+        numberEl.value = rangeEl.value;
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(Number(rangeEl.value));
+        calculate();
+      };
+
+      numberEl.addEventListener('input', syncFromNumber);
+      rangeEl.addEventListener('input', syncFromRange);
+
+      updateSliderProgress(rangeEl);
+      labelEl.textContent = formatter(Number(numberEl.value));
+    }
+
+    fieldConfigs.forEach(cfg => bindFieldPair(...cfg));
+
+    function setFireMode(mode) {
+      if (!FIRE_MODES[mode]) return;
+      activeFireMode = mode;
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        const isActive = btn.dataset.mode === mode;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+      calculate();
+    }
+
+    document.querySelectorAll('.mode-tab').forEach(btn => {
+      btn.addEventListener('click', () => setFireMode(btn.dataset.mode));
+    });
+
+    // ===================== PURE FIRE MATH ENGINE =====================
+
+    /**
+     * Required corpus at retirement (annuity-due: withdrawn at start of each retirement year).
+     * Exact closed-form using real return rReal = (1 + rPost) / (1 + infl) - 1.
+     */
+    function computeRequiredCorpus(annualExpToday, multiplier, yearsToRetire, retYears, rPost, infl) {
+      const safeYearsToRet = Math.max(0, yearsToRetire);
+      const safeRetYears = Math.max(1, retYears);
+      const safeMult = Math.max(0, multiplier);
+      const expAtRet = Math.max(0, annualExpToday) * safeMult * Math.pow(1 + infl, safeYearsToRet);
+      const rReal = (1 + rPost) / (1 + infl) - 1;
+
+      let requiredCorpus = 0;
+      if (expAtRet > 0) {
+        if (Math.abs(rReal) < 1e-9) {
+          requiredCorpus = expAtRet * safeRetYears;
+        } else {
+          requiredCorpus = expAtRet * ((1 - Math.pow(1 + rReal, -safeRetYears)) / rReal) * (1 + rReal);
+        }
+      }
+      const requiredToday = requiredCorpus / Math.pow(1 + infl, safeYearsToRet);
+      const impliedSwrPct = requiredCorpus > 0 ? (expAtRet / requiredCorpus) * 100 : 0;
+      const multiple = expAtRet > 0 ? requiredCorpus / expAtRet : 0;
+
+      return {
+        expAtRet,
+        rReal,
+        requiredCorpus,
+        requiredToday,
+        impliedSwrPct,
+        multiple
+      };
+    }
+
+    /**
+     * Simulates monthly accumulation with end-of-month SIP contributions and annual step-up.
+     * Uses effective monthly rate so 12 months of compounding equals exact annual rPre.
+     */
+    function simulateAccumulation(startCorpus, monthlySip, stepUp, rPre, years) {
+      const safeYears = Math.max(0, Math.round(years));
+      const mRate = Math.pow(1 + Math.max(0, rPre), 1 / 12) - 1;
+      let balance = Math.max(0, startCorpus);
+      let invested = Math.max(0, startCorpus);
+      const yearly = [];
+
+      for (let y = 1; y <= safeYears; y++) {
+        const startBal = balance;
+        const sipThisYear = Math.max(0, monthlySip) * Math.pow(1 + Math.max(0, stepUp), y - 1);
+        let contribYear = 0;
+        for (let m = 0; m < 12; m++) {
+          balance = balance * (1 + mRate) + sipThisYear;
+          contribYear += sipThisYear;
+        }
+        invested += contribYear;
+        const growthYear = balance - startBal - contribYear;
+        yearly.push({
+          yearIndex: y,
+          contribution: contribYear,
+          monthlySip: sipThisYear,
+          growth: growthYear,
+          endingBalance: balance,
+          totalInvested: invested
+        });
+      }
+
+      return {
+        endingCorpus: balance,
+        totalInvested: invested,
+        yearly
+      };
+    }
+
+    /**
+     * Exact starting monthly SIP (with annual step-up) needed to hit targetCorpus.
+     * Leverages linearity of ending corpus in starting SIP.
+     */
+    function computeRequiredStartingSip(startCorpus, targetCorpus, stepUp, rPre, yearsToRetire) {
+      if (yearsToRetire <= 0) {
+        return { sip: null, alreadyFunded: startCorpus >= targetCorpus };
+      }
+      const fvCorpus = startCorpus * Math.pow(1 + rPre, yearsToRetire);
+      if (fvCorpus >= targetCorpus) {
+        return { sip: 0, alreadyFunded: true };
+      }
+      const unitSim = simulateAccumulation(0, 1, stepUp, rPre, yearsToRetire);
+      const fvUnit = unitSim.endingCorpus;
+      if (fvUnit <= 0) {
+        return { sip: null, alreadyFunded: false };
+      }
+      return {
+        sip: Math.max(0, (targetCorpus - fvCorpus) / fvUnit),
+        alreadyFunded: false
+      };
+    }
+
+    /**
+     * Simulates post-retirement drawdown (annuity-due: withdraw at start of year, then grow at rPost).
+     */
+    function simulateDrawdown(startingCorpus, expAtRet, infl, rPost, startAge, retYears) {
+      const safeRetYears = Math.max(1, Math.round(retYears));
+      let balance = Math.max(0, startingCorpus);
+      let depletionAge = null;
+      let depletionYear = null;
+      let totalWithdrawn = 0;
+      const rows = [];
+
+      for (let k = 1; k <= safeRetYears; k++) {
+        const age = startAge + k - 1;
+        const annualExpense = Math.max(0, expAtRet) * Math.pow(1 + infl, k - 1);
+        const startBal = balance;
+        const actualWithdrawn = Math.min(balance, annualExpense);
+        const shortfall = Math.max(0, annualExpense - actualWithdrawn);
+        const remainingAfterWithdraw = Math.max(0, balance - actualWithdrawn);
+        const growth = remainingAfterWithdraw * rPost;
+        balance = remainingAfterWithdraw + growth;
+        totalWithdrawn += actualWithdrawn;
+
+        if (depletionAge === null && shortfall > 1) {
+          depletionAge = age;
+          depletionYear = k;
+        }
+
+        rows.push({
+          age,
+          endAge: age + 1,
+          retYear: k,
+          annualExpense,
+          actualWithdrawn,
+          shortfall,
+          startBal,
+          growth,
+          endingBalance: balance
+        });
+      }
+
+      return {
+        rows,
+        endingBalance: balance,
+        totalWithdrawn,
+        depletionAge,
+        depletionYear
+      };
+    }
+
+    /**
+     * Finds the earliest integer age in [currentAge, lifeExp - 1] where continuing current SIP
+     * reaches that age's required FIRE corpus (to sustain until lifeExp).
+     */
+    function computeEstimatedFireAge(params, multiplier) {
+      const annualExpToday = params.monthlyExpense * 12;
+      const maxCheckAge = Math.max(params.currentAge, params.lifeExp - 1);
+      const mRate = Math.pow(1 + Math.max(0, params.preReturn), 1 / 12) - 1;
+
+      let balance = Math.max(0, params.currentCorpus);
+
+      for (let age = params.currentAge; age <= maxCheckAge; age++) {
+        const yearsElapsed = age - params.currentAge;
+        const retYearsLeft = Math.max(1, params.lifeExp - age);
+        const req = computeRequiredCorpus(annualExpToday, multiplier, yearsElapsed, retYearsLeft, params.postReturn, params.inflationRate);
+
+        if (balance >= req.requiredCorpus && req.requiredCorpus >= 0) {
+          if (age === params.currentAge) {
+            return { status: 'already', age, requiredAtAge: req.requiredCorpus, corpusAtAge: balance };
+          }
+          return { status: 'found', age, requiredAtAge: req.requiredCorpus, corpusAtAge: balance };
+        }
+
+        // Advance one year of monthly accumulation
+        if (age < maxCheckAge) {
+          const sipThisYear = Math.max(0, params.monthlySip) * Math.pow(1 + params.sipStepUp, yearsElapsed);
+          for (let m = 0; m < 12; m++) {
+            balance = balance * (1 + mRate) + sipThisYear;
+          }
+        }
+      }
+
+      return { status: 'beyond', age: null, requiredAtAge: null, corpusAtAge: balance };
+    }
+
+    function runSimulation(rawParams) {
+      const currentAge = Math.max(0, Math.round(Number.isFinite(rawParams.currentAge) ? rawParams.currentAge : DEFAULTS.currentAge));
+      const rawTargetAge = Math.round(Number.isFinite(rawParams.targetAge) ? rawParams.targetAge : DEFAULTS.targetAge);
+      const rawLifeExp = Math.round(Number.isFinite(rawParams.lifeExp) ? rawParams.lifeExp : DEFAULTS.lifeExp);
+
+      const targetAgeAdjusted = rawTargetAge < currentAge;
+      const yearsToRetire = Math.max(0, rawTargetAge - currentAge);
+      const targetAge = currentAge + yearsToRetire;
+
+      const lifeExpAdjusted = rawLifeExp <= targetAge;
+      const retYears = Math.max(1, rawLifeExp - targetAge);
+      const lifeExp = targetAge + retYears;
+
+      const monthlyExpense = Math.max(0, Number.isFinite(rawParams.monthlyExpense) ? rawParams.monthlyExpense : 0);
+      const currentCorpus = Math.max(0, Number.isFinite(rawParams.currentCorpus) ? rawParams.currentCorpus : 0);
+      const monthlySip = Math.max(0, Number.isFinite(rawParams.monthlySip) ? rawParams.monthlySip : 0);
+      const sipStepUp = Math.max(0, Number.isFinite(rawParams.sipStepUp) ? rawParams.sipStepUp : 0) / 100;
+      const preReturn = Math.max(0, Number.isFinite(rawParams.preReturn) ? rawParams.preReturn : 0) / 100;
+      const postReturn = Math.max(0, Number.isFinite(rawParams.postReturn) ? rawParams.postReturn : 0) / 100;
+      const inflationRate = Math.max(0, Number.isFinite(rawParams.inflationRate) ? rawParams.inflationRate : 0) / 100;
+      const fireMode = FIRE_MODES[rawParams.fireMode] ? rawParams.fireMode : 'regular';
+
+      const params = {
+        currentAge,
+        rawTargetAge,
+        targetAge,
+        rawLifeExp,
+        lifeExp,
+        yearsToRetire,
+        retYears,
+        monthlyExpense,
+        currentCorpus,
+        monthlySip,
+        sipStepUp,
+        preReturn,
+        postReturn,
+        inflationRate,
+        fireMode,
+        targetAgeAdjusted,
+        lifeExpAdjusted
+      };
+
+      const annualExpToday = monthlyExpense * 12;
+
+      // Shared accumulation trajectory
+      const accum = simulateAccumulation(currentCorpus, monthlySip, sipStepUp, preReturn, yearsToRetire);
+      const projectedCorpus = accum.endingCorpus;
+
+      // Compute all 3 expense tiers
+      const modes = {};
+      ['lean', 'regular', 'fat'].forEach(key => {
+        const meta = FIRE_MODES[key];
+        const req = computeRequiredCorpus(annualExpToday, meta.multiplier, yearsToRetire, retYears, postReturn, inflationRate);
+        const coastToday = yearsToRetire > 0
+          ? req.requiredCorpus / Math.pow(1 + preReturn, yearsToRetire)
+          : req.requiredCorpus;
+        const coastGap = currentCorpus - coastToday;
+        const gap = projectedCorpus - req.requiredCorpus;
+        const reqSipInfo = computeRequiredStartingSip(currentCorpus, req.requiredCorpus, sipStepUp, preReturn, yearsToRetire);
+        modes[key] = {
+          ...meta,
+          ...req,
+          coastToday,
+          coastReached: currentCorpus >= coastToday - 1,
+          coastGap,
+          gap,
+          onTrack: projectedCorpus >= req.requiredCorpus - 1,
+          reqSipInfo
+        };
+      });
+
+      const active = modes[fireMode];
+      const fireAgeInfo = computeEstimatedFireAge(params, active.multiplier);
+
+      // Accumulation chart series (includes start point at currentAge through targetAge)
+      const accumSeries = [];
+      for (let y = 0; y <= yearsToRetire; y++) {
+        const age = currentAge + y;
+        const coastTargetAtAge = yearsToRetire > 0
+          ? active.requiredCorpus / Math.pow(1 + preReturn, yearsToRetire - y)
+          : active.requiredCorpus;
+        if (y === 0) {
+          accumSeries.push({
+            age,
+            projected: currentCorpus,
+            invested: currentCorpus,
+            coastTarget: coastTargetAtAge
+          });
+        } else {
+          const row = accum.yearly[y - 1];
+          accumSeries.push({
+            age,
+            projected: row.endingBalance,
+            invested: row.totalInvested,
+            coastTarget: coastTargetAtAge
+          });
+        }
+      }
+
+      // Drawdown simulations for both projected corpus and exact required corpus
+      const projectedDrawdown = simulateDrawdown(projectedCorpus, active.expAtRet, inflationRate, postReturn, targetAge, retYears);
+      const requiredDrawdown = simulateDrawdown(active.requiredCorpus, active.expAtRet, inflationRate, postReturn, targetAge, retYears);
+
+      const drawdownSeries = [{
+        age: targetAge,
+        projectedBal: projectedCorpus,
+        requiredBal: active.requiredCorpus
+      }];
+      for (let k = 0; k < retYears; k++) {
+        drawdownSeries.push({
+          age: targetAge + k + 1,
+          projectedBal: projectedDrawdown.rows[k].endingBalance,
+          requiredBal: requiredDrawdown.rows[k].endingBalance
+        });
+      }
+
+      // Combined year-by-year schedule rows
+      const scheduleRows = [];
+      accum.yearly.forEach((row, idx) => {
+        const age = currentAge + idx;
+        const yearsElapsed = idx + 1;
+        const coastTargetEnd = active.requiredCorpus / Math.pow(1 + preReturn, Math.max(0, yearsToRetire - yearsElapsed));
+        scheduleRows.push({
+          yearNum: yearsElapsed,
+          age,
+          endAge: age + 1,
+          phase: 'Accumulation',
+          cashFlow: row.contribution,
+          growth: row.growth,
+          endingCorpus: row.endingBalance,
+          realValueToday: row.endingBalance / Math.pow(1 + inflationRate, yearsElapsed),
+          referenceValue: coastTargetEnd,
+          referenceType: 'target',
+          shortfall: 0
+        });
+      });
+
+      projectedDrawdown.rows.forEach((row, idx) => {
+        const totalYearsElapsed = yearsToRetire + idx + 1;
+        scheduleRows.push({
+          yearNum: totalYearsElapsed,
+          age: row.age,
+          endAge: row.endAge,
+          phase: 'Retirement',
+          cashFlow: -row.actualWithdrawn,
+          growth: row.growth,
+          endingCorpus: row.endingBalance,
+          realValueToday: row.endingBalance / Math.pow(1 + inflationRate, totalYearsElapsed),
+          referenceValue: row.endingBalance / Math.pow(1 + inflationRate, totalYearsElapsed),
+          referenceType: 'real',
+          shortfall: row.shortfall,
+          isFirstRetire: idx === 0
+        });
+      });
+
+      const swr25x = active.expAtRet * 25;
+      const swr30x = active.expAtRet * 30;
+      const swr33x = active.expAtRet * 33;
+
+      const finalRealValue = projectedDrawdown.endingBalance / Math.pow(1 + inflationRate, yearsToRetire + retYears);
+
+      return {
+        params,
+        active,
+        modes,
+        projectedCorpus,
+        totalInvested: accum.totalInvested,
+        accumSeries,
+        projectedDrawdown,
+        requiredDrawdown,
+        drawdownSeries,
+        scheduleRows,
+        fireAgeInfo,
+        swrRefs: { swr25x, swr30x, swr33x },
+        finalRealValue
+      };
+    }
+
+    // ===================== RENDERING =====================
+
+    function renderStatus(sim) {
+      const el = document.getElementById('statusMessage');
+      el.className = 'status';
+      const notes = [];
+
+      if (sim.params.targetAgeAdjusted) {
+        notes.push(`Target Retirement Age (${sim.params.rawTargetAge}) is below Current Age (${sim.params.currentAge}). Adjusted to Age ${sim.params.targetAge} (0 accumulation years).`);
+      }
+      if (sim.params.lifeExpAdjusted) {
+        notes.push(`Life Expectancy (${sim.params.rawLifeExp}) must exceed Target Retirement Age (${sim.params.targetAge}). Showing a 1-year retirement horizon (Age ${sim.params.targetAge} → ${sim.params.lifeExp}).`);
+      }
+
+      if (sim.active.coastReached) {
+        notes.push(`Coast FIRE achieved for ${sim.active.label}: your current corpus (${formatCurrency(sim.params.currentCorpus)}) already exceeds the ${formatCurrency(sim.active.coastToday)} needed today to grow to target with zero future SIPs.`);
+      } else {
+        notes.push(`Coast FIRE shortfall today: ${formatCurrency(Math.abs(sim.active.coastGap))} more invested today would let you stop contributing and still reach ${sim.active.label} by Age ${sim.params.targetAge}.`);
+      }
+
+      let primaryHtml = '';
+      if (sim.params.monthlyExpense <= 0) {
+        el.classList.add('status-warning');
+        primaryHtml = `<strong>Monthly expenses are ₹0.</strong> Enter positive monthly expenses to compute meaningful FIRE targets.`;
+      } else if (sim.active.onTrack) {
+        if (sim.params.targetAgeAdjusted || sim.params.lifeExpAdjusted) {
+          el.classList.add('status-warning');
+        }
+        primaryHtml = `<strong>On track for ${sim.active.label}!</strong> Projected corpus of <strong>${formatCurrency(sim.projectedCorpus)}</strong> exceeds the target by <strong>${formatCurrency(sim.active.gap)}</strong> at Age ${sim.params.targetAge}, sustaining expenses through Age ${sim.params.lifeExp}.`;
+      } else {
+        const sipNeeded = sim.active.reqSipInfo.sip;
+        const sipText = sipNeeded !== null && sipNeeded > 0
+          ? ` Increase starting SIP to <strong>${formatCurrency(sipNeeded)}/mo</strong> (with ${formatPercent(sim.params.sipStepUp * 100)} step-up) to close the gap.`
+          : '';
+        el.classList.add(sim.projectedDrawdown.depletionAge !== null ? 'status-danger' : 'status-warning');
+        primaryHtml = `<strong>Shortfall of ${formatCurrency(Math.abs(sim.active.gap))} for ${sim.active.label}.</strong> Your projected corpus (${formatCurrency(sim.projectedCorpus)}) covers ${sim.active.requiredCorpus > 0 ? ((sim.projectedCorpus / sim.active.requiredCorpus) * 100).toFixed(1) : '0.0'}% of the Age ${sim.params.targetAge} target.${sipText}`;
+      }
+
+      el.innerHTML = primaryHtml + notes.map(n => `<div class="status-note">• ${n}</div>`).join('');
+    }
+
+    function renderKPIs(sim) {
+      const a = sim.active;
+      const p = sim.params;
+
+      document.getElementById('kpiRequiredLabel').textContent = `Required ${a.shortLabel} Corpus`;
+      document.getElementById('kpiRequired').textContent = formatCurrency(a.requiredCorpus);
+      document.getElementById('kpiRequiredSub').textContent = `${formatIndianShort(a.requiredToday)} in today's ₹ · ${a.multiple.toFixed(1)}× exp`;
+
+      document.getElementById('kpiProjected').textContent = formatCurrency(sim.projectedCorpus);
+      const projReal = sim.projectedCorpus / Math.pow(1 + p.inflationRate, p.yearsToRetire);
+      document.getElementById('kpiProjectedSub').textContent = `${formatIndianShort(projReal)} today · at Age ${p.targetAge}`;
+
+      const gapEl = document.getElementById('kpiGap');
+      const gapLabelEl = document.getElementById('kpiGapLabel');
+      const gapSubEl = document.getElementById('kpiGapSub');
+      if (a.onTrack) {
+        gapLabelEl.textContent = 'Projected Surplus';
+        gapEl.textContent = '+' + formatCurrency(a.gap);
+        gapEl.classList.remove('value-danger');
+        gapSubEl.textContent = `${a.requiredCorpus > 0 ? ((sim.projectedCorpus / a.requiredCorpus) * 100).toFixed(1) : '100.0'}% funded`;
+      } else {
+        gapLabelEl.textContent = 'Projected Gap';
+        gapEl.textContent = '-' + formatCurrency(Math.abs(a.gap));
+        gapEl.classList.add('value-danger');
+        gapSubEl.textContent = `${a.requiredCorpus > 0 ? ((sim.projectedCorpus / a.requiredCorpus) * 100).toFixed(1) : '0.0'}% funded`;
+      }
+
+      const sipEl = document.getElementById('kpiRequiredSip');
+      const sipSubEl = document.getElementById('kpiRequiredSipSub');
+      if (p.yearsToRetire === 0) {
+        sipEl.textContent = a.onTrack ? '₹0' : 'Retiring Now';
+        sipSubEl.textContent = a.onTrack ? 'Already at target' : 'Extend target age';
+      } else if (a.reqSipInfo.alreadyFunded) {
+        sipEl.textContent = '₹0 / mo';
+        sipSubEl.textContent = 'Coast FIRE reached';
+      } else if (a.reqSipInfo.sip !== null) {
+        sipEl.textContent = formatCurrency(a.reqSipInfo.sip);
+        const diff = a.reqSipInfo.sip - p.monthlySip;
+        sipSubEl.textContent = diff > 1
+          ? `+${formatIndianShort(diff)}/mo vs current`
+          : `Current SIP exceeds need`;
+      } else {
+        sipEl.textContent = '—';
+        sipSubEl.textContent = 'Not computable';
+      }
+
+      document.getElementById('kpiCoast').textContent = formatCurrency(a.coastToday);
+      document.getElementById('kpiCoastSub').textContent = a.coastReached
+        ? `Reached! (+${formatIndianShort(a.coastGap)})`
+        : `${formatIndianShort(Math.abs(a.coastGap))} short today`;
+
+      document.getElementById('kpiSwr').textContent = `${a.impliedSwrPct.toFixed(2)}%`;
+      document.getElementById('kpiSwrSub').textContent = `${a.multiple.toFixed(1)}× · Real return ${(a.rReal * 100).toFixed(2)}%`;
+
+      const fireAgeEl = document.getElementById('kpiFireAge');
+      const fireAgeSubEl = document.getElementById('kpiFireAgeSub');
+      fireAgeEl.classList.remove('value-danger', 'value-warn');
+      if (sim.fireAgeInfo.status === 'already') {
+        fireAgeEl.textContent = 'Already FIRE';
+        fireAgeSubEl.textContent = `At Age ${p.currentAge}`;
+      } else if (sim.fireAgeInfo.status === 'found') {
+        fireAgeEl.textContent = `Age ${sim.fireAgeInfo.age}`;
+        const delta = sim.fireAgeInfo.age - p.targetAge;
+        if (delta < 0) {
+          fireAgeSubEl.textContent = `${Math.abs(delta)} yr${Math.abs(delta) === 1 ? '' : 's'} ahead of goal`;
+        } else if (delta === 0) {
+          fireAgeSubEl.textContent = 'Right on target age';
+        } else {
+          fireAgeEl.classList.add('value-warn');
+          fireAgeSubEl.textContent = `${delta} yr${delta === 1 ? '' : 's'} past target age`;
+        }
+      } else {
+        fireAgeEl.textContent = 'Beyond Horizon';
+        fireAgeEl.classList.add('value-danger');
+        fireAgeSubEl.textContent = `Not met before Age ${p.lifeExp}`;
+      }
+    }
+
+    function renderComparisonCards(sim) {
+      const grid = document.getElementById('compareGrid');
+      const cards = ['lean', 'regular', 'fat'].map(key => {
+        const m = sim.modes[key];
+        const isActive = sim.params.fireMode === key;
+        const badgeClass = m.onTrack ? 'badge-ok' : 'badge-warn';
+        const badgeText = m.onTrack ? 'On Track' : 'Shortfall';
+        const monthlyAtRet = m.expAtRet / 12;
+
+        return `
+          <div class="compare-card clickable${isActive ? ' active' : ''}" data-select-mode="${key}" role="button" tabindex="0" aria-pressed="${isActive ? 'true' : 'false'}">
+            <div class="compare-top">
+              <span class="compare-title">${m.label} (${m.multiplier.toFixed(2)}×)</span>
+              <span class="compare-badge ${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="compare-amount">${formatIndianShort(m.requiredCorpus)}</div>
+            <div class="compare-meta">
+              <div class="compare-meta-row"><span>Today's ₹</span><span>${formatIndianShort(m.requiredToday)}</span></div>
+              <div class="compare-meta-row"><span>Yr-1 Monthly</span><span>${formatIndianShort(monthlyAtRet)}/mo</span></div>
+              <div class="compare-meta-row"><span>Coast Today</span><span>${formatIndianShort(m.coastToday)}</span></div>
+              <div class="compare-meta-row"><span>Implied SWR</span><span>${m.impliedSwrPct.toFixed(2)}% (${m.multiple.toFixed(1)}×)</span></div>
+              <div class="compare-meta-row"><span>${m.onTrack ? 'Surplus' : 'Gap'}</span><span>${m.onTrack ? '+' : '-'}${formatIndianShort(Math.abs(m.gap))}</span></div>
+            </div>
+          </div>
+        `;
+      });
+
+      const c = sim.active;
+      const coastBadgeClass = c.coastReached ? 'badge-ok' : 'badge-coast';
+      const coastBadgeText = c.coastReached ? 'Reached!' : 'In Progress';
+      cards.push(`
+        <div class="compare-card coast-card">
+          <div class="compare-top">
+            <span class="compare-title">Coast FIRE (${c.shortLabel})</span>
+            <span class="compare-badge ${coastBadgeClass}">${coastBadgeText}</span>
+          </div>
+          <div class="compare-amount">${formatIndianShort(c.coastToday)}</div>
+          <div class="compare-meta">
+            <div class="compare-meta-row"><span>Current Corpus</span><span>${formatIndianShort(sim.params.currentCorpus)}</span></div>
+            <div class="compare-meta-row"><span>${c.coastReached ? 'Surplus Today' : 'Shortfall Today'}</span><span>${c.coastReached ? '+' : '-'}${formatIndianShort(Math.abs(c.coastGap))}</span></div>
+            <div class="compare-meta-row"><span>Grows To (Age ${sim.params.targetAge})</span><span>${formatIndianShort(c.requiredCorpus)}</span></div>
+            <div class="compare-meta-row"><span>Growth Rate</span><span>${(sim.params.preReturn * 100).toFixed(1)}% / yr</span></div>
+            <div class="compare-meta-row"><span>Years to Coast</span><span>${sim.params.yearsToRetire} yrs</span></div>
+          </div>
+        </div>
+      `);
+
+      grid.innerHTML = cards.join('');
+      grid.querySelectorAll('[data-select-mode]').forEach(card => {
+        const mode = card.dataset.selectMode;
+        card.addEventListener('click', () => setFireMode(mode));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setFireMode(mode);
+          }
+        });
+      });
+
+      const strip = document.getElementById('swrStrip');
+      strip.innerHTML = `
+        <span><strong>${sim.active.label}</strong> Yr-1 Annual Expense at Age ${sim.params.targetAge}: <strong>${formatCurrency(sim.active.expAtRet)}</strong></span>
+        <span>25× Rule (4.0% SWR): <strong>${formatIndianShort(sim.swrRefs.swr25x)}</strong></span>
+        <span>30× India Ref (3.33%): <strong>${formatIndianShort(sim.swrRefs.swr30x)}</strong></span>
+        <span>33× Conservative (3.0%): <strong>${formatIndianShort(sim.swrRefs.swr33x)}</strong></span>
+      `;
+    }
+
+    function renderAccumulationChart(sim) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('accumulationChart').getContext('2d');
+      const labels = sim.accumSeries.map(pt => `Age ${pt.age}`);
+      const projectedData = sim.accumSeries.map(pt => Math.round(pt.projected));
+      const coastData = sim.accumSeries.map(pt => Math.round(pt.coastTarget));
+      const investedData = sim.accumSeries.map(pt => Math.round(pt.invested));
+
+      document.getElementById('accumChartSub').textContent = sim.params.yearsToRetire > 0
+        ? `Age ${sim.params.currentAge} → ${sim.params.targetAge} · Total invested ${formatIndianShort(sim.totalInvested)} vs ${formatIndianShort(sim.active.requiredCorpus)} target`
+        : `Already at Target Age ${sim.params.targetAge} · Comparing current corpus vs target`;
+
+      if (accumulationChart) accumulationChart.destroy();
+
+      accumulationChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Projected Corpus',
+              data: projectedData,
+              borderColor: palette.primary,
+              backgroundColor: palette.primaryFill,
+              borderWidth: 2.5,
+              tension: 0.25,
+              fill: true,
+              pointRadius: sim.accumSeries.length === 1 ? 5 : 2,
+              pointHoverRadius: 5,
+              order: 1
+            },
+            {
+              label: `FIRE Target Curve (${sim.active.shortLabel})`,
+              data: coastData,
+              borderColor: palette.secondary,
+              backgroundColor: palette.secondary,
+              borderWidth: 2,
+              borderDash: [6, 4],
+              tension: 0.25,
+              fill: false,
+              pointRadius: sim.accumSeries.length === 1 ? 5 : 1.5,
+              pointHoverRadius: 4,
+              order: 2
+            },
+            {
+              label: 'Total Invested',
+              data: investedData,
+              borderColor: palette.muted,
+              backgroundColor: palette.muted,
+              borderWidth: 1.75,
+              borderDash: [3, 3],
+              tension: 0.2,
+              fill: false,
+              pointRadius: sim.accumSeries.length === 1 ? 4 : 0,
+              pointHoverRadius: 4,
+              order: 3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                usePointStyle: true,
+                boxWidth: 12,
+                boxHeight: 10,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => items.length ? `At ${items[0].label}` : '',
+                label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: palette.textMuted,
+                maxRotation: 45,
+                autoSkip: true,
+                maxTicksLimit: 12,
+                font: { family: 'IBM Plex Mono', size: 11 }
+              },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    function renderDrawdownChart(sim) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('drawdownChart').getContext('2d');
+      const labels = sim.drawdownSeries.map(pt => `Age ${pt.age}`);
+      const projectedData = sim.drawdownSeries.map(pt => Math.max(0, Math.round(pt.projectedBal)));
+      const requiredData = sim.drawdownSeries.map(pt => Math.max(0, Math.round(pt.requiredBal)));
+
+      document.getElementById('drawdownChartSub').textContent = sim.projectedDrawdown.depletionAge !== null
+        ? `Projected corpus depletes at Age ${sim.projectedDrawdown.depletionAge} · Required corpus lasts cleanly to Age ${sim.params.lifeExp}`
+        : `Projected corpus leaves ${formatIndianShort(sim.projectedDrawdown.endingBalance)} (${formatIndianShort(sim.finalRealValue)} today) at Age ${sim.params.lifeExp}`;
+
+      if (drawdownChart) drawdownChart.destroy();
+
+      drawdownChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'From Projected Corpus',
+              data: projectedData,
+              borderColor: palette.primary,
+              backgroundColor: palette.primaryFill,
+              borderWidth: 2.5,
+              tension: 0.25,
+              fill: true,
+              pointRadius: 1.5,
+              pointHoverRadius: 5,
+              order: 1
+            },
+            {
+              label: `From Required Corpus (${sim.active.shortLabel})`,
+              data: requiredData,
+              borderColor: palette.secondary,
+              backgroundColor: palette.secondaryFill,
+              borderWidth: 2,
+              borderDash: [6, 4],
+              tension: 0.25,
+              fill: true,
+              pointRadius: 1.5,
+              pointHoverRadius: 4,
+              order: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                usePointStyle: true,
+                boxWidth: 12,
+                boxHeight: 10,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => items.length ? `At ${items[0].label}` : '',
+                label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: palette.textMuted,
+                maxRotation: 45,
+                autoSkip: true,
+                maxTicksLimit: 12,
+                font: { family: 'IBM Plex Mono', size: 11 }
+              },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChartColors() {
+      const palette = getThemePalette();
+
+      if (accumulationChart) {
+        accumulationChart.data.datasets[0].borderColor = palette.primary;
+        accumulationChart.data.datasets[0].backgroundColor = palette.primaryFill;
+        accumulationChart.data.datasets[1].borderColor = palette.secondary;
+        accumulationChart.data.datasets[1].backgroundColor = palette.secondary;
+        accumulationChart.data.datasets[2].borderColor = palette.muted;
+        accumulationChart.data.datasets[2].backgroundColor = palette.muted;
+        accumulationChart.options.scales.x.ticks.color = palette.textMuted;
+        accumulationChart.options.scales.y.ticks.color = palette.textMuted;
+        accumulationChart.options.scales.y.grid.color = palette.grid;
+        accumulationChart.options.plugins.legend.labels.color = palette.textSecondary;
+        accumulationChart.update();
+      }
+
+      if (drawdownChart) {
+        drawdownChart.data.datasets[0].borderColor = palette.primary;
+        drawdownChart.data.datasets[0].backgroundColor = palette.primaryFill;
+        drawdownChart.data.datasets[1].borderColor = palette.secondary;
+        drawdownChart.data.datasets[1].backgroundColor = palette.secondaryFill;
+        drawdownChart.options.scales.x.ticks.color = palette.textMuted;
+        drawdownChart.options.scales.y.ticks.color = palette.textMuted;
+        drawdownChart.options.scales.y.grid.color = palette.grid;
+        drawdownChart.options.plugins.legend.labels.color = palette.textSecondary;
+        drawdownChart.update();
+      }
+    }
+
+    function renderTable(sim) {
+      const wrap = document.getElementById('tableWrap');
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Age</th>
+              <th>Phase</th>
+              <th>Contributions / Withdrawals</th>
+              <th>Portfolio Growth</th>
+              <th>Ending Corpus</th>
+              <th>Target / Real Value</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      sim.scheduleRows.forEach(r => {
+        const hasShortfall = r.shortfall > 1;
+        const classes = [];
+        if (r.phase === 'Retirement') classes.push('retire-row');
+        if (r.isFirstRetire) classes.push('retire-start-row');
+        if (hasShortfall) classes.push('shortfall-row');
+        const trClass = classes.length ? ` class="${classes.join(' ')}"` : '';
+
+        let phaseBadge = r.phase === 'Accumulation'
+          ? '<span class="phase-badge phase-accum">Accumulation</span>'
+          : '<span class="phase-badge phase-retire">Retirement</span>';
+        if (hasShortfall) {
+          phaseBadge += ' <span class="phase-badge phase-shortfall">Shortfall</span>';
+        }
+
+        const cashFlowClass = r.cashFlow >= 0 ? 'col-inflow' : 'col-outflow';
+        const cashFlowText = r.cashFlow >= 0
+          ? '+' + formatCurrency(r.cashFlow)
+          : formatCurrency(r.cashFlow);
+
+        const refLabel = r.referenceType === 'target' ? 'Coast Target' : "Today's ₹";
+
+        html += `
+          <tr${trClass}>
+            <td>Age ${r.age} → ${r.endAge} · Y${r.yearNum}</td>
+            <td>${phaseBadge}</td>
+            <td class="${cashFlowClass}">${cashFlowText}</td>
+            <td>${formatCurrency(r.growth)}</td>
+            <td class="col-total">${formatCurrency(r.endingCorpus)}</td>
+            <td>${formatCurrency(r.referenceValue)}<span class="ref-tag">${refLabel}</span></td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    function exportCSV() {
+      if (!lastSimulation || !lastSimulation.scheduleRows.length) return;
+      const headers = [
+        'Year',
+        'Start Age',
+        'End Age',
+        'Phase',
+        'Contribution or Withdrawal (INR)',
+        'Portfolio Growth (INR)',
+        'Ending Corpus (INR)',
+        'Coast Target or Real Value (INR)',
+        'Reference Type',
+        'Real Value Today (INR)',
+        'Shortfall (INR)'
+      ];
+      const csvRows = [headers.join(',')];
+      lastSimulation.scheduleRows.forEach(r => {
+        csvRows.push([
+          r.yearNum,
+          r.age,
+          r.endAge,
+          r.phase,
+          Math.round(r.cashFlow),
+          Math.round(r.growth),
+          Math.round(r.endingCorpus),
+          Math.round(r.referenceValue),
+          r.referenceType === 'target' ? 'Coast Target' : 'Real Value Today',
+          Math.round(r.realValueToday),
+          Math.round(r.shortfall)
+        ].join(','));
+      });
+
+      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `sd-wealth-fire-calculator-${lastSimulation.active.key}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function calculate() {
+      const params = {
+        currentAge: parseNonNegative('currentAge', DEFAULTS.currentAge),
+        targetAge: parseNonNegative('targetAge', DEFAULTS.targetAge),
+        lifeExp: parseNonNegative('lifeExp', DEFAULTS.lifeExp),
+        monthlyExpense: parseNonNegative('monthlyExpense', DEFAULTS.monthlyExpense),
+        currentCorpus: parseNonNegative('currentCorpus', DEFAULTS.currentCorpus),
+        monthlySip: parseNonNegative('monthlySip', DEFAULTS.monthlySip),
+        sipStepUp: parseNonNegative('sipStepUp', DEFAULTS.sipStepUp),
+        preReturn: parseNonNegative('preReturn', DEFAULTS.preReturn),
+        postReturn: parseNonNegative('postReturn', DEFAULTS.postReturn),
+        inflationRate: parseNonNegative('inflationRate', DEFAULTS.inflationRate),
+        fireMode: activeFireMode
+      };
+
+      const sim = runSimulation(params);
+      lastSimulation = sim;
+      renderStatus(sim);
+      renderKPIs(sim);
+      renderComparisonCards(sim);
+      renderAccumulationChart(sim);
+      renderDrawdownChart(sim);
+      renderTable(sim);
+    }
+
+    function resetDefaults() {
+      fieldConfigs.forEach(([numId, rangeId, valueId, formatter]) => {
+        const val = DEFAULTS[numId];
+        const numEl = document.getElementById(numId);
+        const rangeEl = document.getElementById(rangeId);
+        numEl.value = String(val);
+        rangeEl.value = String(val);
+        updateSliderProgress(rangeEl);
+        document.getElementById(valueId).textContent = formatter(val);
+      });
+      setFireMode(DEFAULTS.fireMode);
+    }
+
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+    document.getElementById('resetBtn').addEventListener('click', resetDefaults);
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+
+    calculate();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (accumulationChart) accumulationChart.update('none');
+        if (drawdownChart) drawdownChart.update('none');
+      });
+    }
+  </script>
+</body>
+</html>

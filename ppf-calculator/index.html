@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPF Calculator · SD Wealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin></script>
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --bg-input: rgba(255, 255, 255, 0.05);
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --text-primary: #F9FAFB;
+      --text-secondary: #D1D5DB;
+      --text-muted: #9CA3AF;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-light: rgba(255, 255, 255, 0.06);
+      --accent: #10B981;
+      --accent-dark: #047857;
+      --accent-glow: rgba(16, 185, 129, 0.3);
+      --accent-secondary: #06D6A0;
+      --neutral: #9CA3AF;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --body-gradient: radial-gradient(ellipse at 20% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+      --opening-color: #9CA3AF;
+      --deposit-color: #06B6D4;
+      --interest-color: #10B981;
+      --total-line-color: #F9FAFB;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #FCD34D;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.45);
+      --danger-text: #FCA5A5;
+      --milestone-bg: rgba(16, 185, 129, 0.12);
+      --milestone-border: rgba(16, 185, 129, 0.4);
+      --milestone-row-bg: rgba(16, 185, 129, 0.07);
+    }
+
+    body.light {
+      --bg-primary: #ffffff;
+      --bg-secondary: #F9FAFB;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-input: rgba(0, 0, 0, 0.04);
+      --bg-hover: rgba(17, 24, 39, 0.04);
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --border: rgba(17, 24, 39, 0.1);
+      --border-light: rgba(17, 24, 39, 0.06);
+      --accent: #064E3B;
+      --accent-dark: #047857;
+      --accent-glow: rgba(6, 78, 59, 0.15);
+      --accent-secondary: #10B981;
+      --chart-grid: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --body-gradient: none;
+      --opening-color: #6B7280;
+      --deposit-color: #0D9488;
+      --interest-color: #064E3B;
+      --total-line-color: #111827;
+      --warn-bg: rgba(217, 119, 6, 0.09);
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400E;
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.4);
+      --danger-text: #991B1B;
+      --milestone-bg: rgba(6, 78, 59, 0.08);
+      --milestone-border: rgba(6, 78, 59, 0.3);
+      --milestone-row-bg: rgba(6, 78, 59, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      background-image: var(--body-gradient);
+      color: var(--text-primary);
+      font-family: 'Work Sans', sans-serif;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .logo-link { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; flex: 1 1 auto; min-width: 0; }
+    .icon-square { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--accent); border-radius: 12px; color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 15px var(--accent-glow); transition: all 0.3s; }
+    .icon-square svg { width: 24px; height: 24px; }
+    .logo-link:hover .icon-square { background: var(--accent); color: #fff; box-shadow: 0 0 20px var(--accent-glow); }
+    .wordmark { font-weight: 600; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-actions, .action-left, .action-right { display: flex; align-items: center; gap: 12px; }
+    .header-actions { flex-shrink: 0; }
+    .home-btn, .theme-toggle, .hamburger-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; text-decoration: none; transition: all 0.3s; }
+    .home-btn svg, .theme-toggle svg, .hamburger-btn svg { width: 20px; height: 20px; }
+    .home-btn:hover, .theme-toggle:hover, .hamburger-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .hamburger-btn { display: none; }
+
+    .layout { max-width: 1440px; margin: 0 auto; padding: 24px 32px; display: flex; gap: 32px; align-items: flex-start; }
+    #shared-sidebar { flex: 0 0 240px; position: sticky; top: 90px; align-self: flex-start; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-link { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+    .sidebar-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link.active { border-color: var(--accent); color: #fff; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link .sidebar-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent); }
+    .sidebar-link .sidebar-icon svg { width: 16px; height: 16px; }
+    .sidebar-link.active .sidebar-icon { color: #fff; }
+    .sidebar-home { font-weight: 600; text-align: center; }
+
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 30; }
+    .drawer-overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; left: -80%; width: 80%; max-width: 300px; height: 100vh; padding: 24px; overflow-y: auto; background: var(--bg-primary); border-right: 1px solid var(--border); z-index: 40; transition: left 0.3s ease; }
+    .drawer.open { left: 0; }
+    .drawer-close { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+    .drawer-close svg { width: 18px; height: 18px; }
+    .drawer .sidebar-link { margin-bottom: 8px; }
+
+    .main-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+    .card { border: 1px solid var(--border); border-radius: 16px; padding: 28px; background: var(--bg-card); backdrop-filter: blur(16px); box-shadow: var(--shadow-card); transition: background 0.3s, border-color 0.3s; }
+    .card h2 { font: 700 28px 'Cormorant Garamond', serif; margin-bottom: 6px; color: var(--text-primary); }
+    .card-description { color: var(--text-secondary); font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
+    .rule-note { margin: 0 0 24px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg-hover); color: var(--text-secondary); font-size: 12.5px; line-height: 1.55; }
+    .rule-note strong { color: var(--text-primary); }
+
+    .input-section-title {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-light);
+      margin-top: 6px;
+    }
+    .input-section-title:first-child { margin-top: 0; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px 20px; }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    .field[hidden] { display: none; }
+    .field label { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .label-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font: 500 10.5px 'IBM Plex Mono', monospace;
+      color: var(--accent);
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+    }
+
+    .field-slider-row input[type=number],
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font: 500 14px 'IBM Plex Mono', monospace;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field select {
+      font-family: 'Work Sans', sans-serif;
+      font-size: 13.5px;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 36px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 13px) calc(50% - 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    .field select option {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    .field-slider-row input[type=number]:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .slider-value { min-height: 16px; color: var(--text-muted); font: 500 12px 'IBM Plex Mono', monospace; }
+    .field-hint { color: var(--text-muted); font-size: 11px; line-height: 1.4; }
+    .field-notice {
+      margin-top: 2px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+    .field-notice[hidden] { display: none; }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+    .btn { padding: 11px 20px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font: 600 13.5px 'Work Sans', sans-serif; letter-spacing: 0.02em; cursor: pointer; transition: all 0.25s; }
+    .btn:hover { background: var(--accent-dark); box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-outline { background: transparent; color: var(--accent); }
+    .btn-outline:hover { background: var(--accent); color: #fff; }
+    .btn-sm { padding: 8px 14px; font-size: 12.5px; }
+
+    .status {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent-glow);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .status strong { color: var(--accent); }
+    .status.status-warning {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--text-primary);
+    }
+    .status.status-warning strong { color: var(--warn-text); }
+    .status-note { margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .result-item {
+      padding: 16px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .result-item.highlight { border-color: var(--accent); background: var(--accent-glow); }
+    .result-label { color: var(--text-muted); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .result-value { color: var(--accent); font: 600 18px 'IBM Plex Mono', monospace; word-break: break-word; font-variant-numeric: tabular-nums; }
+    .result-value.value-deposit { color: var(--deposit-color); }
+    .result-value.value-interest { color: var(--interest-color); }
+    .result-value.value-warn { color: var(--warn-text); }
+    .result-sub { color: var(--text-muted); font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; line-height: 1.35; }
+
+    .timing-strip-wrap {
+      margin-top: 22px;
+    }
+    .timing-strip-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .timing-strip-header h3 {
+      font: 700 20px 'Cormorant Garamond', serif;
+      color: var(--text-primary);
+    }
+    .timing-strip-header span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .timing-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .timing-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 13px;
+      background: var(--bg-input);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .timing-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+    }
+    .timing-card:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .timing-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .timing-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .timing-card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .timing-badge {
+      font: 500 9.5px 'IBM Plex Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .timing-card-value {
+      font: 600 15px 'IBM Plex Mono', monospace;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .timing-card-delta {
+      font: 500 11.5px 'IBM Plex Mono', monospace;
+      color: var(--warn-text);
+      font-variant-numeric: tabular-nums;
+    }
+    .timing-card-delta.optimal {
+      color: var(--accent);
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .chart-card h3 {
+      font: 700 20px 'Cormorant Garamond', serif;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+    .chart-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 310px;
+      width: 100%;
+    }
+    .chart-canvas-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .table-container { margin-top: 28px; }
+    .table-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .table-header-row h3 {
+      font: 700 22px 'Cormorant Garamond', serif;
+      color: var(--text-primary);
+    }
+    .table-header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .table-wrap {
+      max-height: 440px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      min-width: 680px;
+    }
+    .table-wrap thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-secondary);
+      z-index: 2;
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .table-wrap thead th:first-child,
+    .table-wrap tbody td:first-child,
+    .table-wrap thead th:last-child,
+    .table-wrap tbody td:last-child {
+      text-align: left;
+    }
+    .table-wrap tbody td {
+      text-align: right;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .table-wrap tbody td.col-interest {
+      color: var(--interest-color);
+      font-weight: 500;
+    }
+    .table-wrap tbody td.col-total {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .table-wrap tbody tr:hover td { background: var(--bg-hover); }
+    .table-wrap tbody tr.milestone-row td { background: var(--milestone-row-bg); }
+    .milestone-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font: 500 10px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.03em;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: var(--bg-input);
+    }
+    .milestone-pill.accent {
+      border-color: var(--milestone-border);
+      background: var(--milestone-bg);
+      color: var(--accent);
+    }
+    .milestone-pill.solid {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+    .milestone-pill.warn {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 1080px) {
+      .timing-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 980px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 16px; flex-direction: column; align-items: stretch; gap: 12px; }
+      .logo-link { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .action-left { order: 0; }
+      .action-right { order: 1; }
+      .hamburger-btn { display: flex; }
+      .layout { flex-direction: column; padding: 16px; gap: 16px; }
+      #shared-sidebar { display: none; }
+      .main-content { width: 100%; }
+      .card { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
+      .timing-strip { grid-template-columns: 1fr; }
+      .chart-canvas-wrap { height: 260px; }
+    }
+  </style>
+  <link rel="stylesheet" href="../shared-theme.css" />
+</head>
+<body>
+  <header class="header">
+    <a href="../index.html" class="logo-link">
+      <div class="icon-square">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" /><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" /></svg>
+      </div>
+      <p class="wordmark">SD Wealth · PPF Calculator</p>
+      <span class="system-time" id="systemTime" aria-live="polite"></span>
+    </a>
+    <div class="header-actions">
+      <div class="action-left">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+      </div>
+      <div class="action-right">
+        <a href="../index.html" class="home-btn" aria-label="Home">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        </a>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open navigation menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <div class="drawer" id="mobileDrawer"></div>
+
+  <div class="layout">
+    <aside id="shared-sidebar" aria-label="Calculator navigation"></aside>
+    <main class="main-content">
+      <div class="card">
+        <h2>Public Provident Fund (PPF) Calculator</h2>
+        <p class="card-description">Project your tax-free PPF maturity corpus across the 15-year lock-in and optional 5-year extension blocks using the exact monthly lowest-balance rule between the 5th and end of each month.</p>
+        <div class="rule-note">
+          <strong>PPF Rules (Q3 FY 2026–27):</strong> Current Govt of India notified rate is <strong>7.1% p.a.</strong> (reviewed quarterly, compounded annually at FY end on 31 March). Interest is computed each month on the <strong>lowest balance between the close of the 5th and the last day of the month</strong> — depositing on or before the 5th of April maximizes returns. Statutory cap is <strong>₹1,50,000/FY</strong> (min ₹500/FY). Enjoys <strong>EEE status</strong>; Section 80C deduction applies under the <strong>Old Tax Regime only</strong>.
+        </div>
+
+        <div class="form-grid">
+          <div class="input-section-title">Contribution Plan</div>
+          <div class="field field-wide">
+            <label for="depositFrequency">Deposit Frequency &amp; Timing</label>
+            <select id="depositFrequency" aria-label="Deposit frequency and timing">
+              <option value="annual-before-5" selected>Annual Lump Sum — on or before 5th April (Maximizes Interest)</option>
+              <option value="annual-after-5">Annual Lump Sum — after 5th April (Earns 11 months in Year 1)</option>
+              <option value="monthly-before-5">Monthly Installment — on or before 5th of each month</option>
+              <option value="monthly-after-5">Monthly Installment — after 5th of each month</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="ppfDeposit">
+              <span id="depositLabelText">Annual Deposit Amount (₹)</span>
+              <span class="label-pill" id="depositCapPill">Max ₹1.5L/FY</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="ppfDeposit" value="150000" min="0" max="1000000" step="500" />
+              <span class="slider-value" id="ppfDepositValue">1.50 Lakh / yr</span>
+              <input type="range" id="ppfDepositRange" min="500" max="150000" value="150000" step="500" aria-label="PPF deposit amount slider" />
+            </div>
+            <div class="field-notice" id="depositNotice" hidden></div>
+          </div>
+
+          <div class="field">
+            <label for="ppfBalance">Existing PPF Balance (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="ppfBalance" value="0" min="0" max="50000000" step="10000" />
+              <span class="slider-value" id="ppfBalanceValue">₹0 (New account)</span>
+              <input type="range" id="ppfBalanceRange" min="0" max="50000000" value="0" step="10000" aria-label="Existing PPF balance slider" />
+            </div>
+            <span class="field-hint">Optional — for existing PPF accounts continuing from today.</span>
+          </div>
+
+          <div class="input-section-title">Rate &amp; Tenure</div>
+          <div class="field">
+            <label for="ppfRate">Annual Interest Rate (% p.a.)</label>
+            <div class="field-slider-row">
+              <input type="number" id="ppfRate" value="7.1" min="4.0" max="12.0" step="0.1" />
+              <span class="slider-value" id="ppfRateValue">7.1% p.a.</span>
+              <input type="range" id="ppfRateRange" min="4.0" max="12.0" value="7.1" step="0.1" aria-label="Annual interest rate slider" />
+            </div>
+            <span class="field-hint">Q3 FY 2026–27 rate is 7.1% p.a. (reviewed quarterly by Govt of India).</span>
+          </div>
+
+          <div class="field">
+            <label for="tenureYears">Tenure / Extension Mode</label>
+            <select id="tenureYears" aria-label="PPF tenure and extension mode">
+              <option value="15" selected>15 Years (Base Lock-in)</option>
+              <option value="20">20 Years (15 + 5-yr block)</option>
+              <option value="25">25 Years (15 + two 5-yr blocks)</option>
+              <option value="30">30 Years (15 + three 5-yr blocks)</option>
+              <option value="35">35 Years (15 + four 5-yr blocks)</option>
+            </select>
+            <span class="field-hint">After 15 yrs, PPF may be extended indefinitely in 5-year blocks.</span>
+          </div>
+
+          <div class="field" id="extensionTypeField" hidden>
+            <label for="extensionType">Extension Type (After Year 15)</label>
+            <select id="extensionType" aria-label="Extension contribution type">
+              <option value="with-contribution" selected>Extend WITH fresh deposits</option>
+              <option value="without-contribution">Extend WITHOUT deposits (compounding only)</option>
+            </select>
+            <span class="field-hint" id="extensionTypeHint">Fresh contributions continue after Year 15 (Form H / prescribed election).</span>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn" id="calculateBtn" type="button">Recalculate</button>
+          <button class="btn btn-outline" id="resetBtn" type="button">Reset Defaults</button>
+        </div>
+
+        <div class="status" id="statusMessage" role="status" aria-live="polite"></div>
+
+        <div class="results-grid">
+          <div class="result-item highlight">
+            <div class="result-label">Maturity Value</div>
+            <div class="result-value" id="kpiMaturity">₹0</div>
+            <div class="result-sub" id="kpiMaturitySub">after 15 years</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Total Deposited</div>
+            <div class="result-value value-deposit" id="kpiDeposited">₹0</div>
+            <div class="result-sub" id="kpiDepositedSub">fresh contributions</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Total Interest Earned</div>
+            <div class="result-value value-interest" id="kpiInterest">₹0</div>
+            <div class="result-sub" id="kpiInterestSub">100% tax-free (EEE)</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Interest Share · Multiplier</div>
+            <div class="result-value" id="kpiMultiplier">0.0% · 1.00×</div>
+            <div class="result-sub" id="kpiMultiplierSub">of final corpus</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Effective Timing Impact</div>
+            <div class="result-value" id="kpiTiming">Optimal</div>
+            <div class="result-sub" id="kpiTimingSub">vs. annual before 5 Apr</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Account Status</div>
+            <div class="result-value" id="kpiStatus">Base 15Y</div>
+            <div class="result-sub" id="kpiStatusSub">EEE · Lock-in period</div>
+          </div>
+        </div>
+
+        <div class="timing-strip-wrap">
+          <div class="timing-strip-header">
+            <h3>Deposit Timing Comparison</h3>
+            <span>Click any strategy to switch · Exact lowest-balance-between-5th-and-end rule</span>
+          </div>
+          <div class="timing-strip" id="timingStrip"></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Deposited vs. Interest Split</h3>
+            <p class="chart-sub" id="splitChartSub">Breakdown of final maturity corpus</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="splitChart" aria-label="PPF principal versus interest doughnut chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Year-by-Year Growth Trajectory</h3>
+            <p class="chart-sub">Stacked principal and cumulative tax-free interest with total balance overlay</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="trajectoryChart" aria-label="PPF year-by-year growth trajectory chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header-row">
+            <div>
+              <h3>Financial Year Schedule</h3>
+              <p class="table-header-sub">Opening balance, annual deposits, FY-end credited interest, closing balance, and PPF milestones</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="exportCsvBtn" type="button">Export CSV</button>
+          </div>
+          <div class="table-wrap" id="tableWrap"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">Projections assume the selected rate remains constant across the horizon; Govt of India revises PPF rates quarterly. · SD Wealth · Private Office</footer>
+
+  <script src="../shared-nav.js"></script>
+  <script>
+    injectSharedSidebar('ppf', '../');
+    injectMobileDrawer('ppf', '../');
+    initSharedClock();
+
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', () => toggleMobileDrawer());
+    if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => toggleMobileDrawer(true));
+    if (drawerOverlay) drawerOverlay.addEventListener('click', () => toggleMobileDrawer(true));
+  </script>
+
+  <script>
+    const ANNUAL_CAP = 150000;
+    const ANNUAL_MIN = 500;
+    const MONTHLY_CAP = 12500;
+    const MONTHLY_MIN = 50;
+    const BASE_TENURE = 15;
+
+    const DEFAULTS = {
+      depositFrequency: 'annual-before-5',
+      ppfDeposit: 150000,
+      ppfBalance: 0,
+      ppfRate: 7.1,
+      tenureYears: 15,
+      extensionType: 'with-contribution'
+    };
+
+    const TIMING_OPTIONS = [
+      { id: 'annual-before-5', shortTitle: 'Annual ≤ 5 Apr', label: 'Annual Lump Sum (on or before 5th April)' },
+      { id: 'annual-after-5', shortTitle: 'Annual > 5 Apr', label: 'Annual Lump Sum (after 5th April)' },
+      { id: 'monthly-before-5', shortTitle: 'Monthly ≤ 5th', label: 'Monthly Installment (on or before 5th)' },
+      { id: 'monthly-after-5', shortTitle: 'Monthly > 5th', label: 'Monthly Installment (after 5th)' }
+    ];
+
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    const savedTheme = localStorage.getItem('sd-wealth-theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      sunIcon.style.display = 'none';
+      moonIcon.style.display = 'block';
+    }
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      localStorage.setItem('sd-wealth-theme', isLight ? 'light' : 'dark');
+      sunIcon.style.display = isLight ? 'none' : 'block';
+      moonIcon.style.display = isLight ? 'block' : 'none';
+      updateChartColors();
+    });
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function getThemePalette() {
+      const isLight = document.body.classList.contains('light');
+      return {
+        opening: isLight ? '#6B7280' : '#9CA3AF',
+        deposit: isLight ? '#0D9488' : '#06B6D4',
+        interest: isLight ? '#064E3B' : '#10B981',
+        totalLine: isLight ? '#111827' : '#F9FAFB',
+        textMuted: getCSSVar('--text-muted') || (isLight ? '#6B7280' : '#9CA3AF'),
+        textSecondary: getCSSVar('--text-secondary') || (isLight ? '#4B5563' : '#D1D5DB'),
+        grid: getCSSVar('--chart-grid') || (isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)'),
+        cardBg: isLight ? '#FFFFFF' : '#111827'
+      };
+    }
+
+    function isMonthlyFrequency(freq) {
+      return String(freq || '').startsWith('monthly');
+    }
+
+    function getCurrentFYStart() {
+      const now = new Date();
+      return now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+    }
+
+    function formatFY(fyStartYear) {
+      const nextTwo = String((fyStartYear + 1) % 100).padStart(2, '0');
+      return `FY ${fyStartYear}–${nextTwo}`;
+    }
+
+    function formatIndianCompact(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return (amount / 10000000).toFixed(2) + ' Crore';
+      if (abs >= 100000) return (amount / 100000).toFixed(2) + ' Lakh';
+      if (abs >= 1000) return (amount / 1000).toFixed(1) + ' Thousand';
+      return Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatIndianShort(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '₹0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return '₹' + (amount / 10000000).toFixed(2) + ' Cr';
+      if (abs >= 100000) return '₹' + (amount / 100000).toFixed(2) + ' L';
+      if (abs >= 1000) return '₹' + (amount / 1000).toFixed(1) + ' K';
+      return '₹' + Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatCurrency(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '₹0';
+      const sign = num < 0 ? '-' : '';
+      return sign + '₹' + Math.round(Math.abs(num)).toLocaleString('en-IN');
+    }
+
+    function formatDepositLabel(val, freq) {
+      const amount = Math.max(0, Number(val) || 0);
+      if (isMonthlyFrequency(freq)) {
+        return amount === 0 ? '₹0 / mo' : `${formatIndianShort(amount)} / mo (${formatIndianShort(amount * 12)}/FY)`;
+      }
+      return amount === 0 ? '₹0 / yr' : `${formatIndianCompact(amount)} / yr`;
+    }
+
+    function formatBalanceLabel(val) {
+      const amount = Math.max(0, Number(val) || 0);
+      return amount === 0 ? '₹0 (New account)' : formatIndianCompact(amount);
+    }
+
+    function formatRateLabel(val) {
+      const num = Number(val);
+      if (!Number.isFinite(num)) return '0.0% p.a.';
+      return num.toFixed(1) + '% p.a.';
+    }
+
+    function parseNonNegative(id, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const raw = el.value.trim();
+      if (raw === '') return 0;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.max(0, num);
+    }
+
+    function updateSliderProgress(rangeInput) {
+      const min = Number(rangeInput.min) || 0;
+      const max = Number(rangeInput.max) || 100;
+      const val = Number(rangeInput.value);
+      const clamped = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
+      const pct = max > min ? ((clamped - min) / (max - min)) * 100 : 0;
+      rangeInput.style.setProperty('--slider-progress', pct.toFixed(2) + '%');
+    }
+
+    /**
+     * Exact PPF monthly lowest-balance simulation (Apr = m=1 ... Mar = m=12).
+     * Interest accrues monthly on the lowest balance between 5th and end of month
+     * and is credited/compounded once at the end of each financial year.
+     */
+    function simulatePPF({ annualTotal, existingBalance, ratePct, totalYears, timing, extType, startFY }) {
+      const rate = Math.max(0, Number.isFinite(ratePct) ? ratePct : 0);
+      const monthlyRate = (rate / 100) / 12;
+      const years = Math.max(1, Math.round(Number.isFinite(totalYears) ? totalYears : BASE_TENURE));
+      const openingInit = Math.max(0, Number.isFinite(existingBalance) ? existingBalance : 0);
+      const baseAnnual = Math.max(0, Number.isFinite(annualTotal) ? annualTotal : 0);
+      const fy0 = Number.isFinite(startFY) ? startFY : getCurrentFYStart();
+
+      let bal = openingInit;
+      let cumulativeDeposited = 0;
+      let cumulativeInterest = 0;
+      const rows = [];
+
+      for (let y = 1; y <= years; y++) {
+        const openBal = bal;
+        const yearlyDeposit = (y <= BASE_TENURE || extType === 'with-contribution') ? baseAnnual : 0;
+        let running = openBal;
+        let yearInterest = 0;
+
+        for (let m = 1; m <= 12; m++) {
+          let eligibleBalance = running;
+          if (timing === 'annual-before-5') {
+            if (m === 1) running += yearlyDeposit;
+            eligibleBalance = running;
+          } else if (timing === 'annual-after-5') {
+            eligibleBalance = running;
+            if (m === 1) running += yearlyDeposit;
+          } else if (timing === 'monthly-before-5') {
+            running += yearlyDeposit / 12;
+            eligibleBalance = running;
+          } else if (timing === 'monthly-after-5') {
+            eligibleBalance = running;
+            running += yearlyDeposit / 12;
+          } else {
+            if (m === 1) running += yearlyDeposit;
+            eligibleBalance = running;
+          }
+          yearInterest += eligibleBalance * monthlyRate;
+        }
+
+        const closeBal = openBal + yearlyDeposit + yearInterest;
+        cumulativeDeposited += yearlyDeposit;
+        cumulativeInterest += yearInterest;
+        bal = closeBal;
+
+        const partialWithdrawalEligible = y >= 7;
+        const loanEligible = y >= 3 && y <= 6;
+        let milestone = '';
+        let milestoneKind = 'neutral';
+        if (y === BASE_TENURE) {
+          milestone = '15Y Maturity';
+          milestoneKind = 'solid';
+        } else if (y > BASE_TENURE && y % 5 === 0) {
+          milestone = '5Y Ext.';
+          milestoneKind = 'accent';
+        } else if (y === 7) {
+          milestone = 'Withdrawal Eligible';
+          milestoneKind = 'accent';
+        } else if (y === 3) {
+          milestone = 'Loan Eligible';
+          milestoneKind = 'neutral';
+        } else if (y > BASE_TENURE && extType === 'without-contribution') {
+          milestone = 'No Dep. Growth';
+          milestoneKind = 'neutral';
+        }
+
+        rows.push({
+          year: y,
+          fy: formatFY(fy0 + y - 1),
+          openBal,
+          yearlyDeposit,
+          yearInterest,
+          closeBal,
+          cumulativeDeposited,
+          cumulativeInterest,
+          principalTotal: openingInit + cumulativeDeposited,
+          partialWithdrawalEligible,
+          loanEligible,
+          milestone,
+          milestoneKind
+        });
+      }
+
+      const totalPrincipal = openingInit + cumulativeDeposited;
+      const maturityValue = bal;
+      const interestSharePct = maturityValue > 0 ? (cumulativeInterest / maturityValue) * 100 : 0;
+      const multiplier = totalPrincipal > 0 ? maturityValue / totalPrincipal : 0;
+
+      return {
+        openingInit,
+        totalDeposited: cumulativeDeposited,
+        totalPrincipal,
+        totalInterest: cumulativeInterest,
+        maturityValue,
+        interestSharePct,
+        multiplier,
+        rows
+      };
+    }
+
+    const depositFreqEl = document.getElementById('depositFrequency');
+    const ppfDepositEl = document.getElementById('ppfDeposit');
+    const ppfDepositRangeEl = document.getElementById('ppfDepositRange');
+    const ppfDepositValueEl = document.getElementById('ppfDepositValue');
+    const depositLabelTextEl = document.getElementById('depositLabelText');
+    const depositCapPillEl = document.getElementById('depositCapPill');
+    const depositNoticeEl = document.getElementById('depositNotice');
+
+    const ppfBalanceEl = document.getElementById('ppfBalance');
+    const ppfBalanceRangeEl = document.getElementById('ppfBalanceRange');
+    const ppfBalanceValueEl = document.getElementById('ppfBalanceValue');
+
+    const ppfRateEl = document.getElementById('ppfRate');
+    const ppfRateRangeEl = document.getElementById('ppfRateRange');
+    const ppfRateValueEl = document.getElementById('ppfRateValue');
+
+    const tenureEl = document.getElementById('tenureYears');
+    const extFieldEl = document.getElementById('extensionTypeField');
+    const extTypeEl = document.getElementById('extensionType');
+
+    let prevFreq = depositFreqEl.value;
+    let splitChart = null;
+    let trajectoryChart = null;
+    let lastState = null;
+
+    function configureDepositUI(freq, convertValue) {
+      const monthly = isMonthlyFrequency(freq);
+      const wasMonthly = isMonthlyFrequency(prevFreq);
+
+      if (convertValue && monthly !== wasMonthly) {
+        const currentVal = parseNonNegative('ppfDeposit', monthly ? ANNUAL_CAP : MONTHLY_CAP);
+        const converted = monthly
+          ? Math.round(currentVal / 12)
+          : Math.round(currentVal * 12);
+        ppfDepositEl.value = String(converted);
+      }
+
+      if (monthly) {
+        depositLabelTextEl.textContent = 'Monthly Installment (₹)';
+        depositCapPillEl.textContent = 'Max ₹12,500/mo';
+        ppfDepositEl.step = '50';
+        ppfDepositRangeEl.min = String(MONTHLY_MIN);
+        ppfDepositRangeEl.max = String(MONTHLY_CAP);
+        ppfDepositRangeEl.step = '50';
+      } else {
+        depositLabelTextEl.textContent = 'Annual Deposit Amount (₹)';
+        depositCapPillEl.textContent = 'Max ₹1.5L/FY';
+        ppfDepositEl.step = '500';
+        ppfDepositRangeEl.min = String(ANNUAL_MIN);
+        ppfDepositRangeEl.max = String(ANNUAL_CAP);
+        ppfDepositRangeEl.step = '500';
+      }
+
+      const rawNum = parseNonNegative('ppfDeposit', 0);
+      const rMin = Number(ppfDepositRangeEl.min);
+      const rMax = Number(ppfDepositRangeEl.max);
+      ppfDepositRangeEl.value = String(Math.min(rMax, Math.max(rMin, rawNum)));
+      updateSliderProgress(ppfDepositRangeEl);
+      ppfDepositValueEl.textContent = formatDepositLabel(rawNum, freq);
+      prevFreq = freq;
+    }
+
+    function syncExtensionVisibility() {
+      const tenure = Number(tenureEl.value) || BASE_TENURE;
+      const isExtended = tenure > BASE_TENURE;
+      extFieldEl.hidden = !isExtended;
+      extTypeEl.disabled = !isExtended;
+    }
+
+    function bindGenericPair(numEl, rangeEl, labelEl, formatter) {
+      const syncFromNumber = () => {
+        const raw = numEl.value.trim();
+        const num = raw === '' ? 0 : Number(raw);
+        if (!Number.isFinite(num)) return;
+        const rMin = Number(rangeEl.min);
+        const rMax = Number(rangeEl.max);
+        rangeEl.value = String(Math.min(rMax, Math.max(rMin, num)));
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(Math.max(0, num));
+        calculate();
+      };
+      const syncFromRange = () => {
+        numEl.value = rangeEl.value;
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(Number(rangeEl.value));
+        calculate();
+      };
+      numEl.addEventListener('input', syncFromNumber);
+      rangeEl.addEventListener('input', syncFromRange);
+      updateSliderProgress(rangeEl);
+      labelEl.textContent = formatter(Number(numEl.value));
+    }
+
+    ppfDepositEl.addEventListener('input', () => {
+      const raw = ppfDepositEl.value.trim();
+      const num = raw === '' ? 0 : Number(raw);
+      if (!Number.isFinite(num)) return;
+      const rMin = Number(ppfDepositRangeEl.min);
+      const rMax = Number(ppfDepositRangeEl.max);
+      ppfDepositRangeEl.value = String(Math.min(rMax, Math.max(rMin, num)));
+      updateSliderProgress(ppfDepositRangeEl);
+      ppfDepositValueEl.textContent = formatDepositLabel(Math.max(0, num), depositFreqEl.value);
+      calculate();
+    });
+
+    ppfDepositRangeEl.addEventListener('input', () => {
+      ppfDepositEl.value = ppfDepositRangeEl.value;
+      updateSliderProgress(ppfDepositRangeEl);
+      ppfDepositValueEl.textContent = formatDepositLabel(Number(ppfDepositRangeEl.value), depositFreqEl.value);
+      calculate();
+    });
+
+    depositFreqEl.addEventListener('change', () => {
+      configureDepositUI(depositFreqEl.value, true);
+      calculate();
+    });
+
+    tenureEl.addEventListener('change', () => {
+      syncExtensionVisibility();
+      calculate();
+    });
+
+    extTypeEl.addEventListener('change', calculate);
+
+    bindGenericPair(ppfBalanceEl, ppfBalanceRangeEl, ppfBalanceValueEl, formatBalanceLabel);
+    bindGenericPair(ppfRateEl, ppfRateRangeEl, ppfRateValueEl, formatRateLabel);
+    configureDepositUI(depositFreqEl.value, false);
+    syncExtensionVisibility();
+
+    function renderSplitChart(sim) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('splitChart').getContext('2d');
+      const hasOpening = sim.openingInit > 0;
+      const hasData = sim.maturityValue > 0;
+
+      const labels = [];
+      const data = [];
+      const colors = [];
+
+      if (!hasData) {
+        labels.push('No Balance or Deposits');
+        data.push(1);
+        colors.push(palette.grid);
+      } else {
+        if (hasOpening) {
+          labels.push('Opening Balance');
+          data.push(Math.round(sim.openingInit));
+          colors.push(palette.opening);
+        }
+        if (sim.totalDeposited > 0 || !hasOpening) {
+          labels.push('Total Deposited');
+          data.push(Math.round(sim.totalDeposited));
+          colors.push(palette.deposit);
+        }
+        labels.push('Total Interest Earned');
+        data.push(Math.round(sim.totalInterest));
+        colors.push(palette.interest);
+      }
+
+      if (splitChart) splitChart.destroy();
+
+      splitChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data,
+            backgroundColor: colors,
+            borderColor: palette.cardBg,
+            borderWidth: 2,
+            hoverOffset: hasData ? 8 : 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  if (!hasData) return 'Enter a deposit or existing balance';
+                  const value = Number(context.raw) || 0;
+                  const pct = sim.maturityValue > 0 ? (value / sim.maturityValue) * 100 : 0;
+                  return `${context.label}: ${formatCurrency(value)} (${pct.toFixed(1)}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTrajectoryChart(sim) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('trajectoryChart').getContext('2d');
+      const labels = sim.rows.map(r => `Y${r.year}`);
+      const hasOpening = sim.openingInit > 0;
+
+      const openingSeries = sim.rows.map(() => Math.round(sim.openingInit));
+      const depositedSeries = sim.rows.map(r => Math.round(r.cumulativeDeposited));
+      const interestSeries = sim.rows.map(r => Math.round(r.cumulativeInterest));
+      const totalSeries = sim.rows.map(r => Math.round(r.closeBal));
+
+      const datasets = [];
+      if (hasOpening) {
+        datasets.push({
+          type: 'bar',
+          label: 'Opening Balance',
+          data: openingSeries,
+          backgroundColor: palette.opening,
+          pointStyle: 'rectRounded',
+          stack: 'ppf',
+          order: 2,
+          borderRadius: 0
+        });
+      }
+      datasets.push(
+        {
+          type: 'bar',
+          label: 'Total Deposited',
+          data: depositedSeries,
+          backgroundColor: palette.deposit,
+          pointStyle: 'rectRounded',
+          stack: 'ppf',
+          order: 2,
+          borderRadius: 0
+        },
+        {
+          type: 'bar',
+          label: 'Cumulative Interest',
+          data: interestSeries,
+          backgroundColor: palette.interest,
+          pointStyle: 'rectRounded',
+          stack: 'ppf',
+          order: 2,
+          borderRadius: 0
+        },
+        {
+          type: 'line',
+          label: 'Total Balance',
+          data: totalSeries,
+          borderColor: palette.totalLine,
+          backgroundColor: palette.totalLine,
+          pointStyle: 'line',
+          borderWidth: 2,
+          borderDash: [5, 4],
+          tension: 0.25,
+          pointRadius: 2,
+          pointHoverRadius: 4,
+          fill: false,
+          order: 1
+        }
+      );
+
+      if (trajectoryChart) trajectoryChart.destroy();
+
+      trajectoryChart = new Chart(ctx, {
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                usePointStyle: true,
+                boxWidth: 12,
+                boxHeight: 10,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  if (!items.length) return '';
+                  const row = sim.rows[items[0].dataIndex];
+                  return row ? `Year ${row.year} (${row.fy})` : items[0].label;
+                },
+                label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              ticks: {
+                color: palette.textMuted,
+                maxRotation: 45,
+                autoSkip: true,
+                maxTicksLimit: 18,
+                font: { family: 'IBM Plex Mono', size: 11 }
+              },
+              grid: { display: false }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChartColors() {
+      const palette = getThemePalette();
+
+      if (splitChart && lastState) {
+        const sim = lastState.sim;
+        const hasOpening = sim.openingInit > 0;
+        const hasData = sim.maturityValue > 0;
+        const colors = [];
+        if (!hasData) {
+          colors.push(palette.grid);
+        } else {
+          if (hasOpening) colors.push(palette.opening);
+          if (sim.totalDeposited > 0 || !hasOpening) colors.push(palette.deposit);
+          colors.push(palette.interest);
+        }
+        splitChart.data.datasets[0].backgroundColor = colors;
+        splitChart.data.datasets[0].borderColor = palette.cardBg;
+        splitChart.options.plugins.legend.labels.color = palette.textSecondary;
+        splitChart.update();
+      }
+
+      if (trajectoryChart && lastState) {
+        const hasOpening = lastState.sim.openingInit > 0;
+        let idx = 0;
+        if (hasOpening) {
+          trajectoryChart.data.datasets[idx++].backgroundColor = palette.opening;
+        }
+        trajectoryChart.data.datasets[idx++].backgroundColor = palette.deposit;
+        trajectoryChart.data.datasets[idx++].backgroundColor = palette.interest;
+        trajectoryChart.data.datasets[idx].borderColor = palette.totalLine;
+        trajectoryChart.data.datasets[idx].backgroundColor = palette.totalLine;
+        trajectoryChart.options.scales.x.ticks.color = palette.textMuted;
+        trajectoryChart.options.scales.y.ticks.color = palette.textMuted;
+        trajectoryChart.options.scales.y.grid.color = palette.grid;
+        trajectoryChart.options.plugins.legend.labels.color = palette.textSecondary;
+        trajectoryChart.update();
+      }
+    }
+
+    function renderTimingStrip(state) {
+      const strip = document.getElementById('timingStrip');
+      const bestVal = state.comparisons['annual-before-5'].maturityValue;
+
+      strip.innerHTML = TIMING_OPTIONS.map(opt => {
+        const comp = state.comparisons[opt.id];
+        const diff = comp.maturityValue - bestVal;
+        const isSelected = opt.id === state.timing;
+        const isBest = opt.id === 'annual-before-5';
+        const deltaText = isBest
+          ? 'Max interest baseline'
+          : (Math.abs(diff) < 0.5 ? '₹0 difference' : `${formatCurrency(diff)} vs. optimal`);
+        const badgeHtml = isBest
+          ? '<span class="timing-badge">Best</span>'
+          : (isSelected ? '<span class="timing-badge">Selected</span>' : '');
+
+        return `
+          <button type="button" class="timing-card${isSelected ? ' selected' : ''}" data-timing="${opt.id}" aria-pressed="${isSelected ? 'true' : 'false'}">
+            <div class="timing-card-top">
+              <span class="timing-card-title">${opt.shortTitle}</span>
+              ${badgeHtml}
+            </div>
+            <div class="timing-card-value">${formatCurrency(comp.maturityValue)}</div>
+            <div class="timing-card-delta${isBest || Math.abs(diff) < 0.5 ? ' optimal' : ''}">${deltaText}</div>
+          </button>
+        `;
+      }).join('');
+
+      strip.querySelectorAll('.timing-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextTiming = btn.dataset.timing;
+          if (!nextTiming || nextTiming === depositFreqEl.value) return;
+          depositFreqEl.value = nextTiming;
+          configureDepositUI(nextTiming, true);
+          calculate();
+        });
+      });
+    }
+
+    function renderKPIs(state) {
+      const { sim, rate, totalYears, extType, timing, comparisons } = state;
+      const bestSim = comparisons['annual-before-5'];
+      const after5Sim = comparisons['annual-after-5'];
+      const diffVsOptimal = bestSim.maturityValue - sim.maturityValue;
+      const bonusVsAfter5 = bestSim.maturityValue - after5Sim.maturityValue;
+
+      document.getElementById('kpiMaturity').textContent = formatCurrency(sim.maturityValue);
+      document.getElementById('kpiMaturitySub').textContent = `after ${totalYears} yrs @ ${rate.toFixed(1)}% · ${formatIndianShort(sim.maturityValue)}`;
+
+      document.getElementById('kpiDeposited').textContent = formatCurrency(sim.totalDeposited);
+      document.getElementById('kpiDepositedSub').textContent = sim.openingInit > 0
+        ? `+ ${formatIndianShort(sim.openingInit)} opening balance`
+        : (totalYears > BASE_TENURE && extType === 'without-contribution' ? 'first 15 yrs only' : `over ${totalYears} years`);
+
+      document.getElementById('kpiInterest').textContent = formatCurrency(sim.totalInterest);
+      document.getElementById('kpiInterestSub').textContent = '100% tax-free (EEE)';
+
+      const multText = sim.totalPrincipal > 0
+        ? `${sim.interestSharePct.toFixed(1)}% · ${sim.multiplier.toFixed(2)}×`
+        : '—';
+      document.getElementById('kpiMultiplier').textContent = multText;
+      document.getElementById('kpiMultiplierSub').textContent = sim.totalPrincipal > 0
+        ? 'interest share · total multiple'
+        : 'enter deposit or balance';
+
+      const timingEl = document.getElementById('kpiTiming');
+      const timingSubEl = document.getElementById('kpiTimingSub');
+      timingEl.classList.remove('value-warn');
+      if (timing === 'annual-before-5') {
+        if (bonusVsAfter5 >= 1) {
+          timingEl.textContent = `+${formatCurrency(bonusVsAfter5)}`;
+          timingSubEl.textContent = 'gained vs. after 5 Apr';
+        } else {
+          timingEl.textContent = 'Optimal';
+          timingSubEl.textContent = 'maximum interest timing';
+        }
+      } else if (diffVsOptimal >= 1) {
+        timingEl.textContent = `-${formatCurrency(diffVsOptimal)}`;
+        timingEl.classList.add('value-warn');
+        timingSubEl.textContent = 'missed vs. before 5 Apr';
+      } else {
+        timingEl.textContent = '₹0';
+        timingSubEl.textContent = 'vs. annual before 5 Apr';
+      }
+
+      document.getElementById('kpiStatus').textContent = totalYears === BASE_TENURE
+        ? 'Base 15Y'
+        : `Extended ${totalYears}Y`;
+      document.getElementById('kpiStatusSub').textContent = totalYears === BASE_TENURE
+        ? '15-yr lock-in · EEE'
+        : (extType === 'with-contribution' ? 'With fresh deposits' : 'Compounding only');
+
+      document.getElementById('splitChartSub').textContent = sim.maturityValue > 0
+        ? `Total corpus: ${formatIndianCompact(sim.maturityValue)}`
+        : 'Enter a deposit or existing balance to view split';
+    }
+
+    function renderStatus(state) {
+      const { sim, rate, totalYears, extType, timing, overCap, belowMin, rawAnnual, comparisons } = state;
+      const el = document.getElementById('statusMessage');
+      el.className = 'status';
+      const notes = [];
+
+      const bestMaturity = comparisons['annual-before-5'].maturityValue;
+      const after5Maturity = comparisons['annual-after-5'].maturityValue;
+      const missed = bestMaturity - sim.maturityValue;
+      const gainVsAfter5 = bestMaturity - after5Maturity;
+
+      let primaryHtml = '';
+      if (sim.maturityValue <= 0) {
+        el.classList.add('status-warning');
+        primaryHtml = `<strong>Corpus is ₹0.</strong> Enter an annual/monthly deposit or an existing PPF balance to simulate your tax-free growth.`;
+      } else {
+        const timingNote = timing === 'annual-before-5'
+          ? (gainVsAfter5 >= 1
+            ? `Depositing on or before <strong>5th April</strong> earns you <strong>${formatCurrency(gainVsAfter5)} extra</strong> compared to depositing after 5th April.`
+            : 'Depositing on or before 5th April maximizes eligible monthly interest.')
+          : (missed >= 1
+            ? `Switching to <strong>Annual Lump Sum before 5th April</strong> would earn an extra <strong>${formatCurrency(missed)}</strong> tax-free over ${totalYears} years.`
+            : 'Current timing matches the optimal baseline.');
+
+        primaryHtml = `Projected <strong>${formatCurrency(sim.maturityValue)}</strong> after <strong>${totalYears} years</strong> at ${rate.toFixed(1)}% p.a. — including <strong>${formatCurrency(sim.totalInterest)}</strong> in <strong>100% tax-free interest (EEE)</strong>. ${timingNote}`;
+      }
+
+      if (overCap) {
+        el.classList.add('status-warning');
+        notes.push(`Entered deposit (${formatCurrency(rawAnnual)}/FY) exceeds the statutory ₹1,50,000/FY PPF cap. Excess deposits earn <strong>0% interest</strong> and no tax benefit, so this projection caps eligible contributions at <strong>₹1,50,000/FY</strong>.`);
+      } else if (belowMin) {
+        el.classList.add('status-warning');
+        notes.push(`Entered deposit (${formatCurrency(rawAnnual)}/FY) is below the ₹500/FY minimum required to keep a PPF account active.`);
+      }
+
+      if (totalYears > BASE_TENURE && extType === 'without-contribution') {
+        notes.push(`Extension mode is set to <strong>Without Contributions</strong>: ₹0 fresh deposits are added in Years 16–${totalYears}, while your balance continues compounding tax-free.`);
+      }
+
+      notes.push(`<strong>Tax Status (FY 2026–27):</strong> PPF follows Exempt–Exempt–Exempt (EEE) — interest earned and maturity proceeds are fully tax-free in both regimes. Section 80C deduction (up to ₹1,50,000) applies under the <strong>Old Tax Regime only</strong>.`);
+
+      el.innerHTML = primaryHtml + notes.map(n => `<div class="status-note">• ${n}</div>`).join('');
+    }
+
+    function renderTable(sim) {
+      const wrap = document.getElementById('tableWrap');
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>FY / Year</th>
+              <th>Opening Balance</th>
+              <th>Annual Deposit</th>
+              <th>Interest Earned</th>
+              <th>Closing Balance</th>
+              <th>Milestone</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      sim.rows.forEach(r => {
+        const isKeyRow = r.year === BASE_TENURE || (r.year > BASE_TENURE && r.year % 5 === 0);
+        const rowClass = isKeyRow ? ' class="milestone-row"' : '';
+        const milestoneHtml = r.milestone
+          ? `<span class="milestone-pill ${r.milestoneKind}">${r.milestone}</span>`
+          : '—';
+
+        html += `
+          <tr${rowClass}>
+            <td>${r.fy} · Y${r.year}</td>
+            <td>${formatCurrency(r.openBal)}</td>
+            <td>${formatCurrency(r.yearlyDeposit)}</td>
+            <td class="col-interest">${formatCurrency(r.yearInterest)}</td>
+            <td class="col-total">${formatCurrency(r.closeBal)}</td>
+            <td>${milestoneHtml}</td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    function exportCSV() {
+      if (!lastState || !lastState.sim.rows.length) return;
+      const headers = [
+        'Year',
+        'FY',
+        'Opening Balance (INR)',
+        'Annual Deposit (INR)',
+        'Interest Earned (INR)',
+        'Closing Balance (INR)',
+        'Cumulative Deposited (INR)',
+        'Cumulative Interest (INR)',
+        'Milestone'
+      ];
+      const csvRows = [headers.join(',')];
+      lastState.sim.rows.forEach(r => {
+        csvRows.push([
+          r.year,
+          r.fy,
+          Math.round(r.openBal),
+          Math.round(r.yearlyDeposit),
+          Math.round(r.yearInterest),
+          Math.round(r.closeBal),
+          Math.round(r.cumulativeDeposited),
+          Math.round(r.cumulativeInterest),
+          `"${r.milestone || ''}"`
+        ].join(','));
+      });
+
+      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'sd-wealth-ppf-schedule.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function calculate() {
+      const timing = depositFreqEl.value || DEFAULTS.depositFrequency;
+      const monthly = isMonthlyFrequency(timing);
+      const rawInputDeposit = parseNonNegative('ppfDeposit', monthly ? MONTHLY_CAP : ANNUAL_CAP);
+      const rawAnnual = monthly ? rawInputDeposit * 12 : rawInputDeposit;
+      const overCap = rawAnnual > ANNUAL_CAP;
+      const belowMin = rawAnnual > 0 && rawAnnual < ANNUAL_MIN;
+      const annualTotal = Math.min(ANNUAL_CAP, rawAnnual);
+
+      if (overCap) {
+        depositNoticeEl.hidden = false;
+        depositNoticeEl.textContent = monthly
+          ? `Statutory PPF cap is ₹12,500/month (₹1,50,000/FY). Excess deposits earn 0% interest & no tax benefit — projecting at ₹1,50,000/FY.`
+          : `Statutory PPF cap is ₹1,50,000 per FY. Excess deposits earn 0% interest & no tax benefit — projecting at ₹1,50,000/FY.`;
+      } else if (belowMin) {
+        depositNoticeEl.hidden = false;
+        depositNoticeEl.textContent = `Minimum ₹500/FY is required to keep a PPF account active (entered ${formatCurrency(rawAnnual)}/FY).`;
+      } else {
+        depositNoticeEl.hidden = true;
+        depositNoticeEl.textContent = '';
+      }
+
+      const existingBalance = parseNonNegative('ppfBalance', DEFAULTS.ppfBalance);
+      const rate = parseNonNegative('ppfRate', DEFAULTS.ppfRate);
+      const totalYears = Math.max(BASE_TENURE, Number(tenureEl.value) || DEFAULTS.tenureYears);
+      const extType = extTypeEl.value || DEFAULTS.extensionType;
+      const startFY = getCurrentFYStart();
+
+      const comparisons = {};
+      TIMING_OPTIONS.forEach(opt => {
+        comparisons[opt.id] = simulatePPF({
+          annualTotal,
+          existingBalance,
+          ratePct: rate,
+          totalYears,
+          timing: opt.id,
+          extType,
+          startFY
+        });
+      });
+
+      const sim = comparisons[timing];
+      lastState = {
+        sim,
+        comparisons,
+        timing,
+        rate,
+        totalYears,
+        extType,
+        annualTotal,
+        rawAnnual,
+        overCap,
+        belowMin
+      };
+
+      renderKPIs(lastState);
+      renderStatus(lastState);
+      renderTimingStrip(lastState);
+      renderSplitChart(sim);
+      renderTrajectoryChart(sim);
+      renderTable(sim);
+    }
+
+    function resetDefaults() {
+      depositFreqEl.value = DEFAULTS.depositFrequency;
+      prevFreq = DEFAULTS.depositFrequency;
+      ppfDepositEl.value = String(DEFAULTS.ppfDeposit);
+      configureDepositUI(DEFAULTS.depositFrequency, false);
+
+      ppfBalanceEl.value = String(DEFAULTS.ppfBalance);
+      ppfBalanceRangeEl.value = String(DEFAULTS.ppfBalance);
+      updateSliderProgress(ppfBalanceRangeEl);
+      ppfBalanceValueEl.textContent = formatBalanceLabel(DEFAULTS.ppfBalance);
+
+      ppfRateEl.value = String(DEFAULTS.ppfRate);
+      ppfRateRangeEl.value = String(DEFAULTS.ppfRate);
+      updateSliderProgress(ppfRateRangeEl);
+      ppfRateValueEl.textContent = formatRateLabel(DEFAULTS.ppfRate);
+
+      tenureEl.value = String(DEFAULTS.tenureYears);
+      extTypeEl.value = DEFAULTS.extensionType;
+      syncExtensionVisibility();
+
+      calculate();
+    }
+
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+    document.getElementById('resetBtn').addEventListener('click', resetDefaults);
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+
+    calculate();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (trajectoryChart) trajectoryChart.update('none');
+        if (splitChart) splitChart.update('none');
+      });
+    }
+  </script>
+</body>
+</html>

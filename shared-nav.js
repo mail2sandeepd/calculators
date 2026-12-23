@@ -130,6 +130,26 @@ const sharedCalculators = [
     icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 17h4v4H4v-4zm6-6h4v10h-4V11zm6-6h4v16h-4V5z" /></svg>`
   },
   {
+    id: 'fire',
+    label: 'FIRE & Corpus',
+    title: 'FIRE & Retirement Corpus',
+    category: 'retirement',
+    href: 'fire-calculator/',
+    description: 'Calculate Lean, Regular, Fat, and Coast FIRE targets with inflation, step-up SIP, and post-retirement drawdown.',
+    keywords: ['fire', 'financial independence', 'retire early', 'lean fire', 'fat fire', 'coast fire', 'retirement corpus', 'swr'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" /><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z" /></svg>`
+  },
+  {
+    id: 'ppf',
+    label: 'PPF Calculator',
+    title: 'PPF Calculator',
+    category: 'fixed-income',
+    href: 'ppf-calculator/',
+    description: 'Model 15-year PPF maturity and 5-year extensions at 7.1% p.a. using India’s monthly lowest-balance rule.',
+    keywords: ['ppf', 'public provident fund', 'eee', '7.1', '80c', 'tax free', 'fixed income', 'small savings', 'extension'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>`
+  },
+  {
     id: 'emi',
     label: 'EMI Calculator',
     title: 'EMI Calculator',
@@ -159,6 +179,26 @@ const sharedCalculators = [
     description: 'Estimate a responsible home price using your income, existing EMIs, down payment, rate, and tenure.',
     keywords: ['home affordability', 'house', 'real estate', 'budget', 'down payment', 'foir', 'dti', 'income', 'emi'],
     icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-7 9 7M5 9v10h14V9M9 19v-6h6v6" /></svg>`
+  },
+  {
+    id: 'rentvsbuy',
+    label: 'Rent vs. Buy',
+    title: 'Rent vs. Buy Calculator',
+    category: 'loans',
+    href: 'rent-vs-buy-calculator/',
+    description: 'Compare net worth from buying a home versus renting and investing the down payment and monthly savings.',
+    keywords: ['rent', 'buy', 'rent vs buy', 'house', 'home', 'property', 'break even', 'opportunity cost', 'real estate'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>`
+  },
+  {
+    id: 'incometax',
+    label: 'Income Tax',
+    title: 'Income Tax (FY 2026–27)',
+    category: 'tax',
+    href: 'income-tax-calculator/',
+    description: 'Compare Old vs. New Tax Regime side by side for FY 2026–27 with slabs, Sec 156/87A rebate, marginal relief, and surcharge.',
+    keywords: ['income tax', 'old regime', 'new regime', 'fy 2026-27', 'tax year 2026-27', '87a', '156', 'slabs', '80c', 'surcharge', 'cess', 'salary'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" /></svg>`
   }
 ];
 
