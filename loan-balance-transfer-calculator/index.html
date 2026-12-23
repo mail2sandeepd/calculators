@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loan Balance Transfer Calculator · SD Wealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin></script>
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --bg-input: rgba(255, 255, 255, 0.05);
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --text-primary: #F9FAFB;
+      --text-secondary: #D1D5DB;
+      --text-muted: #9CA3AF;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-light: rgba(255, 255, 255, 0.06);
+      --accent: #10B981;
+      --accent-dark: #047857;
+      --accent-glow: rgba(16, 185, 129, 0.3);
+      --accent-secondary: #06D6A0;
+      --neutral: #9CA3AF;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --body-gradient: radial-gradient(ellipse at 20% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+      --principal-color: #6B7280;
+      --interest-color: #10B981;
+      --old-interest-color: #06B6D4;
+      --fee-color: #F59E0B;
+      --net-line-color: #06D6A0;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #FCD34D;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.45);
+      --danger-text: #FCA5A5;
+      --milestone-bg: rgba(16, 185, 129, 0.12);
+      --milestone-border: rgba(16, 185, 129, 0.4);
+      --milestone-row-bg: rgba(16, 185, 129, 0.07);
+    }
+
+    body.light {
+      --bg-primary: #ffffff;
+      --bg-secondary: #F9FAFB;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-input: rgba(0, 0, 0, 0.04);
+      --bg-hover: rgba(17, 24, 39, 0.04);
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --border: rgba(17, 24, 39, 0.1);
+      --border-light: rgba(17, 24, 39, 0.06);
+      --accent: #064E3B;
+      --accent-dark: #047857;
+      --accent-glow: rgba(6, 78, 59, 0.15);
+      --accent-secondary: #10B981;
+      --chart-grid: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --body-gradient: none;
+      --principal-color: #6B7280;
+      --interest-color: #064E3B;
+      --old-interest-color: #0D9488;
+      --fee-color: #D97706;
+      --net-line-color: #0D9488;
+      --warn-bg: rgba(217, 119, 6, 0.09);
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400E;
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.4);
+      --danger-text: #991B1B;
+      --milestone-bg: rgba(6, 78, 59, 0.08);
+      --milestone-border: rgba(6, 78, 59, 0.3);
+      --milestone-row-bg: rgba(6, 78, 59, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      background-image: var(--body-gradient);
+      color: var(--text-primary);
+      font-family: 'Work Sans', sans-serif;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .logo-link { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; flex: 1 1 auto; min-width: 0; }
+    .icon-square { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--accent); border-radius: 12px; color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 15px var(--accent-glow); transition: all 0.3s; }
+    .icon-square svg { width: 24px; height: 24px; }
+    .logo-link:hover .icon-square { background: var(--accent); color: #fff; box-shadow: 0 0 20px var(--accent-glow); }
+    .wordmark { font-weight: 600; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-actions, .action-left, .action-right { display: flex; align-items: center; gap: 12px; }
+    .header-actions { flex-shrink: 0; }
+    .home-btn, .theme-toggle, .hamburger-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; text-decoration: none; transition: all 0.3s; }
+    .home-btn svg, .theme-toggle svg, .hamburger-btn svg { width: 20px; height: 20px; }
+    .home-btn:hover, .theme-toggle:hover, .hamburger-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .hamburger-btn { display: none; }
+
+    .layout { max-width: 1440px; margin: 0 auto; padding: 24px 32px; display: flex; gap: 32px; align-items: flex-start; }
+    #shared-sidebar { flex: 0 0 240px; position: sticky; top: 90px; align-self: flex-start; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-link { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+    .sidebar-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link.active { border-color: var(--accent); color: #fff; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link .sidebar-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent); }
+    .sidebar-link .sidebar-icon svg { width: 16px; height: 16px; }
+    .sidebar-link.active .sidebar-icon { color: #fff; }
+    .sidebar-home { font-weight: 600; text-align: center; }
+
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 30; }
+    .drawer-overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; left: -80%; width: 80%; max-width: 300px; height: 100vh; padding: 24px; overflow-y: auto; background: var(--bg-primary); border-right: 1px solid var(--border); z-index: 40; transition: left 0.3s ease; }
+    .drawer.open { left: 0; }
+    .drawer-close { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+    .drawer-close svg { width: 18px; height: 18px; }
+    .drawer .sidebar-link { margin-bottom: 8px; }
+
+    .main-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+    .card { border: 1px solid var(--border); border-radius: 16px; padding: 28px; background: var(--bg-card); backdrop-filter: blur(16px); box-shadow: var(--shadow-card); transition: background 0.3s, border-color 0.3s; }
+    .card h2 { font: 700 28px 'Cormorant Garamond', serif; margin-bottom: 6px; color: var(--text-primary); }
+    .card-description { color: var(--text-secondary); font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
+    .rule-note { margin: 0 0 24px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg-hover); color: var(--text-secondary); font-size: 12.5px; line-height: 1.55; }
+    .rule-note strong { color: var(--text-primary); }
+
+    .input-section-title {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-light);
+      margin-top: 6px;
+    }
+    .input-section-title:first-child { margin-top: 0; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px 20px; }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    .field[hidden] { display: none; }
+    .field label { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .label-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font: 500 10.5px 'IBM Plex Mono', monospace;
+      color: var(--accent);
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+    }
+
+    .field-slider-row input[type=number],
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font: 500 14px 'IBM Plex Mono', monospace;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field select {
+      font-family: 'Work Sans', sans-serif;
+      font-size: 13.5px;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 36px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 13px) calc(50% - 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    .field select option {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    .field-slider-row input[type=number]:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .slider-value { min-height: 16px; color: var(--text-muted); font: 500 12px 'IBM Plex Mono', monospace; }
+    .field-hint { color: var(--text-muted); font-size: 11px; line-height: 1.4; }
+    .field-notice {
+      margin-top: 2px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+    .field-notice[hidden] { display: none; }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+    .btn { padding: 11px 20px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font: 600 13.5px 'Work Sans', sans-serif; letter-spacing: 0.02em; cursor: pointer; transition: all 0.25s; }
+    .btn:hover { background: var(--accent-dark); box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-outline { background: transparent; color: var(--accent); }
+    .btn-outline:hover { background: var(--accent); color: #fff; }
+    .btn-sm { padding: 8px 14px; font-size: 12.5px; }
+
+    .status {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent-glow);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .status strong { color: var(--accent); }
+    .status.status-warning {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--text-primary);
+    }
+    .status.status-warning strong { color: var(--warn-text); }
+    .status.status-danger {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--text-primary);
+    }
+    .status.status-danger strong { color: var(--danger-text); }
+    .status-note { margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .result-item {
+      padding: 16px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .result-item.highlight { border-color: var(--accent); background: var(--accent-glow); }
+    .result-item.highlight.negative { border-color: var(--danger-border); background: var(--danger-bg); box-shadow: none; }
+    .result-label { color: var(--text-muted); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .result-value { color: var(--accent); font: 600 18px 'IBM Plex Mono', monospace; word-break: break-word; font-variant-numeric: tabular-nums; }
+    .result-value.value-deposit { color: var(--old-interest-color); }
+    .result-value.value-interest { color: var(--interest-color); }
+    .result-value.value-warn { color: var(--warn-text); }
+    .result-value.value-danger { color: var(--danger-text); }
+    .result-sub { color: var(--text-muted); font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; line-height: 1.35; }
+
+    .comparison-wrap { margin-top: 24px; }
+    .comparison-wrap h3 {
+      font: 700 22px 'Cormorant Garamond', serif;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .comparison-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .comp-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+    .comp-table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      min-width: 620px;
+    }
+    .comp-table-wrap thead th {
+      background: var(--bg-secondary);
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .comp-table-wrap thead th:first-child,
+    .comp-table-wrap tbody td:first-child {
+      text-align: left;
+      font-family: 'Work Sans', sans-serif;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+    .comp-table-wrap tbody td {
+      text-align: right;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .comp-table-wrap tbody tr:last-child td { border-bottom: none; }
+    .comp-table-wrap tbody tr.comp-total-row td {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .comp-table-wrap tbody tr:hover td { background: var(--bg-hover); }
+    .diff-good { color: var(--accent) !important; font-weight: 600; }
+    .diff-bad { color: var(--danger-text) !important; font-weight: 600; }
+    .diff-neutral { color: var(--text-muted) !important; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .chart-card h3 {
+      font: 700 20px 'Cormorant Garamond', serif;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+    .chart-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 310px;
+      width: 100%;
+    }
+    .chart-canvas-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .table-container { margin-top: 28px; }
+    .table-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .table-header-row h3 {
+      font: 700 22px 'Cormorant Garamond', serif;
+      color: var(--text-primary);
+    }
+    .table-header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .table-wrap {
+      max-height: 440px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      min-width: 720px;
+    }
+    .table-wrap thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-secondary);
+      z-index: 2;
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .table-wrap thead th:first-child,
+    .table-wrap tbody td:first-child {
+      text-align: left;
+    }
+    .table-wrap tbody td {
+      text-align: right;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .table-wrap tbody tr:hover td { background: var(--bg-hover); }
+    .table-wrap tbody tr.milestone-row td { background: var(--milestone-row-bg); }
+    .milestone-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font: 500 9.5px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.03em;
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+      color: var(--accent);
+      vertical-align: middle;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 980px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 16px; flex-direction: column; align-items: stretch; gap: 12px; }
+      .logo-link { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .action-left { order: 0; }
+      .action-right { order: 1; }
+      .hamburger-btn { display: flex; }
+      .layout { flex-direction: column; padding: 16px; gap: 16px; }
+      #shared-sidebar { display: none; }
+      .main-content { width: 100%; }
+      .card { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
+      .chart-canvas-wrap { height: 260px; }
+    }
+  </style>
+  <link rel="stylesheet" href="../shared-theme.css" />
+</head>
+<body>
+  <header class="header">
+    <a href="../index.html" class="logo-link">
+      <div class="icon-square">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
+      </div>
+      <p class="wordmark">SD Wealth · Loan Balance Transfer</p>
+      <span class="system-time" id="systemTime" aria-live="polite"></span>
+    </a>
+    <div class="header-actions">
+      <div class="action-left">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+      </div>
+      <div class="action-right">
+        <a href="../index.html" class="home-btn" aria-label="Home">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        </a>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open navigation menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <div class="drawer" id="mobileDrawer"></div>
+
+  <div class="layout">
+    <aside id="shared-sidebar" aria-label="Calculator navigation"></aside>
+    <main class="main-content">
+      <div class="card">
+        <h2>Loan Balance Transfer &amp; Refinance Calculator</h2>
+        <p class="card-description">Evaluate whether refinancing your existing home, auto, or personal loan to a lower interest rate saves money after accounting for processing fees, MODT/legal charges, foreclosure penalties, and tenure changes.</p>
+        <div class="rule-note">
+          <strong>Apples-to-Apples Refinance Check:</strong> Keeping the <strong>same remaining tenure</strong> gives a true rate-vs-fee comparison. Extending your tenure can reduce monthly EMI while quietly increasing lifetime interest. Under RBI guidelines, <strong>banks &amp; HFCs cannot levy foreclosure/prepayment charges on floating-rate individual home loans</strong> (fixed-rate or non-individual loans may still attract charges).
+        </div>
+
+        <div class="form-grid">
+          <div class="input-section-title">Current Loan Details</div>
+          <div class="field">
+            <label for="principal">Outstanding Loan Principal (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="principal" value="5000000" min="50000" max="100000000" step="50000" />
+              <span class="slider-value" id="principalValue">50.00 Lakh</span>
+              <input type="range" id="principalRange" min="50000" max="100000000" value="5000000" step="50000" aria-label="Outstanding loan principal slider" />
+            </div>
+            <span class="field-hint">Current unpaid principal balance with your existing lender.</span>
+          </div>
+
+          <div class="field">
+            <label for="oldRate">Current Interest Rate (% p.a.)</label>
+            <div class="field-slider-row">
+              <input type="number" id="oldRate" value="9.25" min="0" max="24" step="0.05" />
+              <span class="slider-value" id="oldRateValue">9.25% p.a.</span>
+              <input type="range" id="oldRateRange" min="1" max="24" value="9.25" step="0.05" aria-label="Current interest rate slider" />
+            </div>
+            <span class="field-hint">Existing annual reducing-balance interest rate.</span>
+          </div>
+
+          <div class="field">
+            <label for="remYears">Remaining Tenure — Years</label>
+            <div class="field-slider-row">
+              <input type="number" id="remYears" value="15" min="0" max="30" step="1" />
+              <span class="slider-value" id="remYearsValue">15 Years</span>
+              <input type="range" id="remYearsRange" min="0" max="30" value="15" step="1" aria-label="Remaining tenure years slider" />
+            </div>
+            <span class="field-hint">Combined tenure: minimum 6 months, maximum 30 years.</span>
+          </div>
+
+          <div class="field">
+            <label for="remMonths">Remaining Tenure — Months</label>
+            <div class="field-slider-row">
+              <input type="number" id="remMonths" value="0" min="0" max="11" step="1" />
+              <span class="slider-value" id="remMonthsValue">0 Months</span>
+              <input type="range" id="remMonthsRange" min="0" max="11" value="0" step="1" aria-label="Remaining tenure months slider" />
+            </div>
+            <div class="field-notice" id="tenureNotice" hidden></div>
+          </div>
+
+          <div class="input-section-title">New Lender Offer</div>
+          <div class="field">
+            <label for="newRate">New Lender Interest Rate (% p.a.)</label>
+            <div class="field-slider-row">
+              <input type="number" id="newRate" value="8.35" min="0" max="24" step="0.05" />
+              <span class="slider-value" id="newRateValue">8.35% p.a.</span>
+              <input type="range" id="newRateRange" min="1" max="24" value="8.35" step="0.05" aria-label="New lender interest rate slider" />
+            </div>
+            <span class="field-hint">Offered rate by the new bank/HFC (try negotiating internally first!).</span>
+          </div>
+
+          <div class="field">
+            <label for="tenureMode">New Loan Tenure Mode</label>
+            <select id="tenureMode" aria-label="New loan tenure mode">
+              <option value="same" selected>Keep Remaining Tenure</option>
+              <option value="custom">Custom New Tenure (Years)</option>
+            </select>
+            <span class="field-hint">Compare identical payoff timeline or model a reset/shorter tenure.</span>
+          </div>
+
+          <div class="field" id="customTenureField" hidden>
+            <label for="customTenureYears">
+              <span>Custom New Tenure (Years)</span>
+              <span class="label-pill" id="customTenurePill">15 Yrs</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="customTenureYears" value="15" min="1" max="30" step="1" />
+              <span class="slider-value" id="customTenureYearsValue">15 Years (180 months)</span>
+              <input type="range" id="customTenureYearsRange" min="1" max="30" value="15" step="1" aria-label="Custom new loan tenure slider" />
+            </div>
+            <div class="field-notice" id="customTenureNotice" hidden></div>
+          </div>
+
+          <div class="input-section-title">Upfront Switching Costs</div>
+          <div class="field">
+            <label for="procFeePct">Processing Fee (% of Principal)</label>
+            <div class="field-slider-row">
+              <input type="number" id="procFeePct" value="0.5" min="0" max="3" step="0.05" />
+              <span class="slider-value" id="procFeePctValue">0.50% (₹25,000)</span>
+              <input type="range" id="procFeePctRange" min="0" max="3" value="0.5" step="0.05" aria-label="Processing fee percentage slider" />
+            </div>
+            <span class="field-hint">New lender origination / administrative fee (incl. GST if applicable).</span>
+          </div>
+
+          <div class="field">
+            <label for="fixedCharges">Legal / Valuation / MODT Charges (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="fixedCharges" value="25000" min="0" max="500000" step="1000" />
+              <span class="slider-value" id="fixedChargesValue">25.0 Thousand</span>
+              <input type="range" id="fixedChargesRange" min="0" max="500000" value="25000" step="1000" aria-label="Fixed legal valuation MODT charges slider" />
+            </div>
+            <span class="field-hint">Stamp duty / MODT (0.1%–0.5% in many states), legal &amp; valuation fees.</span>
+          </div>
+
+          <div class="field">
+            <label for="foreclosurePct">
+              <span>Foreclosure / Prepayment Penalty (%)</span>
+              <span class="label-pill">0% Floating Home</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="foreclosurePct" value="0" min="0" max="5" step="0.25" />
+              <span class="slider-value" id="foreclosurePctValue">0.00% (₹0)</span>
+              <input type="range" id="foreclosurePctRange" min="0" max="5" value="0" step="0.25" aria-label="Foreclosure penalty percentage slider" />
+            </div>
+            <span class="field-hint">RBI bars foreclosure fees on floating-rate individual home loans.</span>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn" id="calculateBtn" type="button">Recalculate</button>
+          <button class="btn btn-outline" id="resetBtn" type="button">Reset Defaults</button>
+        </div>
+
+        <div class="status" id="statusMessage" role="status" aria-live="polite"></div>
+
+        <div class="results-grid">
+          <div class="result-item highlight" id="kpiNetSavingsCard">
+            <div class="result-label">Net Total Savings</div>
+            <div class="result-value" id="kpiNetSavings">₹0</div>
+            <div class="result-sub" id="kpiNetSavingsSub">after switching costs</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Monthly EMI Difference</div>
+            <div class="result-value value-deposit" id="kpiEmiDiff">₹0</div>
+            <div class="result-sub" id="kpiEmiDiffSub">vs. current EMI</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Gross Interest Saved</div>
+            <div class="result-value value-interest" id="kpiGrossSaved">₹0</div>
+            <div class="result-sub" id="kpiGrossSavedSub">before upfront fees</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Total Switching Cost</div>
+            <div class="result-value value-warn" id="kpiSwitchCost">₹0</div>
+            <div class="result-sub" id="kpiSwitchCostSub">fees + charges + penalty</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Break-Even Timeline</div>
+            <div class="result-value" id="kpiBreakEven">—</div>
+            <div class="result-sub" id="kpiBreakEvenSub">interest cost recovery</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">New Rate Spread</div>
+            <div class="result-value" id="kpiSpread">0 bps</div>
+            <div class="result-sub" id="kpiSpreadSub">rate change</div>
+          </div>
+        </div>
+
+        <div class="comparison-wrap">
+          <h3>Side-by-Side Loan Comparison</h3>
+          <p class="comparison-sub">Full lifetime cost comparison including upfront transfer expenses paid at closing</p>
+          <div class="comp-table-wrap" id="comparisonTableWrap"></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Cumulative Savings vs. Switching Cost</h3>
+            <p class="chart-sub" id="savingsChartSub">Year-by-year interest saved and net benefit against upfront switching cost</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="savingsChart" aria-label="Cumulative savings versus switching cost line chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Total Cost Breakdown</h3>
+            <p class="chart-sub">Principal, total interest, and upfront switching cost compared</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="breakdownChart" aria-label="Total loan cost breakdown stacked bar chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header-row">
+            <div>
+              <h3>Year-by-Year Comparison Schedule</h3>
+              <p class="table-header-sub">Annual outflow, remaining balances, and cumulative net savings after upfront switching cost</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="exportCsvBtn" type="button">Export CSV</button>
+          </div>
+          <div class="table-wrap" id="tableWrap"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">Calculations use monthly reducing-balance amortization and exclude GST variations or post-transfer floating-rate resets. · SD Wealth · Private Office</footer>
+
+  <script src="../shared-nav.js"></script>
+  <script>
+    document.querySelectorAll('input[type="number"]').forEach((input) => {
+      input.dataset.amountWordsReady = 'true';
+    });
+
+    injectSharedSidebar('balancetransfer', '../');
+    injectMobileDrawer('balancetransfer', '../');
+    initSharedClock();
+
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', () => toggleMobileDrawer());
+    if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => toggleMobileDrawer(true));
+    if (drawerOverlay) drawerOverlay.addEventListener('click', () => toggleMobileDrawer(true));
+  </script>
+
+  <script>
+    const MIN_TENURE_MONTHS = 6;
+    const MAX_TENURE_MONTHS = 360;
+
+    const DEFAULTS = {
+      principal: 5000000,
+      oldRate: 9.25,
+      remYears: 15,
+      remMonths: 0,
+      newRate: 8.35,
+      tenureMode: 'same',
+      customTenureYears: 15,
+      procFeePct: 0.5,
+      fixedCharges: 25000,
+      foreclosurePct: 0
+    };
+
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    const savedTheme = localStorage.getItem('sd-wealth-theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      sunIcon.style.display = 'none';
+      moonIcon.style.display = 'block';
+    }
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      localStorage.setItem('sd-wealth-theme', isLight ? 'light' : 'dark');
+      sunIcon.style.display = isLight ? 'none' : 'block';
+      moonIcon.style.display = isLight ? 'block' : 'none';
+      updateChartColors();
+    });
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function getThemePalette() {
+      const isLight = document.body.classList.contains('light');
+      return {
+        principal: isLight ? '#6B7280' : '#9CA3AF',
+        interest: isLight ? '#064E3B' : '#10B981',
+        netLine: isLight ? '#0D9488' : '#06B6D4',
+        fee: isLight ? '#D97706' : '#F59E0B',
+        danger: isLight ? '#DC2626' : '#EF4444',
+        textMuted: getCSSVar('--text-muted') || (isLight ? '#6B7280' : '#9CA3AF'),
+        textSecondary: getCSSVar('--text-secondary') || (isLight ? '#4B5563' : '#D1D5DB'),
+        grid: getCSSVar('--chart-grid') || (isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)'),
+        cardBg: isLight ? '#FFFFFF' : '#111827'
+      };
+    }
+
+    function formatIndianCompact(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '0';
+      const abs = Math.abs(amount);
+      const sign = amount < 0 ? '-' : '';
+      if (abs >= 10000000) return sign + (abs / 10000000).toFixed(2) + ' Crore';
+      if (abs >= 100000) return sign + (abs / 100000).toFixed(2) + ' Lakh';
+      if (abs >= 1000) return sign + (abs / 1000).toFixed(1) + ' Thousand';
+      return sign + Math.round(abs).toLocaleString('en-IN');
+    }
+
+    function formatIndianShort(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '₹0';
+      const abs = Math.abs(amount);
+      const sign = amount < 0 ? '-' : '';
+      if (abs >= 10000000) return sign + '₹' + (abs / 10000000).toFixed(2) + ' Cr';
+      if (abs >= 100000) return sign + '₹' + (abs / 100000).toFixed(2) + ' L';
+      if (abs >= 1000) return sign + '₹' + (abs / 1000).toFixed(1) + ' K';
+      return sign + '₹' + Math.round(abs).toLocaleString('en-IN');
+    }
+
+    function formatCurrency(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '₹0';
+      const rounded = Math.round(num);
+      const sign = rounded < 0 ? '-' : '';
+      return sign + '₹' + Math.abs(rounded).toLocaleString('en-IN');
+    }
+
+    function formatSignedCurrency(value) {
+      const rounded = Math.round(Number(value) || 0);
+      if (rounded > 0) return '+' + formatCurrency(rounded);
+      return formatCurrency(rounded);
+    }
+
+    function formatTenureMonths(totalMonths) {
+      const m = Math.max(0, Math.round(totalMonths));
+      const yrs = Math.floor(m / 12);
+      const rem = m % 12;
+      if (yrs > 0 && rem > 0) return `${yrs}y ${rem}m`;
+      if (yrs > 0) return `${yrs} yr${yrs === 1 ? '' : 's'}`;
+      return `${rem} mo`;
+    }
+
+    function parseNonNegative(id, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const raw = el.value.trim();
+      if (raw === '') return 0;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.max(0, num);
+    }
+
+    function updateSliderProgress(rangeInput) {
+      const min = Number(rangeInput.min) || 0;
+      const max = Number(rangeInput.max) || 100;
+      const val = Number(rangeInput.value);
+      const clamped = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
+      const pct = max > min ? ((clamped - min) / (max - min)) * 100 : 0;
+      rangeInput.style.setProperty('--slider-progress', pct.toFixed(2) + '%');
+    }
+
+    /**
+     * Standard reducing-balance EMI calculation; handles 0% annual rate safely.
+     */
+    function calcEMI(principal, annualRatePct, months) {
+      const P = Math.max(0, Number(principal) || 0);
+      const n = Math.max(0, Math.round(Number(months) || 0));
+      if (P === 0 || n === 0) return 0;
+      const r = Math.max(0, Number(annualRatePct) || 0) / 100 / 12;
+      if (r === 0) return P / n;
+      const factor = Math.pow(1 + r, n);
+      return (P * r * factor) / (factor - 1);
+    }
+
+    /**
+     * Exact month-by-month simulation comparing existing loan vs. refinanced loan.
+     */
+    function simulateBalanceTransfer(params) {
+      const principal = Math.max(0, Number(params.principal) || 0);
+      const oldRatePct = Math.max(0, Number(params.oldRatePct) || 0);
+      const newRatePct = Math.max(0, Number(params.newRatePct) || 0);
+      const oldMonths = Math.min(MAX_TENURE_MONTHS, Math.max(MIN_TENURE_MONTHS, Math.round(Number(params.oldMonths) || 0)));
+      const newMonths = params.tenureMode === 'custom'
+        ? Math.min(MAX_TENURE_MONTHS, Math.max(MIN_TENURE_MONTHS, Math.round(Number(params.newMonths) || oldMonths)))
+        : oldMonths;
+
+      const procFeePct = Math.max(0, Number(params.procFeePct) || 0);
+      const fixedCharges = Math.max(0, Number(params.fixedCharges) || 0);
+      const foreclosurePct = Math.max(0, Number(params.foreclosurePct) || 0);
+
+      const procFeeAmount = principal * (procFeePct / 100);
+      const foreclosureAmount = principal * (foreclosurePct / 100);
+      const switchingCost = procFeeAmount + fixedCharges + foreclosureAmount;
+
+      const oldR = oldRatePct / 100 / 12;
+      const newR = newRatePct / 100 / 12;
+      const oldEMI = calcEMI(principal, oldRatePct, oldMonths);
+      const newEMI = calcEMI(principal, newRatePct, newMonths);
+
+      const maxMonths = Math.max(oldMonths, newMonths);
+      let oldBal = principal;
+      let newBal = principal;
+      let oldCumInt = 0;
+      let newCumInt = 0;
+      let oldCumPaid = 0;
+      let newCumPaid = 0;
+
+      let interestBreakEvenMonth = null;
+      let cashFlowBreakEvenMonth = null;
+      let lastNetNegMonth = null;
+
+      const yearlyRows = [];
+      let yearOldPaid = 0;
+      let yearNewPaid = 0;
+      let yearOldInt = 0;
+      let yearNewInt = 0;
+
+      for (let m = 1; m <= maxMonths; m++) {
+        let oldPay = 0;
+        let oldInt = 0;
+        if (m <= oldMonths && oldBal > 0) {
+          oldInt = oldBal * oldR;
+          const oldPrinc = (m === oldMonths) ? oldBal : Math.min(oldBal, oldEMI - oldInt);
+          oldPay = oldPrinc + oldInt;
+          oldBal = Math.max(0, oldBal - oldPrinc);
+          oldCumInt += oldInt;
+          oldCumPaid += oldPay;
+        }
+
+        let newPay = 0;
+        let newInt = 0;
+        if (m <= newMonths && newBal > 0) {
+          newInt = newBal * newR;
+          const newPrinc = (m === newMonths) ? newBal : Math.min(newBal, newEMI - newInt);
+          newPay = newPrinc + newInt;
+          newBal = Math.max(0, newBal - newPrinc);
+          newCumInt += newInt;
+          newCumPaid += newPay;
+        }
+
+        yearOldPaid += oldPay;
+        yearNewPaid += newPay;
+        yearOldInt += oldInt;
+        yearNewInt += newInt;
+
+        const cumInterestSaved = oldCumInt - newCumInt;
+        const netSavingsSoFar = cumInterestSaved - switchingCost;
+        const cumCashDiff = oldCumPaid - (newCumPaid + switchingCost);
+
+        if (interestBreakEvenMonth === null && cumInterestSaved >= switchingCost - 1e-6 && switchingCost > 0) {
+          interestBreakEvenMonth = m;
+        }
+        if (cashFlowBreakEvenMonth === null && cumCashDiff >= -1e-6 && switchingCost > 0) {
+          cashFlowBreakEvenMonth = m;
+        }
+        if (netSavingsSoFar < -1e-6) {
+          lastNetNegMonth = m;
+        }
+
+        if (m % 12 === 0 || m === maxMonths) {
+          const year = Math.ceil(m / 12);
+          yearlyRows.push({
+            year,
+            monthsElapsed: m,
+            oldAnnualPaid: yearOldPaid,
+            oldAnnualInt: yearOldInt,
+            oldEndBal: oldBal,
+            newAnnualPaid: yearNewPaid,
+            newAnnualInt: yearNewInt,
+            newEndBal: newBal,
+            cumInterestSaved,
+            cumNetSavings: netSavingsSoFar,
+            cumCashSavings: cumCashDiff
+          });
+          yearOldPaid = 0;
+          yearNewPaid = 0;
+          yearOldInt = 0;
+          yearNewInt = 0;
+        }
+      }
+
+      const oldTotalInterest = oldCumInt;
+      const oldTotalPaid = oldCumPaid;
+      const newTotalInterest = newCumInt;
+      const newTotalPaid = newCumPaid;
+      const newTotalOutflowWithFees = newTotalPaid + switchingCost;
+      const grossInterestSaved = oldTotalInterest - newTotalInterest;
+      const netSavings = grossInterestSaved - switchingCost;
+      const emiDiff = oldEMI - newEMI;
+      const rateSpreadPct = oldRatePct - newRatePct;
+      const rateSpreadBps = Math.round(rateSpreadPct * 100);
+
+      // Handle zero switching cost edge case cleanly.
+      if (switchingCost === 0) {
+        if (grossInterestSaved > 0.5) {
+          interestBreakEvenMonth = 0;
+        } else if (Math.abs(grossInterestSaved) <= 0.5) {
+          interestBreakEvenMonth = 0;
+        } else {
+          interestBreakEvenMonth = null;
+        }
+        if (newEMI <= oldEMI + 1e-6) {
+          cashFlowBreakEvenMonth = 0;
+        } else if (netSavings > 0.5) {
+          // Shorter tenure with higher EMI breaks even once old loan continues past new payoff
+          let oB = principal, nB = principal, oCP = 0, nCP = 0;
+          for (let m = 1; m <= maxMonths; m++) {
+            if (m <= oldMonths && oB > 0) {
+              const oi = oB * oldR;
+              const op = (m === oldMonths) ? oB : Math.min(oB, oldEMI - oi);
+              oB = Math.max(0, oB - op);
+              oCP += op + oi;
+            }
+            if (m <= newMonths && nB > 0) {
+              const ni = nB * newR;
+              const np = (m === newMonths) ? nB : Math.min(nB, newEMI - ni);
+              nB = Math.max(0, nB - np);
+              nCP += np + ni;
+            }
+            if (oCP - nCP >= -1e-6 && m > 1) {
+              cashFlowBreakEvenMonth = m;
+              break;
+            }
+          }
+        }
+      }
+
+      // If switching turns unprofitable at maturity (e.g., extended tenure erases early savings), flag it
+      const sustainableBreakEven = netSavings > 0.5 ? interestBreakEvenMonth : null;
+      const temporaryCrossed = netSavings <= 0.5 && interestBreakEvenMonth !== null;
+
+      return {
+        principal,
+        oldRatePct,
+        newRatePct,
+        oldMonths,
+        newMonths,
+        maxMonths,
+        procFeePct,
+        procFeeAmount,
+        fixedCharges,
+        foreclosurePct,
+        foreclosureAmount,
+        switchingCost,
+        oldEMI,
+        newEMI,
+        emiDiff,
+        oldTotalInterest,
+        oldTotalPaid,
+        newTotalInterest,
+        newTotalPaid,
+        newTotalOutflowWithFees,
+        grossInterestSaved,
+        netSavings,
+        rateSpreadPct,
+        rateSpreadBps,
+        interestBreakEvenMonth,
+        sustainableBreakEven,
+        temporaryCrossed,
+        cashFlowBreakEvenMonth,
+        lastNetNegMonth,
+        tenureChanged: newMonths !== oldMonths,
+        tenureExtended: newMonths > oldMonths,
+        yearlyRows
+      };
+    }
+
+    const els = {
+      principal: document.getElementById('principal'),
+      principalRange: document.getElementById('principalRange'),
+      principalValue: document.getElementById('principalValue'),
+      oldRate: document.getElementById('oldRate'),
+      oldRateRange: document.getElementById('oldRateRange'),
+      oldRateValue: document.getElementById('oldRateValue'),
+      remYears: document.getElementById('remYears'),
+      remYearsRange: document.getElementById('remYearsRange'),
+      remYearsValue: document.getElementById('remYearsValue'),
+      remMonths: document.getElementById('remMonths'),
+      remMonthsRange: document.getElementById('remMonthsRange'),
+      remMonthsValue: document.getElementById('remMonthsValue'),
+      tenureNotice: document.getElementById('tenureNotice'),
+      newRate: document.getElementById('newRate'),
+      newRateRange: document.getElementById('newRateRange'),
+      newRateValue: document.getElementById('newRateValue'),
+      tenureMode: document.getElementById('tenureMode'),
+      customTenureField: document.getElementById('customTenureField'),
+      customTenureYears: document.getElementById('customTenureYears'),
+      customTenureYearsRange: document.getElementById('customTenureYearsRange'),
+      customTenureYearsValue: document.getElementById('customTenureYearsValue'),
+      customTenurePill: document.getElementById('customTenurePill'),
+      customTenureNotice: document.getElementById('customTenureNotice'),
+      procFeePct: document.getElementById('procFeePct'),
+      procFeePctRange: document.getElementById('procFeePctRange'),
+      procFeePctValue: document.getElementById('procFeePctValue'),
+      fixedCharges: document.getElementById('fixedCharges'),
+      fixedChargesRange: document.getElementById('fixedChargesRange'),
+      fixedChargesValue: document.getElementById('fixedChargesValue'),
+      foreclosurePct: document.getElementById('foreclosurePct'),
+      foreclosurePctRange: document.getElementById('foreclosurePctRange'),
+      foreclosurePctValue: document.getElementById('foreclosurePctValue')
+    };
+
+    let savingsChart = null;
+    let breakdownChart = null;
+    let lastResult = null;
+
+    function updateFeeLabels() {
+      const p = parseNonNegative('principal', DEFAULTS.principal);
+      const proc = parseNonNegative('procFeePct', DEFAULTS.procFeePct);
+      const fc = parseNonNegative('foreclosurePct', DEFAULTS.foreclosurePct);
+      els.procFeePctValue.textContent = `${proc.toFixed(2)}% (${formatCurrency(p * proc / 100)})`;
+      els.foreclosurePctValue.textContent = `${fc.toFixed(2)}% (${formatCurrency(p * fc / 100)})`;
+    }
+
+    function syncCustomTenureVisibility() {
+      const isCustom = els.tenureMode.value === 'custom';
+      els.customTenureField.hidden = !isCustom;
+      els.customTenureYears.disabled = !isCustom;
+      els.customTenureYearsRange.disabled = !isCustom;
+    }
+
+    function bindPair(numEl, rangeEl, labelEl, formatter, onAfter) {
+      const syncFromNumber = () => {
+        const raw = numEl.value.trim();
+        const num = raw === '' ? 0 : Number(raw);
+        if (!Number.isFinite(num)) return;
+        const rMin = Number(rangeEl.min);
+        const rMax = Number(rangeEl.max);
+        rangeEl.value = String(Math.min(rMax, Math.max(rMin, num)));
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(Math.max(0, num));
+        if (onAfter) onAfter();
+        calculate();
+      };
+      const syncFromRange = () => {
+        numEl.value = rangeEl.value;
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(Number(rangeEl.value));
+        if (onAfter) onAfter();
+        calculate();
+      };
+      numEl.addEventListener('input', syncFromNumber);
+      rangeEl.addEventListener('input', syncFromRange);
+      updateSliderProgress(rangeEl);
+      labelEl.textContent = formatter(Math.max(0, Number(numEl.value) || 0));
+    }
+
+    bindPair(els.principal, els.principalRange, els.principalValue, (v) => formatIndianCompact(v), updateFeeLabels);
+    bindPair(els.oldRate, els.oldRateRange, els.oldRateValue, (v) => `${v.toFixed(2)}% p.a.`);
+    bindPair(els.remYears, els.remYearsRange, els.remYearsValue, (v) => `${Math.round(v)} Year${Math.round(v) === 1 ? '' : 's'}`);
+    bindPair(els.remMonths, els.remMonthsRange, els.remMonthsValue, (v) => `${Math.round(v)} Month${Math.round(v) === 1 ? '' : 's'}`);
+    bindPair(els.newRate, els.newRateRange, els.newRateValue, (v) => `${v.toFixed(2)}% p.a.`);
+    bindPair(els.customTenureYears, els.customTenureYearsRange, els.customTenureYearsValue, (v) => {
+      const y = Math.max(1, Math.round(v));
+      els.customTenurePill.textContent = `${y} Yr${y === 1 ? '' : 's'}`;
+      return `${y} Year${y === 1 ? '' : 's'} (${y * 12} months)`;
+    });
+    bindPair(els.procFeePct, els.procFeePctRange, els.procFeePctValue, () => {
+      const p = parseNonNegative('principal', DEFAULTS.principal);
+      const proc = parseNonNegative('procFeePct', DEFAULTS.procFeePct);
+      return `${proc.toFixed(2)}% (${formatCurrency(p * proc / 100)})`;
+    });
+    bindPair(els.fixedCharges, els.fixedChargesRange, els.fixedChargesValue, (v) => formatIndianCompact(v));
+    bindPair(els.foreclosurePct, els.foreclosurePctRange, els.foreclosurePctValue, () => {
+      const p = parseNonNegative('principal', DEFAULTS.principal);
+      const fc = parseNonNegative('foreclosurePct', DEFAULTS.foreclosurePct);
+      return `${fc.toFixed(2)}% (${formatCurrency(p * fc / 100)})`;
+    });
+
+    els.tenureMode.addEventListener('change', () => {
+      if (els.tenureMode.value === 'custom') {
+        const currentYrs = Math.max(1, Math.min(30, Math.round((parseNonNegative('remYears', 15) * 12 + parseNonNegative('remMonths', 0)) / 12)));
+        if (els.customTenureYears.dataset.touched !== 'true') {
+          els.customTenureYears.value = String(currentYrs);
+          els.customTenureYearsRange.value = String(currentYrs);
+          updateSliderProgress(els.customTenureYearsRange);
+          els.customTenurePill.textContent = `${currentYrs} Yr${currentYrs === 1 ? '' : 's'}`;
+          els.customTenureYearsValue.textContent = `${currentYrs} Year${currentYrs === 1 ? '' : 's'} (${currentYrs * 12} months)`;
+        }
+      }
+      syncCustomTenureVisibility();
+      calculate();
+    });
+
+    els.customTenureYears.addEventListener('input', () => { els.customTenureYears.dataset.touched = 'true'; });
+    els.customTenureYearsRange.addEventListener('input', () => { els.customTenureYears.dataset.touched = 'true'; });
+
+    syncCustomTenureVisibility();
+
+    function renderStatus(res) {
+      const el = document.getElementById('statusMessage');
+      el.className = 'status';
+      const notes = [];
+
+      const emiText = res.emiDiff > 0.5
+        ? `lowers your monthly EMI by <strong>${formatCurrency(res.emiDiff)}/mo</strong>`
+        : (res.emiDiff < -0.5
+          ? `increases your monthly EMI by <strong>${formatCurrency(Math.abs(res.emiDiff))}/mo</strong>`
+          : `keeps your monthly EMI unchanged`);
+
+      if (res.netSavings > 0.5) {
+        const beText = res.switchingCost === 0
+          ? 'breaks even <strong>immediately</strong> (zero switching cost)'
+          : (res.interestBreakEvenMonth !== null
+            ? `recovers your ${formatCurrency(res.switchingCost)} switching cost in <strong>${res.interestBreakEvenMonth} month${res.interestBreakEvenMonth === 1 ? '' : 's'}</strong> (${(res.interestBreakEvenMonth / 12).toFixed(1)} yrs)`
+            : 'recovers switching cost within tenure');
+        el.innerHTML = `<strong>Switch Recommended.</strong> Transferring saves you <strong>${formatCurrency(res.netSavings)} net</strong> over the loan lifetime, ${emiText}, and ${beText}.`;
+      } else if (Math.abs(res.netSavings) <= 0.5) {
+        el.classList.add('status-warning');
+        el.innerHTML = `<strong>Break-Even / Neutral.</strong> The transfer leaves your total cost effectively unchanged (${formatSignedCurrency(res.netSavings)}) after ${formatCurrency(res.switchingCost)} in switching fees.`;
+      } else {
+        el.classList.add('status-danger');
+        let reason = '';
+        if (res.newRatePct >= res.oldRatePct && !res.tenureChanged) {
+          reason = 'because the new interest rate is not lower than your current rate';
+        } else if (res.tenureExtended && res.newRatePct < res.oldRatePct) {
+          reason = `because extending tenure from ${formatTenureMonths(res.oldMonths)} to ${formatTenureMonths(res.newMonths)} adds extra interest that outweighs the lower rate`;
+        } else if (res.switchingCost > res.grossInterestSaved && res.grossInterestSaved > 0) {
+          reason = `because upfront switching costs (${formatCurrency(res.switchingCost)}) exceed gross interest saved (${formatCurrency(res.grossInterestSaved)})`;
+        } else {
+          reason = `after factoring in ${formatCurrency(res.switchingCost)} in upfront switching costs`;
+        }
+        el.innerHTML = `<strong>Stay with Current Loan.</strong> Refinancing costs you <strong>${formatCurrency(Math.abs(res.netSavings))} more</strong> net ${reason} (it ${emiText}).`;
+      }
+
+      if (res.temporaryCrossed) {
+        notes.push(`Gross interest saved briefly exceeds switching cost at Month ${res.interestBreakEvenMonth}, but cumulative net savings turn negative again by loan maturity due to tenure extension.`);
+      }
+      if (res.tenureExtended && res.emiDiff > 0.5 && res.netSavings <= 0.5) {
+        notes.push(`<strong>Tenure Trap Warning:</strong> A lower EMI on a longer loan (${formatTenureMonths(res.newMonths)} vs ${formatTenureMonths(res.oldMonths)}) can feel cheaper monthly while raising total interest paid. Switch mode back to <em>Keep Remaining Tenure</em> to see true rate savings.`);
+      }
+      if (res.foreclosurePct > 0) {
+        notes.push(`You included a <strong>${res.foreclosurePct.toFixed(2)}% foreclosure penalty (${formatCurrency(res.foreclosureAmount)})</strong>. Confirm your loan type — floating-rate individual home loans have zero foreclosure fees under RBI rules.`);
+      }
+      if (res.cashFlowBreakEvenMonth !== null && res.cashFlowBreakEvenMonth > 0 && res.netSavings > 0.5 && res.cashFlowBreakEvenMonth !== res.interestBreakEvenMonth) {
+        notes.push(`Cash-flow break-even (total EMI paid + fees lower than staying) occurs in <strong>Month ${res.cashFlowBreakEvenMonth}</strong> (${(res.cashFlowBreakEvenMonth / 12).toFixed(1)} yrs).`);
+      }
+
+      if (notes.length) {
+        el.innerHTML += notes.map(n => `<div class="status-note">• ${n}</div>`).join('');
+      }
+    }
+
+    function renderKPIs(res) {
+      const netCard = document.getElementById('kpiNetSavingsCard');
+      const netVal = document.getElementById('kpiNetSavings');
+      const netSub = document.getElementById('kpiNetSavingsSub');
+      netCard.classList.remove('negative');
+      netVal.classList.remove('value-danger', 'value-warn');
+      netVal.textContent = formatSignedCurrency(res.netSavings);
+      if (res.netSavings > 0.5) {
+        netSub.textContent = `${formatIndianShort(res.netSavings)} net gain`;
+      } else if (res.netSavings < -0.5) {
+        netCard.classList.add('negative');
+        netVal.classList.add('value-danger');
+        netSub.textContent = 'staying is cheaper';
+      } else {
+        netSub.textContent = 'exact break-even';
+      }
+
+      const emiEl = document.getElementById('kpiEmiDiff');
+      const emiSub = document.getElementById('kpiEmiDiffSub');
+      emiEl.classList.remove('value-warn', 'value-deposit', 'value-danger');
+      if (res.emiDiff > 0.5) {
+        emiEl.textContent = `-${formatCurrency(res.emiDiff)}/mo`;
+        emiEl.classList.add('value-deposit');
+        emiSub.textContent = `${formatCurrency(res.oldEMI)} → ${formatCurrency(res.newEMI)}`;
+      } else if (res.emiDiff < -0.5) {
+        emiEl.textContent = `+${formatCurrency(Math.abs(res.emiDiff))}/mo`;
+        emiEl.classList.add('value-warn');
+        emiSub.textContent = `higher EMI (${formatCurrency(res.newEMI)})`;
+      } else {
+        emiEl.textContent = '₹0/mo';
+        emiSub.textContent = `${formatCurrency(res.newEMI)}/mo unchanged`;
+      }
+
+      const grossEl = document.getElementById('kpiGrossSaved');
+      grossEl.classList.remove('value-interest', 'value-danger');
+      grossEl.textContent = formatSignedCurrency(res.grossInterestSaved);
+      grossEl.classList.add(res.grossInterestSaved >= -0.5 ? 'value-interest' : 'value-danger');
+      document.getElementById('kpiGrossSavedSub').textContent = 'before upfront switching cost';
+
+      document.getElementById('kpiSwitchCost').textContent = formatCurrency(res.switchingCost);
+      const feeParts = [];
+      if (res.procFeeAmount > 0) feeParts.push(`Fee ${formatIndianShort(res.procFeeAmount)}`);
+      if (res.fixedCharges > 0) feeParts.push(`MODT ${formatIndianShort(res.fixedCharges)}`);
+      if (res.foreclosureAmount > 0) feeParts.push(`Penalty ${formatIndianShort(res.foreclosureAmount)}`);
+      document.getElementById('kpiSwitchCostSub').textContent = feeParts.length ? feeParts.join(' · ') : 'zero upfront cost';
+
+      const beEl = document.getElementById('kpiBreakEven');
+      const beSub = document.getElementById('kpiBreakEvenSub');
+      beEl.classList.remove('value-warn', 'value-danger');
+      if (res.switchingCost === 0 && res.netSavings >= -0.5) {
+        beEl.textContent = 'Immediate';
+        beSub.textContent = '₹0 upfront switching cost';
+      } else if (res.netSavings <= 0.5) {
+        beEl.textContent = 'Never';
+        beEl.classList.add('value-danger');
+        beSub.textContent = res.temporaryCrossed ? `dips negative after Yr ${Math.ceil(res.maxMonths / 12)}` : 'unprofitable transfer';
+      } else if (res.sustainableBreakEven !== null) {
+        beEl.textContent = `${res.sustainableBreakEven} mo`;
+        beSub.textContent = `~${(res.sustainableBreakEven / 12).toFixed(1)} yrs · cash BE: ${res.cashFlowBreakEvenMonth ?? '—'} mo`;
+      } else {
+        beEl.textContent = 'Beyond tenure';
+        beEl.classList.add('value-warn');
+        beSub.textContent = 'does not recover fees';
+      }
+
+      const spreadEl = document.getElementById('kpiSpread');
+      spreadEl.classList.remove('value-danger', 'value-warn');
+      if (res.rateSpreadBps > 0) {
+        spreadEl.textContent = `-${res.rateSpreadBps} bps`;
+        document.getElementById('kpiSpreadSub').textContent = `${res.rateSpreadPct.toFixed(2)}% lower rate`;
+      } else if (res.rateSpreadBps < 0) {
+        spreadEl.textContent = `+${Math.abs(res.rateSpreadBps)} bps`;
+        spreadEl.classList.add('value-danger');
+        document.getElementById('kpiSpreadSub').textContent = `${Math.abs(res.rateSpreadPct).toFixed(2)}% higher rate`;
+      } else {
+        spreadEl.textContent = '0 bps';
+        spreadEl.classList.add('value-warn');
+        document.getElementById('kpiSpreadSub').textContent = 'identical interest rate';
+      }
+    }
+
+    function diffClass(val, lowerIsBetter) {
+      if (Math.abs(val) <= 0.5) return 'diff-neutral';
+      const good = lowerIsBetter ? val < 0 : val > 0;
+      return good ? 'diff-good' : 'diff-bad';
+    }
+
+    function renderComparisonTable(res) {
+      const wrap = document.getElementById('comparisonTableWrap');
+      const rateDiff = res.newRatePct - res.oldRatePct;
+      const monthDiff = res.newMonths - res.oldMonths;
+      const emiDelta = res.newEMI - res.oldEMI;
+      const intDelta = res.newTotalInterest - res.oldTotalInterest;
+      const outflowDelta = res.newTotalOutflowWithFees - res.oldTotalPaid;
+
+      const rateDiffCls = Math.abs(rateDiff) < 0.001 ? 'diff-neutral' : (rateDiff < 0 ? 'diff-good' : 'diff-bad');
+      const monthDiffText = monthDiff === 0 ? 'Same' : `${monthDiff > 0 ? '+' : '-'}${formatTenureMonths(Math.abs(monthDiff))}`;
+      const monthDiffCls = monthDiff === 0 ? 'diff-neutral' : (monthDiff < 0 ? 'diff-good' : 'diff-bad');
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Current Loan</th>
+              <th>New Loan (Refinanced)</th>
+              <th>Difference (New − Old)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Interest Rate (% p.a.)</td>
+              <td>${res.oldRatePct.toFixed(2)}%</td>
+              <td>${res.newRatePct.toFixed(2)}%</td>
+              <td class="${rateDiffCls}">${rateDiff === 0 ? '0.00%' : (rateDiff > 0 ? '+' : '') + rateDiff.toFixed(2) + '%'}</td>
+            </tr>
+            <tr>
+              <td>Remaining / New Tenure</td>
+              <td>${formatTenureMonths(res.oldMonths)} (${res.oldMonths} mo)</td>
+              <td>${formatTenureMonths(res.newMonths)} (${res.newMonths} mo)</td>
+              <td class="${monthDiffCls}">${monthDiffText}</td>
+            </tr>
+            <tr>
+              <td>Monthly EMI</td>
+              <td>${formatCurrency(res.oldEMI)}</td>
+              <td>${formatCurrency(res.newEMI)}</td>
+              <td class="${diffClass(emiDelta, true)}">${formatSignedCurrency(emiDelta)}</td>
+            </tr>
+            <tr>
+              <td>Principal Transferred</td>
+              <td>${formatCurrency(res.principal)}</td>
+              <td>${formatCurrency(res.principal)}</td>
+              <td class="diff-neutral">₹0</td>
+            </tr>
+            <tr>
+              <td>Total Interest Payable</td>
+              <td>${formatCurrency(res.oldTotalInterest)}</td>
+              <td>${formatCurrency(res.newTotalInterest)}</td>
+              <td class="${diffClass(intDelta, true)}">${formatSignedCurrency(intDelta)}</td>
+            </tr>
+            <tr>
+              <td>Upfront Switching Cost</td>
+              <td>₹0</td>
+              <td>${formatCurrency(res.switchingCost)}</td>
+              <td class="${res.switchingCost > 0 ? 'diff-bad' : 'diff-neutral'}">${res.switchingCost > 0 ? '+' + formatCurrency(res.switchingCost) : '₹0'}</td>
+            </tr>
+            <tr class="comp-total-row">
+              <td>Total Cash Outflow</td>
+              <td>${formatCurrency(res.oldTotalPaid)}</td>
+              <td>${formatCurrency(res.newTotalOutflowWithFees)}</td>
+              <td class="${diffClass(outflowDelta, true)}">${formatSignedCurrency(outflowDelta)}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderSavingsChart(res) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('savingsChart').getContext('2d');
+      const labels = ['Start', ...res.yearlyRows.map(r => `Y${r.year}`)];
+      const grossSeries = [0, ...res.yearlyRows.map(r => Math.round(r.cumInterestSaved))];
+      const feeSeries = labels.map(() => Math.round(res.switchingCost));
+      const netSeries = [Math.round(-res.switchingCost), ...res.yearlyRows.map(r => Math.round(r.cumNetSavings))];
+
+      document.getElementById('savingsChartSub').textContent = res.netSavings > 0.5 && res.sustainableBreakEven !== null
+        ? (res.switchingCost === 0
+          ? 'Zero switching cost — net savings are positive from Month 1'
+          : `Gross interest saved crosses ${formatCurrency(res.switchingCost)} at Month ${res.sustainableBreakEven}`)
+        : 'Net savings remain below zero when fees or longer tenure outweigh the rate drop';
+
+      if (savingsChart) savingsChart.destroy();
+
+      savingsChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Gross Interest Saved',
+              data: grossSeries,
+              borderColor: palette.interest,
+              backgroundColor: palette.interest + '22',
+              borderWidth: 2.5,
+              tension: 0.25,
+              pointRadius: 2.5,
+              pointHoverRadius: 5,
+              fill: true
+            },
+            {
+              label: 'Net Savings (After Fees)',
+              data: netSeries,
+              borderColor: palette.netLine,
+              backgroundColor: palette.netLine,
+              borderWidth: 2,
+              tension: 0.25,
+              pointRadius: 2,
+              pointHoverRadius: 4,
+              fill: false
+            },
+            {
+              label: 'Upfront Switching Cost',
+              data: feeSeries,
+              borderColor: palette.fee,
+              backgroundColor: palette.fee,
+              borderWidth: 2,
+              borderDash: [6, 4],
+              pointRadius: 0,
+              pointHoverRadius: 3,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                usePointStyle: true,
+                boxWidth: 12,
+                boxHeight: 10,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: palette.textMuted,
+                maxRotation: 45,
+                autoSkip: true,
+                maxTicksLimit: 18,
+                font: { family: 'IBM Plex Mono', size: 11 }
+              },
+              grid: { display: false }
+            },
+            y: {
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    function renderBreakdownChart(res) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('breakdownChart').getContext('2d');
+
+      if (breakdownChart) breakdownChart.destroy();
+
+      breakdownChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Current Loan', 'New Loan (Refinanced)'],
+          datasets: [
+            {
+              label: 'Principal',
+              data: [Math.round(res.principal), Math.round(res.principal)],
+              backgroundColor: palette.principal,
+              stack: 'cost',
+              borderRadius: 0
+            },
+            {
+              label: 'Total Interest',
+              data: [Math.round(res.oldTotalInterest), Math.round(res.newTotalInterest)],
+              backgroundColor: palette.interest,
+              stack: 'cost',
+              borderRadius: 0
+            },
+            {
+              label: 'Switching Cost',
+              data: [0, Math.round(res.switchingCost)],
+              backgroundColor: palette.fee,
+              stack: 'cost',
+              borderRadius: { topLeft: 4, topRight: 4 }
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  const total = context.dataIndex === 0 ? res.oldTotalPaid : res.newTotalOutflowWithFees;
+                  const val = Number(context.raw) || 0;
+                  const pct = total > 0 ? (val / total) * 100 : 0;
+                  return `${context.dataset.label}: ${formatCurrency(val)} (${pct.toFixed(1)}%)`;
+                },
+                footer: (items) => {
+                  if (!items.length) return '';
+                  const total = items[0].dataIndex === 0 ? res.oldTotalPaid : res.newTotalOutflowWithFees;
+                  return `Total Outflow: ${formatCurrency(total)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'Work Sans', size: 12 }
+              },
+              grid: { display: false }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChartColors() {
+      const palette = getThemePalette();
+
+      if (savingsChart) {
+        savingsChart.data.datasets[0].borderColor = palette.interest;
+        savingsChart.data.datasets[0].backgroundColor = palette.interest + '22';
+        savingsChart.data.datasets[1].borderColor = palette.netLine;
+        savingsChart.data.datasets[1].backgroundColor = palette.netLine;
+        savingsChart.data.datasets[2].borderColor = palette.fee;
+        savingsChart.data.datasets[2].backgroundColor = palette.fee;
+        savingsChart.options.scales.x.ticks.color = palette.textMuted;
+        savingsChart.options.scales.y.ticks.color = palette.textMuted;
+        savingsChart.options.scales.y.grid.color = palette.grid;
+        savingsChart.options.plugins.legend.labels.color = palette.textSecondary;
+        savingsChart.update();
+      }
+
+      if (breakdownChart) {
+        breakdownChart.data.datasets[0].backgroundColor = palette.principal;
+        breakdownChart.data.datasets[1].backgroundColor = palette.interest;
+        breakdownChart.data.datasets[2].backgroundColor = palette.fee;
+        breakdownChart.options.scales.x.ticks.color = palette.textMuted;
+        breakdownChart.options.scales.y.ticks.color = palette.textMuted;
+        breakdownChart.options.scales.y.grid.color = palette.grid;
+        breakdownChart.options.plugins.legend.labels.color = palette.textSecondary;
+        breakdownChart.update();
+      }
+    }
+
+    function renderTable(res) {
+      const wrap = document.getElementById('tableWrap');
+      const breakEvenYear = (res.sustainableBreakEven !== null && res.sustainableBreakEven > 0)
+        ? Math.ceil(res.sustainableBreakEven / 12)
+        : null;
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Old EMI / yr</th>
+              <th>Old Balance</th>
+              <th>New EMI / yr</th>
+              <th>New Balance</th>
+              <th>Cum. Net Savings</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      res.yearlyRows.forEach((r) => {
+        const isBreakEven = breakEvenYear !== null && r.year === breakEvenYear;
+        const rowClass = isBreakEven ? ' class="milestone-row"' : '';
+        const pill = isBreakEven ? '<span class="milestone-pill">Break-Even</span>' : '';
+        const netCls = r.cumNetSavings > 0.5 ? 'diff-good' : (r.cumNetSavings < -0.5 ? 'diff-bad' : 'diff-neutral');
+
+        html += `
+          <tr${rowClass}>
+            <td>Year ${r.year}${pill}</td>
+            <td>${formatCurrency(r.oldAnnualPaid)}</td>
+            <td>${formatCurrency(r.oldEndBal)}</td>
+            <td>${formatCurrency(r.newAnnualPaid)}</td>
+            <td>${formatCurrency(r.newEndBal)}</td>
+            <td class="${netCls}">${formatSignedCurrency(r.cumNetSavings)}</td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    function exportCSV() {
+      if (!lastResult || !lastResult.yearlyRows.length) return;
+      const headers = [
+        'Year',
+        'Old Annual Paid (INR)',
+        'Old End Balance (INR)',
+        'New Annual Paid (INR)',
+        'New End Balance (INR)',
+        'Cumulative Interest Saved (INR)',
+        'Cumulative Net Savings After Fees (INR)'
+      ];
+      const rows = [headers.join(',')];
+      lastResult.yearlyRows.forEach((r) => {
+        rows.push([
+          r.year,
+          Math.round(r.oldAnnualPaid),
+          Math.round(r.oldEndBal),
+          Math.round(r.newAnnualPaid),
+          Math.round(r.newEndBal),
+          Math.round(r.cumInterestSaved),
+          Math.round(r.cumNetSavings)
+        ].join(','));
+      });
+
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'sd-wealth-loan-balance-transfer.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function calculate() {
+      const principal = parseNonNegative('principal', DEFAULTS.principal);
+      const oldRatePct = Math.min(24, parseNonNegative('oldRate', DEFAULTS.oldRate));
+      const newRatePct = Math.min(24, parseNonNegative('newRate', DEFAULTS.newRate));
+      const rawYears = Math.round(parseNonNegative('remYears', DEFAULTS.remYears));
+      const rawMonths = Math.min(11, Math.round(parseNonNegative('remMonths', DEFAULTS.remMonths)));
+      const rawTotalMonths = rawYears * 12 + rawMonths;
+
+      let effectiveOldMonths = rawTotalMonths;
+      if (rawTotalMonths < MIN_TENURE_MONTHS) {
+        effectiveOldMonths = MIN_TENURE_MONTHS;
+        els.tenureNotice.hidden = false;
+        els.tenureNotice.textContent = `Minimum remaining tenure is 6 months — calculating using 6 months.`;
+      } else if (rawTotalMonths > MAX_TENURE_MONTHS) {
+        effectiveOldMonths = MAX_TENURE_MONTHS;
+        els.tenureNotice.hidden = false;
+        els.tenureNotice.textContent = `Maximum remaining tenure is 30 years (360 months) — calculating using 30 years.`;
+      } else {
+        els.tenureNotice.hidden = true;
+        els.tenureNotice.textContent = '';
+      }
+
+      const tenureMode = els.tenureMode.value === 'custom' ? 'custom' : 'same';
+      const customYears = Math.min(30, Math.max(1, Math.round(parseNonNegative('customTenureYears', DEFAULTS.customTenureYears))));
+      const newMonths = tenureMode === 'custom' ? customYears * 12 : effectiveOldMonths;
+
+      if (tenureMode === 'custom' && newMonths > effectiveOldMonths) {
+        els.customTenureNotice.hidden = false;
+        els.customTenureNotice.textContent = `Extending tenure beyond remaining ${formatTenureMonths(effectiveOldMonths)} lowers EMI but increases total interest.`;
+      } else {
+        els.customTenureNotice.hidden = true;
+        els.customTenureNotice.textContent = '';
+      }
+
+      const procFeePct = Math.min(3, parseNonNegative('procFeePct', DEFAULTS.procFeePct));
+      const fixedCharges = parseNonNegative('fixedCharges', DEFAULTS.fixedCharges);
+      const foreclosurePct = Math.min(5, parseNonNegative('foreclosurePct', DEFAULTS.foreclosurePct));
+
+      updateFeeLabels();
+
+      const res = simulateBalanceTransfer({
+        principal,
+        oldRatePct,
+        newRatePct,
+        oldMonths: effectiveOldMonths,
+        tenureMode,
+        newMonths,
+        procFeePct,
+        fixedCharges,
+        foreclosurePct
+      });
+
+      lastResult = res;
+      renderStatus(res);
+      renderKPIs(res);
+      renderComparisonTable(res);
+      renderSavingsChart(res);
+      renderBreakdownChart(res);
+      renderTable(res);
+    }
+
+    function resetDefaults() {
+      const setPair = (numEl, rangeEl, val) => {
+        numEl.value = String(val);
+        rangeEl.value = String(val);
+        updateSliderProgress(rangeEl);
+      };
+
+      setPair(els.principal, els.principalRange, DEFAULTS.principal);
+      els.principalValue.textContent = formatIndianCompact(DEFAULTS.principal);
+
+      setPair(els.oldRate, els.oldRateRange, DEFAULTS.oldRate);
+      els.oldRateValue.textContent = `${DEFAULTS.oldRate.toFixed(2)}% p.a.`;
+
+      setPair(els.remYears, els.remYearsRange, DEFAULTS.remYears);
+      els.remYearsValue.textContent = `${DEFAULTS.remYears} Years`;
+
+      setPair(els.remMonths, els.remMonthsRange, DEFAULTS.remMonths);
+      els.remMonthsValue.textContent = `${DEFAULTS.remMonths} Months`;
+
+      setPair(els.newRate, els.newRateRange, DEFAULTS.newRate);
+      els.newRateValue.textContent = `${DEFAULTS.newRate.toFixed(2)}% p.a.`;
+
+      els.tenureMode.value = DEFAULTS.tenureMode;
+      setPair(els.customTenureYears, els.customTenureYearsRange, DEFAULTS.customTenureYears);
+      els.customTenureYears.dataset.touched = 'false';
+      els.customTenurePill.textContent = `${DEFAULTS.customTenureYears} Yrs`;
+      els.customTenureYearsValue.textContent = `${DEFAULTS.customTenureYears} Years (${DEFAULTS.customTenureYears * 12} months)`;
+      syncCustomTenureVisibility();
+
+      setPair(els.procFeePct, els.procFeePctRange, DEFAULTS.procFeePct);
+      setPair(els.fixedCharges, els.fixedChargesRange, DEFAULTS.fixedCharges);
+      els.fixedChargesValue.textContent = formatIndianCompact(DEFAULTS.fixedCharges);
+      setPair(els.foreclosurePct, els.foreclosurePctRange, DEFAULTS.foreclosurePct);
+      updateFeeLabels();
+
+      calculate();
+    }
+
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+    document.getElementById('resetBtn').addEventListener('click', resetDefaults);
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+
+    calculate();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (savingsChart) savingsChart.update('none');
+        if (breakdownChart) breakdownChart.update('none');
+      });
+    }
+  </script>
+</body>
+</html>

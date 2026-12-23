@@ -99,6 +99,36 @@ const sharedCalculators = [
     icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>`
   },
   {
+    id: 'cagr',
+    label: 'CAGR & Real Return',
+    title: 'CAGR & Real Return',
+    category: 'wealth',
+    href: 'cagr-real-return-calculator/',
+    description: 'Compute nominal, post-tax, and inflation-adjusted real CAGR plus Rule of 72 doubling time and forward projections.',
+    keywords: ['cagr', 'real return', 'inflation', 'rule of 72', 'doubling time', 'post tax', 'fisher', 'annualized', 'returns'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M6 15l4-4 3 3 5-6" /><circle cx="18" cy="8" r="1.5" fill="currentColor" stroke="none" /></svg>`
+  },
+  {
+    id: 'stp',
+    label: 'STP Calculator',
+    title: 'STP Calculator',
+    category: 'wealth',
+    href: 'stp-calculator/',
+    description: 'Plan phased Systematic Transfer Plans from liquid/debt funds into equity and compare against lumpsum investing.',
+    keywords: ['stp', 'systematic transfer plan', 'liquid to equity', 'debt to equity', 'mutual fund', 'transfer', 'phased investing'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-4-4l4 4-4 4" /><circle cx="5" cy="12" r="2" /></svg>`
+  },
+  {
+    id: 'rebalancer',
+    label: 'Portfolio Rebalancer',
+    title: 'Portfolio Rebalancer',
+    category: 'wealth',
+    href: 'portfolio-rebalancer/',
+    description: 'Rebalance asset allocation via buy/sell or tax-free cash-flow-only mode with drift alerts and preset templates.',
+    keywords: ['rebalance', 'rebalancer', 'asset allocation', 'portfolio', 'drift', 'equity debt gold', 'diversification', 'buy sell'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /><path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" /></svg>`
+  },
+  {
     id: 'swp',
     label: 'SWP Calculator',
     title: 'SWP Calculator',
@@ -170,6 +200,16 @@ const sharedCalculators = [
     icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M4 10l8-6 8 6M5 10v8m4-8v8m6-8v8m4-8v8M3 18h18M2 21h20" /></svg>`
   },
   {
+    id: 'ssy',
+    label: 'SSY Calculator',
+    title: 'SSY Calculator',
+    category: 'fixed-income',
+    href: 'ssy-calculator/',
+    description: 'Plan Sukanya Samriddhi Yojana (8.2% p.a. Q3 FY 2026–27) with 15-year deposits, 21-year maturity, and PPF comparison.',
+    keywords: ['ssy', 'sukanya samriddhi', 'girl child', '8.2', 'eee', '80c', 'education', 'marriage', 'small savings', 'post office'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21c4.5-3 7.5-6.5 7.5-10.5a4.5 4.5 0 00-7.5-3.36A4.5 4.5 0 004.5 10.5C4.5 14.5 7.5 18 12 21z" /></svg>`
+  },
+  {
     id: 'emi',
     label: 'EMI Calculator',
     title: 'EMI Calculator',
@@ -209,6 +249,26 @@ const sharedCalculators = [
     description: 'Compare net worth from buying a home versus renting and investing the down payment and monthly savings.',
     keywords: ['rent', 'buy', 'rent vs buy', 'house', 'home', 'property', 'break even', 'opportunity cost', 'real estate'],
     icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>`
+  },
+  {
+    id: 'balancetransfer',
+    label: 'Balance Transfer',
+    title: 'Loan Balance Transfer',
+    category: 'loans',
+    href: 'loan-balance-transfer-calculator/',
+    description: 'Check refinance break-even months and net interest saved after processing, legal, and foreclosure fees.',
+    keywords: ['balance transfer', 'refinance', 'switch loan', 'home loan transfer', 'processing fee', 'break even', 'interest rate'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 9h11l-3-3m8 9H9l3 3" /><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v16M20 4v16" /></svg>`
+  },
+  {
+    id: 'debtpayoff',
+    label: 'Debt Payoff',
+    title: 'Debt Payoff Planner',
+    category: 'loans',
+    href: 'debt-payoff-calculator/',
+    description: 'Compare Snowball vs. Avalanche payoff strategies across multiple loans and credit cards with extra monthly budget.',
+    keywords: ['debt payoff', 'snowball', 'avalanche', 'credit card', 'personal loan', 'debt free', 'rollover', 'multiple loans'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h12M4 17h7m7-3l2 2 4-4" /></svg>`
   },
   {
     id: 'incometax',

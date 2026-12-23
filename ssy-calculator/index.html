@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSY Calculator (Sukanya Samriddhi) · SD Wealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin></script>
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --bg-input: rgba(255, 255, 255, 0.05);
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --text-primary: #F9FAFB;
+      --text-secondary: #D1D5DB;
+      --text-muted: #9CA3AF;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-light: rgba(255, 255, 255, 0.06);
+      --accent: #10B981;
+      --accent-dark: #047857;
+      --accent-glow: rgba(16, 185, 129, 0.3);
+      --accent-secondary: #06D6A0;
+      --neutral: #9CA3AF;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --body-gradient: radial-gradient(ellipse at 20% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+      --opening-color: #9CA3AF;
+      --deposit-color: #06B6D4;
+      --interest-color: #10B981;
+      --total-line-color: #F9FAFB;
+      --ppf-line-color: #F59E0B;
+      --phase-bg: rgba(16, 185, 129, 0.09);
+      --phase-border: rgba(16, 185, 129, 0.35);
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #FCD34D;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.45);
+      --danger-text: #FCA5A5;
+      --milestone-bg: rgba(16, 185, 129, 0.12);
+      --milestone-border: rgba(16, 185, 129, 0.4);
+      --milestone-row-bg: rgba(16, 185, 129, 0.07);
+      --info-bg: rgba(6, 182, 212, 0.12);
+      --info-border: rgba(6, 182, 212, 0.4);
+      --info-text: #67E8F9;
+    }
+
+    body.light {
+      --bg-primary: #ffffff;
+      --bg-secondary: #F9FAFB;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-input: rgba(0, 0, 0, 0.04);
+      --bg-hover: rgba(17, 24, 39, 0.04);
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --border: rgba(17, 24, 39, 0.1);
+      --border-light: rgba(17, 24, 39, 0.06);
+      --accent: #064E3B;
+      --accent-dark: #047857;
+      --accent-glow: rgba(6, 78, 59, 0.15);
+      --accent-secondary: #10B981;
+      --chart-grid: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --body-gradient: none;
+      --opening-color: #6B7280;
+      --deposit-color: #0D9488;
+      --interest-color: #064E3B;
+      --total-line-color: #111827;
+      --ppf-line-color: #D97706;
+      --phase-bg: rgba(6, 78, 59, 0.06);
+      --phase-border: rgba(6, 78, 59, 0.28);
+      --warn-bg: rgba(217, 119, 6, 0.09);
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400E;
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.4);
+      --danger-text: #991B1B;
+      --milestone-bg: rgba(6, 78, 59, 0.08);
+      --milestone-border: rgba(6, 78, 59, 0.3);
+      --milestone-row-bg: rgba(6, 78, 59, 0.05);
+      --info-bg: rgba(13, 148, 136, 0.09);
+      --info-border: rgba(13, 148, 136, 0.35);
+      --info-text: #0F766E;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      background-image: var(--body-gradient);
+      color: var(--text-primary);
+      font-family: 'Work Sans', sans-serif;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .logo-link { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; flex: 1 1 auto; min-width: 0; }
+    .icon-square { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--accent); border-radius: 12px; color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 15px var(--accent-glow); transition: all 0.3s; }
+    .icon-square svg { width: 24px; height: 24px; }
+    .logo-link:hover .icon-square { background: var(--accent); color: #fff; box-shadow: 0 0 20px var(--accent-glow); }
+    .wordmark { font-weight: 600; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-actions, .action-left, .action-right { display: flex; align-items: center; gap: 12px; }
+    .header-actions { flex-shrink: 0; }
+    .home-btn, .theme-toggle, .hamburger-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; text-decoration: none; transition: all 0.3s; }
+    .home-btn svg, .theme-toggle svg, .hamburger-btn svg { width: 20px; height: 20px; }
+    .home-btn:hover, .theme-toggle:hover, .hamburger-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .hamburger-btn { display: none; }
+
+    .layout { max-width: 1440px; margin: 0 auto; padding: 24px 32px; display: flex; gap: 32px; align-items: flex-start; }
+    #shared-sidebar { flex: 0 0 240px; position: sticky; top: 90px; align-self: flex-start; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-link { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+    .sidebar-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link.active { border-color: var(--accent); color: #fff; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link .sidebar-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent); }
+    .sidebar-link .sidebar-icon svg { width: 16px; height: 16px; }
+    .sidebar-link.active .sidebar-icon { color: #fff; }
+    .sidebar-home { font-weight: 600; text-align: center; }
+
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 30; }
+    .drawer-overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; left: -80%; width: 80%; max-width: 300px; height: 100vh; padding: 24px; overflow-y: auto; background: var(--bg-primary); border-right: 1px solid var(--border); z-index: 40; transition: left 0.3s ease; }
+    .drawer.open { left: 0; }
+    .drawer-close { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+    .drawer-close svg { width: 18px; height: 18px; }
+    .drawer .sidebar-link { margin-bottom: 8px; }
+
+    .main-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+    .card { border: 1px solid var(--border); border-radius: 16px; padding: 28px; background: var(--bg-card); backdrop-filter: blur(16px); box-shadow: var(--shadow-card); transition: background 0.3s, border-color 0.3s; }
+    .card h2 { font: 700 28px 'Cormorant Garamond', serif; margin-bottom: 6px; color: var(--text-primary); }
+    .card-description { color: var(--text-secondary); font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
+    .rule-note { margin: 0 0 24px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg-hover); color: var(--text-secondary); font-size: 12.5px; line-height: 1.55; }
+    .rule-note strong { color: var(--text-primary); }
+
+    .input-section-title {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-light);
+      margin-top: 6px;
+    }
+    .input-section-title:first-child { margin-top: 0; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px 20px; }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    .field[hidden] { display: none; }
+    .field label { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .label-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font: 500 10.5px 'IBM Plex Mono', monospace;
+      color: var(--accent);
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+    }
+
+    .field-slider-row input[type=number],
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font: 500 14px 'IBM Plex Mono', monospace;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field select {
+      font-family: 'Work Sans', sans-serif;
+      font-size: 13.5px;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 36px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 13px) calc(50% - 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    .field select option {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    .field-slider-row input[type=number]:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .slider-value { min-height: 16px; color: var(--text-muted); font: 500 12px 'IBM Plex Mono', monospace; }
+    .field-hint { color: var(--text-muted); font-size: 11px; line-height: 1.4; }
+    .field-notice {
+      margin-top: 2px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+    .field-notice[hidden] { display: none; }
+
+    .toggle-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-input);
+      flex-wrap: wrap;
+    }
+    .toggle-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .toggle-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .toggle-desc { font-size: 12px; color: var(--text-muted); }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background: rgba(156, 163, 175, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .switch-slider::before {
+      content: '';
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+    .switch input:checked + .switch-slider {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .switch input:checked + .switch-slider::before {
+      transform: translate(20px, -50%);
+    }
+    .switch input:focus-visible + .switch-slider {
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+    .btn { padding: 11px 20px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font: 600 13.5px 'Work Sans', sans-serif; letter-spacing: 0.02em; cursor: pointer; transition: all 0.25s; }
+    .btn:hover { background: var(--accent-dark); box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-outline { background: transparent; color: var(--accent); }
+    .btn-outline:hover { background: var(--accent); color: #fff; }
+    .btn-sm { padding: 8px 14px; font-size: 12.5px; }
+
+    .status {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent-glow);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .status strong { color: var(--accent); }
+    .status.status-warning {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--text-primary);
+    }
+    .status.status-warning strong { color: var(--warn-text); }
+    .status-note { margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .result-item {
+      padding: 16px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .result-item.highlight { border-color: var(--accent); background: var(--accent-glow); }
+    .result-label { color: var(--text-muted); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .result-value { color: var(--accent); font: 600 18px 'IBM Plex Mono', monospace; word-break: break-word; font-variant-numeric: tabular-nums; }
+    .result-value.value-deposit { color: var(--deposit-color); }
+    .result-value.value-interest { color: var(--interest-color); }
+    .result-value.value-warn { color: var(--warn-text); }
+    .result-value.value-info { color: var(--info-text); }
+    .result-sub { color: var(--text-muted); font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; line-height: 1.35; }
+
+    .ppf-compare-strip {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-input);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+      gap: 14px;
+      align-items: center;
+    }
+    .ppf-compare-strip[hidden] { display: none; }
+    .compare-stat { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .compare-stat-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .compare-stat-value { font: 600 16px 'IBM Plex Mono', monospace; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+    .compare-stat-value.ssy-val { color: var(--accent); }
+    .compare-stat-value.ppf-val { color: var(--ppf-line-color); }
+    .compare-stat-sub { font: 400 11px 'IBM Plex Mono', monospace; color: var(--text-muted); }
+    .compare-pill {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+      color: var(--accent);
+      text-align: center;
+      font: 600 12.5px 'IBM Plex Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .compare-pill span {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .compare-pill.negative {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .timing-strip-wrap {
+      margin-top: 22px;
+    }
+    .timing-strip-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .timing-strip-header h3 {
+      font: 700 20px 'Cormorant Garamond', serif;
+      color: var(--text-primary);
+    }
+    .timing-strip-header span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .timing-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .timing-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 13px;
+      background: var(--bg-input);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .timing-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+    }
+    .timing-card:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .timing-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .timing-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .timing-card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .timing-badge {
+      font: 500 9.5px 'IBM Plex Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .timing-card-value {
+      font: 600 15px 'IBM Plex Mono', monospace;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .timing-card-delta {
+      font: 500 11.5px 'IBM Plex Mono', monospace;
+      color: var(--warn-text);
+      font-variant-numeric: tabular-nums;
+    }
+    .timing-card-delta.optimal {
+      color: var(--accent);
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .chart-card h3 {
+      font: 700 20px 'Cormorant Garamond', serif;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+    .chart-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 320px;
+      width: 100%;
+    }
+    .chart-canvas-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .table-container { margin-top: 28px; }
+    .table-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .table-header-row h3 {
+      font: 700 22px 'Cormorant Garamond', serif;
+      color: var(--text-primary);
+    }
+    .table-header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .table-wrap {
+      max-height: 460px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      min-width: 760px;
+    }
+    .table-wrap thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-secondary);
+      z-index: 2;
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .table-wrap thead th:first-child,
+    .table-wrap tbody td:first-child,
+    .table-wrap thead th:last-child,
+    .table-wrap tbody td:last-child {
+      text-align: left;
+    }
+    .table-wrap thead th:nth-child(2),
+    .table-wrap tbody td:nth-child(2) {
+      text-align: center;
+    }
+    .table-wrap tbody td {
+      text-align: right;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .table-wrap tbody td.col-interest {
+      color: var(--interest-color);
+      font-weight: 500;
+    }
+    .table-wrap tbody td.col-total {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .table-wrap tbody td.col-zero {
+      color: var(--text-muted);
+      opacity: 0.8;
+    }
+    .table-wrap tbody tr:hover td { background: var(--bg-hover); }
+    .table-wrap tbody tr.milestone-row td { background: var(--milestone-row-bg); }
+    .table-wrap tbody tr.compounding-phase td:first-child {
+      border-left: 2px solid var(--accent);
+    }
+    .milestone-stack { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .milestone-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font: 500 10px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.03em;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: var(--bg-input);
+    }
+    .milestone-pill.accent {
+      border-color: var(--milestone-border);
+      background: var(--milestone-bg);
+      color: var(--accent);
+    }
+    .milestone-pill.info {
+      border-color: var(--info-border);
+      background: var(--info-bg);
+      color: var(--info-text);
+    }
+    .milestone-pill.solid {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+    .milestone-pill.warn {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 1120px) {
+      .results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .timing-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ppf-compare-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 980px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 16px; flex-direction: column; align-items: stretch; gap: 12px; }
+      .logo-link { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .action-left { order: 0; }
+      .action-right { order: 1; }
+      .hamburger-btn { display: flex; }
+      .layout { flex-direction: column; padding: 16px; gap: 16px; }
+      #shared-sidebar { display: none; }
+      .main-content { width: 100%; }
+      .card { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
+      .timing-strip { grid-template-columns: 1fr; }
+      .ppf-compare-strip { grid-template-columns: 1fr; }
+      .chart-canvas-wrap { height: 260px; }
+    }
+  </style>
+  <link rel="stylesheet" href="../shared-theme.css" />
+</head>
+<body>
+  <header class="header">
+    <a href="../index.html" class="logo-link">
+      <div class="icon-square">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c-2.5 0-3.5-1.2-3.5-3 2 0 3.5 1 3.5 3z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 13c2.5 0 3.5-1.2 3.5-3-2 0-3.5 1-3.5 3z" />
+        </svg>
+      </div>
+      <p class="wordmark">SD Wealth · SSY Calculator</p>
+      <span class="system-time" id="systemTime" aria-live="polite"></span>
+    </a>
+    <div class="header-actions">
+      <div class="action-left">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+      </div>
+      <div class="action-right">
+        <a href="../index.html" class="home-btn" aria-label="Home">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        </a>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open navigation menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <div class="drawer" id="mobileDrawer"></div>
+
+  <div class="layout">
+    <aside id="shared-sidebar" aria-label="Calculator navigation"></aside>
+    <main class="main-content">
+      <div class="card">
+        <h2>Sukanya Samriddhi Yojana (SSY) Calculator</h2>
+        <p class="card-description">Project your daughter's 21-year tax-free SSY corpus across the 15-year deposit window and 6-year post-deposit compounding phase using India's exact monthly lowest-balance rule (5th to month-end).</p>
+        <div class="rule-note">
+          <strong>SSY Rules (Q3 FY 2026–27):</strong> Notified Govt of India rate is <strong>8.2% p.a.</strong> (OM F. No. 1/4/2019-NS dated 30.09.2026; compounded annually at FY end on 31 March). Account must be opened before the girl child turns <strong>10 years old</strong>. Deposits run for <strong>15 years</strong> (min <strong>₹250/FY</strong>, statutory max <strong>₹1,50,000/FY</strong>), followed by <strong>6 years</strong> of compounding only to mature at <strong>21 years</strong>. Up to <strong>50%</strong> partial withdrawal is allowed for higher education after turning <strong>18</strong>. Enjoys <strong>EEE status</strong>; deduction under Section 80C / Sec 123 applies in the <strong>Old Tax Regime only</strong>.
+        </div>
+
+        <div class="form-grid">
+          <div class="input-section-title">Child &amp; Account Timeline</div>
+          <div class="field">
+            <label for="childAge">
+              <span>Girl Child's Current Age (Years)</span>
+              <span class="label-pill">Max age 9</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="childAge" value="2" min="0" max="18" step="1" />
+              <span class="slider-value" id="childAgeValue">2 yrs (Matures at age 23)</span>
+              <input type="range" id="childAgeRange" min="0" max="9" value="2" step="1" aria-label="Girl child current age slider" />
+            </div>
+            <span class="field-hint">Account must be opened before the girl child turns 10.</span>
+            <div class="field-notice" id="ageNotice" hidden></div>
+          </div>
+
+          <div class="field">
+            <label for="startYear">Start Year (FY Opening Year)</label>
+            <div class="field-slider-row">
+              <input type="number" id="startYear" value="2026" min="2015" max="2035" step="1" />
+              <span class="slider-value" id="startYearValue">FY 2026–27 → matures FY 2046–47</span>
+              <input type="range" id="startYearRange" min="2015" max="2035" value="2026" step="1" aria-label="Account start year slider" />
+            </div>
+            <span class="field-hint">Financial year runs 1 April to 31 March (21 FY cycles).</span>
+          </div>
+
+          <div class="input-section-title">Contribution Plan</div>
+          <div class="field field-wide">
+            <label for="depositFrequency">Deposit Frequency &amp; Timing</label>
+            <select id="depositFrequency" aria-label="Deposit frequency and timing">
+              <option value="annual-before-5" selected>Annual Lump Sum — on or before 5th April (Maximizes Interest)</option>
+              <option value="annual-after-5">Annual Lump Sum — after 5th April (Earns 11 months in deposit FY)</option>
+              <option value="monthly-before-5">Monthly Installment — on or before 5th of each month</option>
+              <option value="monthly-after-5">Monthly Installment — after 5th of each month</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="ssyDeposit">
+              <span id="depositLabelText">Annual Deposit Amount (₹)</span>
+              <span class="label-pill" id="depositCapPill">Max ₹1.5L/FY</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="ssyDeposit" value="150000" min="0" max="1000000" step="250" />
+              <span class="slider-value" id="ssyDepositValue">1.50 Lakh / yr</span>
+              <input type="range" id="ssyDepositRange" min="250" max="150000" value="150000" step="250" aria-label="SSY deposit amount slider" />
+            </div>
+            <div class="field-notice" id="depositNotice" hidden></div>
+          </div>
+
+          <div class="field">
+            <label for="ssyBalance">Existing SSY Balance (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="ssyBalance" value="0" min="0" max="10000000" step="10000" />
+              <span class="slider-value" id="ssyBalanceValue">₹0 (New account)</span>
+              <input type="range" id="ssyBalanceRange" min="0" max="10000000" value="0" step="10000" aria-label="Existing SSY balance slider" />
+            </div>
+            <span class="field-hint">Optional — for existing SSY accounts continuing from today.</span>
+          </div>
+
+          <div class="input-section-title">Interest Rate &amp; Benchmark</div>
+          <div class="field field-wide">
+            <label for="ssyRate">
+              <span>Annual Interest Rate (% p.a.)</span>
+              <span class="label-pill">Q3 FY 2026–27: 8.2%</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="ssyRate" value="8.2" min="0" max="12.0" step="0.1" />
+              <span class="slider-value" id="ssyRateValue">8.2% p.a.</span>
+              <input type="range" id="ssyRateRange" min="4.0" max="12.0" value="8.2" step="0.1" aria-label="Annual interest rate slider" />
+            </div>
+            <span class="field-hint">Q3 FY 2026–27 notified rate is 8.2% p.a. (OM F. No. 1/4/2019-NS dated 30.09.2026).</span>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <span class="toggle-title">
+                Compare vs. PPF (7.1% p.a.)
+                <span class="label-pill" id="spreadPill">+1.1% p.a. spread</span>
+              </span>
+              <span class="toggle-desc">Show side-by-side extra tax-free wealth versus an identical 15Y deposit + 6Y compounding schedule in PPF at 7.1% p.a.</span>
+            </div>
+            <label class="switch" aria-label="Toggle PPF 7.1% comparison">
+              <input type="checkbox" id="comparePpfToggle" checked />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn" id="calculateBtn" type="button">Recalculate</button>
+          <button class="btn btn-outline" id="resetBtn" type="button">Reset Defaults</button>
+        </div>
+
+        <div class="status" id="statusMessage" role="status" aria-live="polite"></div>
+
+        <div class="results-grid">
+          <div class="result-item highlight">
+            <div class="result-label">Maturity Value (21Y)</div>
+            <div class="result-value" id="kpiMaturity">₹0</div>
+            <div class="result-sub" id="kpiMaturitySub">after 21 years</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Year-15 Balance</div>
+            <div class="result-value value-info" id="kpiYear15">₹0</div>
+            <div class="result-sub" id="kpiYear15Sub">deposits stop after Y15</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Total Deposited (15Y)</div>
+            <div class="result-value value-deposit" id="kpiDeposited">₹0</div>
+            <div class="result-sub" id="kpiDepositedSub">15 annual installments</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Total Tax-Free Interest</div>
+            <div class="result-value value-interest" id="kpiInterest">₹0</div>
+            <div class="result-sub" id="kpiInterestSub">100% tax-free (EEE)</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Extra vs. PPF (7.1%)</div>
+            <div class="result-value" id="kpiPpfDelta">₹0</div>
+            <div class="result-sub" id="kpiPpfDeltaSub">same 15Y + 6Y schedule</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Maturity Age · Timing</div>
+            <div class="result-value" id="kpiAgeTiming">Age 23</div>
+            <div class="result-sub" id="kpiAgeTimingSub">optimal timing bonus</div>
+          </div>
+        </div>
+
+        <div class="ppf-compare-strip" id="ppfCompareStrip" aria-live="polite">
+          <div class="compare-stat">
+            <span class="compare-stat-label" id="compareSsyLabel">SSY Corpus (8.2%)</span>
+            <span class="compare-stat-value ssy-val" id="compareSsyVal">₹0</span>
+            <span class="compare-stat-sub" id="compareSsySub">21Y maturity (EEE)</span>
+          </div>
+          <div class="compare-stat">
+            <span class="compare-stat-label">PPF Equivalent (7.1%)</span>
+            <span class="compare-stat-value ppf-val" id="comparePpfVal">₹0</span>
+            <span class="compare-stat-sub" id="comparePpfSub">15Y dep. + 6Y comp.</span>
+          </div>
+          <div class="compare-stat">
+            <span class="compare-stat-label">Y16–Y21 Boost (No Deposits)</span>
+            <span class="compare-stat-value" id="compareBoostVal">₹0</span>
+            <span class="compare-stat-sub" id="compareBoostSub">pure compounding gain</span>
+          </div>
+          <div class="compare-pill" id="compareDiffPill">
+            <span>SSY Advantage</span>
+            +₹0
+          </div>
+        </div>
+
+        <div class="timing-strip-wrap">
+          <div class="timing-strip-header">
+            <h3>Deposit Timing Comparison</h3>
+            <span>Click any strategy to switch · Exact lowest-balance-between-5th-and-end rule</span>
+          </div>
+          <div class="timing-strip" id="timingStrip"></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Deposited vs. Interest Split</h3>
+            <p class="chart-sub" id="splitChartSub">Breakdown of 21-year maturity corpus</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="splitChart" aria-label="SSY principal versus interest doughnut chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>21-Year Growth Trajectory</h3>
+            <p class="chart-sub" id="trajectoryChartSub">Stacked principal and cumulative tax-free interest highlighting Y16–Y21 post-deposit compounding</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="trajectoryChart" aria-label="SSY 21-year growth trajectory chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header-row">
+            <div>
+              <h3>21-Year Financial Year Schedule</h3>
+              <p class="table-header-sub">Opening balance, annual deposits (Y1–Y15 only), FY-end credited interest, closing balance, daughter's age, and SSY milestones</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="exportCsvBtn" type="button">Export CSV</button>
+          </div>
+          <div class="table-wrap" id="tableWrap"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">Projections assume the selected rate remains constant across 21 years; Govt of India revises SSY rates quarterly (Q3 FY 2026–27: 8.2% p.a., OM F. No. 1/4/2019-NS). · SD Wealth · Private Office</footer>
+
+  <script src="../shared-nav.js"></script>
+  <script>
+    document.querySelectorAll('input[type="number"]').forEach((input) => {
+      input.dataset.amountWordsReady = 'true';
+    });
+
+    injectSharedSidebar('ssy', '../');
+    injectMobileDrawer('ssy', '../');
+    initSharedClock();
+
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', () => toggleMobileDrawer());
+    if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => toggleMobileDrawer(true));
+    if (drawerOverlay) drawerOverlay.addEventListener('click', () => toggleMobileDrawer(true));
+  </script>
+
+  <script>
+    const ANNUAL_CAP = 150000;
+    const ANNUAL_MIN = 250;
+    const MONTHLY_CAP = 12500;
+    const MONTHLY_MIN = 25;
+    const DEPOSIT_YEARS = 15;
+    const MATURITY_YEARS = 21;
+    const MAX_OPEN_AGE = 9;
+    const PPF_BENCHMARK_RATE = 7.1;
+
+    const DEFAULTS = {
+      childAge: 2,
+      startYear: 2026,
+      depositFrequency: 'annual-before-5',
+      ssyDeposit: 150000,
+      ssyBalance: 0,
+      ssyRate: 8.2,
+      comparePpf: true
+    };
+
+    const TIMING_OPTIONS = [
+      { id: 'annual-before-5', shortTitle: 'Annual ≤ 5 Apr', label: 'Annual Lump Sum (on or before 5th April)' },
+      { id: 'annual-after-5', shortTitle: 'Annual > 5 Apr', label: 'Annual Lump Sum (after 5th April)' },
+      { id: 'monthly-before-5', shortTitle: 'Monthly ≤ 5th', label: 'Monthly Installment (on or before 5th)' },
+      { id: 'monthly-after-5', shortTitle: 'Monthly > 5th', label: 'Monthly Installment (after 5th)' }
+    ];
+
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    const savedTheme = localStorage.getItem('sd-wealth-theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      sunIcon.style.display = 'none';
+      moonIcon.style.display = 'block';
+    }
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      localStorage.setItem('sd-wealth-theme', isLight ? 'light' : 'dark');
+      sunIcon.style.display = isLight ? 'none' : 'block';
+      moonIcon.style.display = isLight ? 'block' : 'none';
+      updateChartColors();
+    });
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function getThemePalette() {
+      const isLight = document.body.classList.contains('light');
+      return {
+        opening: isLight ? '#6B7280' : '#9CA3AF',
+        deposit: isLight ? '#0D9488' : '#06B6D4',
+        interest: isLight ? '#064E3B' : '#10B981',
+        totalLine: isLight ? '#111827' : '#F9FAFB',
+        ppfLine: getCSSVar('--ppf-line-color') || (isLight ? '#D97706' : '#F59E0B'),
+        phaseBg: getCSSVar('--phase-bg') || (isLight ? 'rgba(6,78,59,0.06)' : 'rgba(16,185,129,0.09)'),
+        phaseBorder: getCSSVar('--phase-border') || (isLight ? 'rgba(6,78,59,0.28)' : 'rgba(16,185,129,0.35)'),
+        accent: getCSSVar('--accent') || (isLight ? '#064E3B' : '#10B981'),
+        textMuted: getCSSVar('--text-muted') || (isLight ? '#6B7280' : '#9CA3AF'),
+        textSecondary: getCSSVar('--text-secondary') || (isLight ? '#4B5563' : '#D1D5DB'),
+        grid: getCSSVar('--chart-grid') || (isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)'),
+        cardBg: isLight ? '#FFFFFF' : '#111827'
+      };
+    }
+
+    function isMonthlyFrequency(freq) {
+      return String(freq || '').startsWith('monthly');
+    }
+
+    function formatFY(fyStartYear) {
+      const nextTwo = String((fyStartYear + 1) % 100).padStart(2, '0');
+      return `FY ${fyStartYear}–${nextTwo}`;
+    }
+
+    function formatIndianCompact(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return (amount / 10000000).toFixed(2) + ' Crore';
+      if (abs >= 100000) return (amount / 100000).toFixed(2) + ' Lakh';
+      if (abs >= 1000) return (amount / 1000).toFixed(1) + ' Thousand';
+      return Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatIndianShort(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '₹0';
+      const sign = amount < 0 ? '-' : '';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return sign + '₹' + (abs / 10000000).toFixed(2) + ' Cr';
+      if (abs >= 100000) return sign + '₹' + (abs / 100000).toFixed(2) + ' L';
+      if (abs >= 1000) return sign + '₹' + (abs / 1000).toFixed(1) + ' K';
+      return sign + '₹' + Math.round(abs).toLocaleString('en-IN');
+    }
+
+    function formatCurrency(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '₹0';
+      const sign = num < 0 ? '-' : '';
+      return sign + '₹' + Math.round(Math.abs(num)).toLocaleString('en-IN');
+    }
+
+    function formatDepositLabel(val, freq) {
+      const amount = Math.max(0, Number(val) || 0);
+      if (isMonthlyFrequency(freq)) {
+        return amount === 0 ? '₹0 / mo' : `${formatIndianShort(amount)} / mo (${formatIndianShort(amount * 12)}/FY)`;
+      }
+      return amount === 0 ? '₹0 / yr' : `${formatIndianCompact(amount)} / yr`;
+    }
+
+    function formatBalanceLabel(val) {
+      const amount = Math.max(0, Number(val) || 0);
+      return amount === 0 ? '₹0 (New account)' : formatIndianCompact(amount);
+    }
+
+    function formatRateLabel(val) {
+      const num = Number(val);
+      if (!Number.isFinite(num)) return '0.0% p.a.';
+      return num.toFixed(1) + '% p.a.';
+    }
+
+    function formatAgeLabel(age) {
+      const a = Math.max(0, Math.floor(Number(age) || 0));
+      const clamped = Math.min(MAX_OPEN_AGE, a);
+      return `${clamped} yr${clamped === 1 ? '' : 's'} (Matures at age ${clamped + MATURITY_YEARS})`;
+    }
+
+    function formatStartYearLabel(yr) {
+      const y = Math.round(Number(yr) || DEFAULTS.startYear);
+      return `${formatFY(y)} → matures ${formatFY(y + MATURITY_YEARS - 1)}`;
+    }
+
+    function parseNonNegative(id, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const raw = el.value.trim();
+      if (raw === '') return 0;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.max(0, num);
+    }
+
+    function updateSliderProgress(rangeInput) {
+      const min = Number(rangeInput.min) || 0;
+      const max = Number(rangeInput.max) || 100;
+      const val = Number(rangeInput.value);
+      const clamped = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
+      const pct = max > min ? ((clamped - min) / (max - min)) * 100 : 0;
+      rangeInput.style.setProperty('--slider-progress', pct.toFixed(2) + '%');
+    }
+
+    /**
+     * Exact SSY monthly lowest-balance simulation (Apr = m=1 ... Mar = m=12).
+     * Deposits occur in Years 1..15; Years 16..21 compound with zero fresh deposits.
+     * Interest accrues monthly on the lowest balance between 5th and end of month
+     * and is credited/compounded once at the end of each financial year (no intra-year compounding).
+     */
+    function simulateSSY({ annualTotal, existingBalance, ratePct, timing, startFY, childAge }) {
+      const rate = Math.max(0, Number.isFinite(ratePct) ? ratePct : 0);
+      const monthlyRate = (rate / 100) / 12;
+      const openingInit = Math.max(0, Number.isFinite(existingBalance) ? existingBalance : 0);
+      const baseAnnual = Math.max(0, Number.isFinite(annualTotal) ? annualTotal : 0);
+      const fy0 = Number.isFinite(startFY) ? Math.round(startFY) : DEFAULTS.startYear;
+      const age0 = Math.max(0, Math.floor(Number.isFinite(childAge) ? childAge : DEFAULTS.childAge));
+
+      let bal = openingInit;
+      let cumulativeDeposited = 0;
+      let cumulativeInterest = 0;
+      let year15Balance = 0;
+      const rows = [];
+
+      for (let y = 1; y <= MATURITY_YEARS; y++) {
+        const openBal = bal;
+        const yearlyDeposit = y <= DEPOSIT_YEARS ? baseAnnual : 0;
+        let running = openBal;
+        let yearInterest = 0;
+
+        for (let m = 1; m <= 12; m++) {
+          let eligibleBalance = running;
+          if (timing === 'annual-before-5') {
+            if (m === 1) running += yearlyDeposit;
+            eligibleBalance = running;
+          } else if (timing === 'annual-after-5') {
+            eligibleBalance = running;
+            if (m === 1) running += yearlyDeposit;
+          } else if (timing === 'monthly-before-5') {
+            running += yearlyDeposit / 12;
+            eligibleBalance = running;
+          } else if (timing === 'monthly-after-5') {
+            eligibleBalance = running;
+            running += yearlyDeposit / 12;
+          } else {
+            if (m === 1) running += yearlyDeposit;
+            eligibleBalance = running;
+          }
+          yearInterest += eligibleBalance * monthlyRate;
+        }
+
+        const closeBal = openBal + yearlyDeposit + yearInterest;
+        cumulativeDeposited += yearlyDeposit;
+        cumulativeInterest += yearInterest;
+        bal = closeBal;
+
+        if (y === DEPOSIT_YEARS) {
+          year15Balance = closeBal;
+        }
+
+        const daughterAge = age0 + y;
+        const milestones = [];
+        if (y === DEPOSIT_YEARS) {
+          milestones.push({ text: 'Deposits End', kind: 'accent' });
+        }
+        if (daughterAge === 18) {
+          milestones.push({ text: '50% Higher-Ed Withdrawal', kind: 'info' });
+        }
+        if (y === MATURITY_YEARS) {
+          milestones.push({ text: 'Full Maturity (21Y)', kind: 'solid' });
+        } else if (y > DEPOSIT_YEARS && daughterAge !== 18) {
+          milestones.push({ text: 'Compounding Only', kind: 'neutral' });
+        }
+
+        rows.push({
+          year: y,
+          fy: formatFY(fy0 + y - 1),
+          daughterAge,
+          openBal,
+          yearlyDeposit,
+          yearInterest,
+          closeBal,
+          cumulativeDeposited,
+          cumulativeInterest,
+          principalTotal: openingInit + cumulativeDeposited,
+          isCompoundingPhase: y > DEPOSIT_YEARS,
+          milestones,
+          milestoneText: milestones.map(ms => ms.text).join(' | ')
+        });
+      }
+
+      const totalPrincipal = openingInit + cumulativeDeposited;
+      const maturityValue = bal;
+      const interestSharePct = maturityValue > 0 ? (cumulativeInterest / maturityValue) * 100 : 0;
+      const multiplier = totalPrincipal > 0 ? maturityValue / totalPrincipal : 0;
+      const postDepositBoost = Math.max(0, maturityValue - year15Balance);
+
+      return {
+        openingInit,
+        totalDeposited: cumulativeDeposited,
+        totalPrincipal,
+        totalInterest: cumulativeInterest,
+        year15Balance,
+        postDepositBoost,
+        maturityValue,
+        maturityAge: age0 + MATURITY_YEARS,
+        interestSharePct,
+        multiplier,
+        rows
+      };
+    }
+
+    const childAgeEl = document.getElementById('childAge');
+    const childAgeRangeEl = document.getElementById('childAgeRange');
+    const childAgeValueEl = document.getElementById('childAgeValue');
+    const ageNoticeEl = document.getElementById('ageNotice');
+
+    const startYearEl = document.getElementById('startYear');
+    const startYearRangeEl = document.getElementById('startYearRange');
+    const startYearValueEl = document.getElementById('startYearValue');
+
+    const depositFreqEl = document.getElementById('depositFrequency');
+    const ssyDepositEl = document.getElementById('ssyDeposit');
+    const ssyDepositRangeEl = document.getElementById('ssyDepositRange');
+    const ssyDepositValueEl = document.getElementById('ssyDepositValue');
+    const depositLabelTextEl = document.getElementById('depositLabelText');
+    const depositCapPillEl = document.getElementById('depositCapPill');
+    const depositNoticeEl = document.getElementById('depositNotice');
+
+    const ssyBalanceEl = document.getElementById('ssyBalance');
+    const ssyBalanceRangeEl = document.getElementById('ssyBalanceRange');
+    const ssyBalanceValueEl = document.getElementById('ssyBalanceValue');
+
+    const ssyRateEl = document.getElementById('ssyRate');
+    const ssyRateRangeEl = document.getElementById('ssyRateRange');
+    const ssyRateValueEl = document.getElementById('ssyRateValue');
+
+    const comparePpfToggleEl = document.getElementById('comparePpfToggle');
+    const spreadPillEl = document.getElementById('spreadPill');
+    const ppfCompareStripEl = document.getElementById('ppfCompareStrip');
+
+    let prevFreq = depositFreqEl.value;
+    let splitChart = null;
+    let trajectoryChart = null;
+    let lastState = null;
+
+    function configureDepositUI(freq, convertValue) {
+      const monthly = isMonthlyFrequency(freq);
+      const wasMonthly = isMonthlyFrequency(prevFreq);
+
+      if (convertValue && monthly !== wasMonthly) {
+        const currentVal = parseNonNegative('ssyDeposit', monthly ? ANNUAL_CAP : MONTHLY_CAP);
+        const converted = monthly
+          ? Math.round(currentVal / 12)
+          : Math.round(currentVal * 12);
+        ssyDepositEl.value = String(converted);
+      }
+
+      if (monthly) {
+        depositLabelTextEl.textContent = 'Monthly Installment (₹)';
+        depositCapPillEl.textContent = 'Max ₹12,500/mo';
+        ssyDepositEl.step = '25';
+        ssyDepositRangeEl.min = String(MONTHLY_MIN);
+        ssyDepositRangeEl.max = String(MONTHLY_CAP);
+        ssyDepositRangeEl.step = '25';
+      } else {
+        depositLabelTextEl.textContent = 'Annual Deposit Amount (₹)';
+        depositCapPillEl.textContent = 'Max ₹1.5L/FY';
+        ssyDepositEl.step = '250';
+        ssyDepositRangeEl.min = String(ANNUAL_MIN);
+        ssyDepositRangeEl.max = String(ANNUAL_CAP);
+        ssyDepositRangeEl.step = '250';
+      }
+
+      const rawNum = parseNonNegative('ssyDeposit', 0);
+      const rMin = Number(ssyDepositRangeEl.min);
+      const rMax = Number(ssyDepositRangeEl.max);
+      ssyDepositRangeEl.value = String(Math.min(rMax, Math.max(rMin, rawNum)));
+      updateSliderProgress(ssyDepositRangeEl);
+      ssyDepositValueEl.textContent = formatDepositLabel(rawNum, freq);
+      prevFreq = freq;
+    }
+
+    function bindGenericPair(numEl, rangeEl, labelEl, formatter) {
+      const syncFromNumber = () => {
+        const raw = numEl.value.trim();
+        const num = raw === '' ? 0 : Number(raw);
+        if (!Number.isFinite(num)) return;
+        const rMin = Number(rangeEl.min);
+        const rMax = Number(rangeEl.max);
+        rangeEl.value = String(Math.min(rMax, Math.max(rMin, num)));
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(Math.max(0, num));
+        calculate();
+      };
+      const syncFromRange = () => {
+        numEl.value = rangeEl.value;
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(Number(rangeEl.value));
+        calculate();
+      };
+      numEl.addEventListener('input', syncFromNumber);
+      rangeEl.addEventListener('input', syncFromRange);
+      updateSliderProgress(rangeEl);
+      labelEl.textContent = formatter(Number(numEl.value));
+    }
+
+    ssyDepositEl.addEventListener('input', () => {
+      const raw = ssyDepositEl.value.trim();
+      const num = raw === '' ? 0 : Number(raw);
+      if (!Number.isFinite(num)) return;
+      const rMin = Number(ssyDepositRangeEl.min);
+      const rMax = Number(ssyDepositRangeEl.max);
+      ssyDepositRangeEl.value = String(Math.min(rMax, Math.max(rMin, num)));
+      updateSliderProgress(ssyDepositRangeEl);
+      ssyDepositValueEl.textContent = formatDepositLabel(Math.max(0, num), depositFreqEl.value);
+      calculate();
+    });
+
+    ssyDepositRangeEl.addEventListener('input', () => {
+      ssyDepositEl.value = ssyDepositRangeEl.value;
+      updateSliderProgress(ssyDepositRangeEl);
+      ssyDepositValueEl.textContent = formatDepositLabel(Number(ssyDepositRangeEl.value), depositFreqEl.value);
+      calculate();
+    });
+
+    depositFreqEl.addEventListener('change', () => {
+      configureDepositUI(depositFreqEl.value, true);
+      calculate();
+    });
+
+    comparePpfToggleEl.addEventListener('change', calculate);
+
+    bindGenericPair(childAgeEl, childAgeRangeEl, childAgeValueEl, formatAgeLabel);
+    bindGenericPair(startYearEl, startYearRangeEl, startYearValueEl, formatStartYearLabel);
+    bindGenericPair(ssyBalanceEl, ssyBalanceRangeEl, ssyBalanceValueEl, formatBalanceLabel);
+    bindGenericPair(ssyRateEl, ssyRateRangeEl, ssyRateValueEl, formatRateLabel);
+    configureDepositUI(depositFreqEl.value, false);
+
+    // Inline Chart.js plugin to shade Y16–Y21 post-deposit compounding phase
+    const compoundingPhasePlugin = {
+      id: 'compoundingPhaseHighlight',
+      beforeDatasetsDraw(chart) {
+        const { ctx, chartArea, scales } = chart;
+        if (!chartArea || !scales || !scales.x) return;
+        const xScale = scales.x;
+        const count = chart.data.labels ? chart.data.labels.length : 0;
+        if (count < MATURITY_YEARS) return;
+
+        const y15Center = xScale.getPixelForValue(DEPOSIT_YEARS - 1);
+        const y16Center = xScale.getPixelForValue(DEPOSIT_YEARS);
+        const boundaryX = (y15Center + y16Center) / 2;
+        const palette = getThemePalette();
+
+        ctx.save();
+        ctx.fillStyle = palette.phaseBg;
+        ctx.fillRect(boundaryX, chartArea.top, chartArea.right - boundaryX, chartArea.bottom - chartArea.top);
+
+        ctx.strokeStyle = palette.phaseBorder;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(boundaryX, chartArea.top);
+        ctx.lineTo(boundaryX, chartArea.bottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = palette.accent;
+        ctx.font = '600 10px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const labelCenterX = (boundaryX + chartArea.right) / 2;
+        if (chartArea.right - boundaryX > 90) {
+          ctx.fillText('NO DEPOSITS', labelCenterX, chartArea.top + 6);
+          ctx.fillText('Y16–Y21', labelCenterX, chartArea.top + 19);
+        }
+        ctx.restore();
+      }
+    };
+
+    function renderSplitChart(sim) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('splitChart').getContext('2d');
+      const hasOpening = sim.openingInit > 0;
+      const hasData = sim.maturityValue > 0;
+
+      const labels = [];
+      const data = [];
+      const colors = [];
+
+      if (!hasData) {
+        labels.push('No Balance or Deposits');
+        data.push(1);
+        colors.push(palette.grid);
+      } else {
+        if (hasOpening) {
+          labels.push('Opening Balance');
+          data.push(Math.round(sim.openingInit));
+          colors.push(palette.opening);
+        }
+        if (sim.totalDeposited > 0 || !hasOpening) {
+          labels.push('Total Deposited (15Y)');
+          data.push(Math.round(sim.totalDeposited));
+          colors.push(palette.deposit);
+        }
+        labels.push('Total Interest Earned');
+        data.push(Math.round(sim.totalInterest));
+        colors.push(palette.interest);
+      }
+
+      if (splitChart) splitChart.destroy();
+
+      splitChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data,
+            backgroundColor: colors,
+            borderColor: palette.cardBg,
+            borderWidth: 2,
+            hoverOffset: hasData ? 8 : 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  if (!hasData) return 'Enter a deposit or existing balance';
+                  const value = Number(context.raw) || 0;
+                  const pct = sim.maturityValue > 0 ? (value / sim.maturityValue) * 100 : 0;
+                  return `${context.label}: ${formatCurrency(value)} (${pct.toFixed(1)}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTrajectoryChart(state) {
+      const { sim, ppfSim, comparePpf } = state;
+      const palette = getThemePalette();
+      const ctx = document.getElementById('trajectoryChart').getContext('2d');
+      const labels = sim.rows.map(r => `Y${r.year}`);
+      const hasOpening = sim.openingInit > 0;
+
+      const openingSeries = sim.rows.map(() => Math.round(sim.openingInit));
+      const depositedSeries = sim.rows.map(r => Math.round(r.cumulativeDeposited));
+      const interestSeries = sim.rows.map(r => Math.round(r.cumulativeInterest));
+      const totalSeries = sim.rows.map(r => Math.round(r.closeBal));
+      const ppfSeries = ppfSim.rows.map(r => Math.round(r.closeBal));
+
+      const datasets = [];
+      if (hasOpening) {
+        datasets.push({
+          type: 'bar',
+          label: 'Opening Balance',
+          data: openingSeries,
+          backgroundColor: palette.opening,
+          pointStyle: 'rectRounded',
+          stack: 'ssy',
+          order: 3,
+          borderRadius: 0
+        });
+      }
+      datasets.push(
+        {
+          type: 'bar',
+          label: 'Total Deposited',
+          data: depositedSeries,
+          backgroundColor: palette.deposit,
+          pointStyle: 'rectRounded',
+          stack: 'ssy',
+          order: 3,
+          borderRadius: 0
+        },
+        {
+          type: 'bar',
+          label: 'Cumulative Interest',
+          data: interestSeries,
+          backgroundColor: palette.interest,
+          pointStyle: 'rectRounded',
+          stack: 'ssy',
+          order: 3,
+          borderRadius: 0
+        },
+        {
+          type: 'line',
+          label: 'SSY Total Balance',
+          data: totalSeries,
+          borderColor: palette.totalLine,
+          backgroundColor: palette.totalLine,
+          pointStyle: 'line',
+          borderWidth: 2,
+          borderDash: [5, 4],
+          tension: 0.22,
+          pointRadius: 2,
+          pointHoverRadius: 4,
+          fill: false,
+          stack: 'total',
+          order: 1
+        }
+      );
+
+      if (comparePpf) {
+        datasets.push({
+          type: 'line',
+          label: 'PPF @ 7.1%',
+          data: ppfSeries,
+          borderColor: palette.ppfLine,
+          backgroundColor: palette.ppfLine,
+          pointStyle: 'line',
+          borderWidth: 2,
+          borderDash: [3, 3],
+          tension: 0.22,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          fill: false,
+          stack: 'ppf',
+          order: 2
+        });
+      }
+
+      if (trajectoryChart) trajectoryChart.destroy();
+
+      trajectoryChart = new Chart(ctx, {
+        data: { labels, datasets },
+        plugins: [compoundingPhasePlugin],
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                usePointStyle: true,
+                boxWidth: 12,
+                boxHeight: 10,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  if (!items.length) return '';
+                  const row = sim.rows[items[0].dataIndex];
+                  if (!row) return items[0].label;
+                  const phase = row.isCompoundingPhase ? ' · No Deposits' : '';
+                  return `Year ${row.year} (${row.fy}) · Age ${row.daughterAge}${phase}`;
+                },
+                label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              ticks: {
+                color: palette.textMuted,
+                maxRotation: 45,
+                autoSkip: true,
+                maxTicksLimit: 21,
+                font: { family: 'IBM Plex Mono', size: 10.5 }
+              },
+              grid: { display: false }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChartColors() {
+      const palette = getThemePalette();
+
+      if (splitChart && lastState) {
+        const sim = lastState.sim;
+        const hasOpening = sim.openingInit > 0;
+        const hasData = sim.maturityValue > 0;
+        const colors = [];
+        if (!hasData) {
+          colors.push(palette.grid);
+        } else {
+          if (hasOpening) colors.push(palette.opening);
+          if (sim.totalDeposited > 0 || !hasOpening) colors.push(palette.deposit);
+          colors.push(palette.interest);
+        }
+        splitChart.data.datasets[0].backgroundColor = colors;
+        splitChart.data.datasets[0].borderColor = palette.cardBg;
+        splitChart.options.plugins.legend.labels.color = palette.textSecondary;
+        splitChart.update();
+      }
+
+      if (trajectoryChart && lastState) {
+        const hasOpening = lastState.sim.openingInit > 0;
+        let idx = 0;
+        if (hasOpening) {
+          trajectoryChart.data.datasets[idx++].backgroundColor = palette.opening;
+        }
+        trajectoryChart.data.datasets[idx++].backgroundColor = palette.deposit;
+        trajectoryChart.data.datasets[idx++].backgroundColor = palette.interest;
+        trajectoryChart.data.datasets[idx].borderColor = palette.totalLine;
+        trajectoryChart.data.datasets[idx].backgroundColor = palette.totalLine;
+        idx++;
+        if (lastState.comparePpf && trajectoryChart.data.datasets[idx]) {
+          trajectoryChart.data.datasets[idx].borderColor = palette.ppfLine;
+          trajectoryChart.data.datasets[idx].backgroundColor = palette.ppfLine;
+        }
+        trajectoryChart.options.scales.x.ticks.color = palette.textMuted;
+        trajectoryChart.options.scales.y.ticks.color = palette.textMuted;
+        trajectoryChart.options.scales.y.grid.color = palette.grid;
+        trajectoryChart.options.plugins.legend.labels.color = palette.textSecondary;
+        trajectoryChart.update();
+      }
+    }
+
+    function renderTimingStrip(state) {
+      const strip = document.getElementById('timingStrip');
+      const bestVal = state.comparisons['annual-before-5'].maturityValue;
+
+      strip.innerHTML = TIMING_OPTIONS.map(opt => {
+        const comp = state.comparisons[opt.id];
+        const diff = comp.maturityValue - bestVal;
+        const isSelected = opt.id === state.timing;
+        const isBest = opt.id === 'annual-before-5';
+        const deltaText = isBest
+          ? 'Max interest baseline'
+          : (Math.abs(diff) < 0.5 ? '₹0 difference' : `${formatCurrency(diff)} vs. optimal`);
+        const badgeHtml = isBest
+          ? '<span class="timing-badge">Best</span>'
+          : (isSelected ? '<span class="timing-badge">Selected</span>' : '');
+
+        return `
+          <button type="button" class="timing-card${isSelected ? ' selected' : ''}" data-timing="${opt.id}" aria-pressed="${isSelected ? 'true' : 'false'}">
+            <div class="timing-card-top">
+              <span class="timing-card-title">${opt.shortTitle}</span>
+              ${badgeHtml}
+            </div>
+            <div class="timing-card-value">${formatCurrency(comp.maturityValue)}</div>
+            <div class="timing-card-delta${isBest || Math.abs(diff) < 0.5 ? ' optimal' : ''}">${deltaText}</div>
+          </button>
+        `;
+      }).join('');
+
+      strip.querySelectorAll('.timing-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextTiming = btn.dataset.timing;
+          if (!nextTiming || nextTiming === depositFreqEl.value) return;
+          depositFreqEl.value = nextTiming;
+          configureDepositUI(nextTiming, true);
+          calculate();
+        });
+      });
+    }
+
+    function renderKPIs(state) {
+      const { sim, ppfSim, rate, timing, comparePpf, comparisons } = state;
+      const bestSim = comparisons['annual-before-5'];
+      const after5Sim = comparisons['annual-after-5'];
+      const diffVsOptimal = bestSim.maturityValue - sim.maturityValue;
+      const bonusVsAfter5 = bestSim.maturityValue - after5Sim.maturityValue;
+      const ppfDiff = sim.maturityValue - ppfSim.maturityValue;
+      const rateSpread = rate - PPF_BENCHMARK_RATE;
+
+      spreadPillEl.textContent = `${rateSpread >= 0 ? '+' : ''}${rateSpread.toFixed(1)}% p.a. spread`;
+
+      document.getElementById('kpiMaturity').textContent = formatCurrency(sim.maturityValue);
+      document.getElementById('kpiMaturitySub').textContent = `21Y @ ${rate.toFixed(1)}% · ${formatIndianShort(sim.maturityValue)}`;
+
+      document.getElementById('kpiYear15').textContent = formatCurrency(sim.year15Balance);
+      document.getElementById('kpiYear15Sub').textContent = `deposits stop · +${formatIndianShort(sim.postDepositBoost)} Y16–Y21`;
+
+      document.getElementById('kpiDeposited').textContent = formatCurrency(sim.totalDeposited);
+      document.getElementById('kpiDepositedSub').textContent = sim.openingInit > 0
+        ? `+ ${formatIndianShort(sim.openingInit)} opening balance`
+        : 'over 15 deposit years';
+
+      document.getElementById('kpiInterest').textContent = formatCurrency(sim.totalInterest);
+      document.getElementById('kpiInterestSub').textContent = sim.maturityValue > 0
+        ? `${sim.interestSharePct.toFixed(1)}% share · ${sim.multiplier.toFixed(2)}× · EEE`
+        : '100% tax-free (EEE)';
+
+      const ppfDeltaEl = document.getElementById('kpiPpfDelta');
+      const ppfDeltaSubEl = document.getElementById('kpiPpfDeltaSub');
+      ppfDeltaEl.classList.remove('value-warn');
+      if (!comparePpf) {
+        ppfDeltaEl.textContent = 'Hidden';
+        ppfDeltaSubEl.textContent = 'enable PPF toggle above';
+      } else if (sim.maturityValue <= 0) {
+        ppfDeltaEl.textContent = '₹0';
+        ppfDeltaSubEl.textContent = 'vs. PPF @ 7.1% p.a.';
+      } else if (ppfDiff >= 0.5) {
+        ppfDeltaEl.textContent = `+${formatCurrency(ppfDiff)}`;
+        ppfDeltaSubEl.textContent = `extra tax-free vs. PPF 7.1%`;
+      } else if (ppfDiff <= -0.5) {
+        ppfDeltaEl.textContent = formatCurrency(ppfDiff);
+        ppfDeltaEl.classList.add('value-warn');
+        ppfDeltaSubEl.textContent = `below PPF 7.1% baseline`;
+      } else {
+        ppfDeltaEl.textContent = '₹0';
+        ppfDeltaSubEl.textContent = 'matches PPF 7.1% p.a.';
+      }
+
+      const ageTimingEl = document.getElementById('kpiAgeTiming');
+      const ageTimingSubEl = document.getElementById('kpiAgeTimingSub');
+      ageTimingEl.classList.remove('value-warn');
+      ageTimingEl.textContent = `Age ${sim.maturityAge}`;
+      if (timing === 'annual-before-5') {
+        ageTimingSubEl.textContent = bonusVsAfter5 >= 1
+          ? `+${formatCurrency(bonusVsAfter5)} vs. >5 Apr`
+          : 'optimal timing baseline';
+      } else if (diffVsOptimal >= 1) {
+        ageTimingEl.classList.add('value-warn');
+        ageTimingSubEl.textContent = `-${formatCurrency(diffVsOptimal)} vs. ≤5 Apr`;
+      } else {
+        ageTimingSubEl.textContent = 'matches ≤5 Apr timing';
+      }
+
+      ppfCompareStripEl.hidden = !comparePpf;
+      if (comparePpf) {
+        document.getElementById('compareSsyLabel').textContent = `SSY Corpus (${rate.toFixed(1)}%)`;
+        document.getElementById('compareSsyVal').textContent = formatCurrency(sim.maturityValue);
+        document.getElementById('compareSsySub').textContent = `Interest: ${formatIndianShort(sim.totalInterest)}`;
+        document.getElementById('comparePpfVal').textContent = formatCurrency(ppfSim.maturityValue);
+        document.getElementById('comparePpfSub').textContent = `Interest: ${formatIndianShort(ppfSim.totalInterest)}`;
+        document.getElementById('compareBoostVal').textContent = `+${formatCurrency(sim.postDepositBoost)}`;
+        const boostPct = sim.year15Balance > 0 ? (sim.postDepositBoost / sim.year15Balance) * 100 : 0;
+        document.getElementById('compareBoostSub').textContent = `${boostPct.toFixed(1)}% growth on Y15 balance`;
+
+        const pill = document.getElementById('compareDiffPill');
+        pill.classList.toggle('negative', ppfDiff < -0.5);
+        const sign = ppfDiff >= 0.5 ? '+' : '';
+        pill.innerHTML = `<span>${ppfDiff < -0.5 ? 'vs. PPF 7.1%' : 'SSY Advantage'}</span>${sign}${formatCurrency(ppfDiff)}`;
+      }
+
+      document.getElementById('splitChartSub').textContent = sim.maturityValue > 0
+        ? `Total 21Y corpus: ${formatIndianCompact(sim.maturityValue)}`
+        : 'Enter a deposit or existing balance to view split';
+
+      document.getElementById('trajectoryChartSub').textContent = comparePpf
+        ? 'Stacked principal & cumulative interest with shaded Y16–Y21 compounding phase and PPF 7.1% benchmark line'
+        : 'Stacked principal and cumulative tax-free interest with shaded Y16–Y21 post-deposit compounding phase';
+    }
+
+    function renderStatus(state) {
+      const { sim, ppfSim, rate, timing, overCap, belowMin, ageTooHigh, rawAge, rawAnnual, comparePpf, comparisons } = state;
+      const el = document.getElementById('statusMessage');
+      el.className = 'status';
+      const notes = [];
+
+      const bestMaturity = comparisons['annual-before-5'].maturityValue;
+      const after5Maturity = comparisons['annual-after-5'].maturityValue;
+      const missed = bestMaturity - sim.maturityValue;
+      const gainVsAfter5 = bestMaturity - after5Maturity;
+      const ppfDiff = sim.maturityValue - ppfSim.maturityValue;
+
+      let primaryHtml = '';
+      if (sim.maturityValue <= 0) {
+        el.classList.add('status-warning');
+        primaryHtml = `<strong>Corpus is ₹0.</strong> Enter an annual/monthly deposit or an existing SSY balance to simulate your daughter's 21-year tax-free growth.`;
+      } else {
+        const timingNote = timing === 'annual-before-5'
+          ? (gainVsAfter5 >= 1
+            ? `Depositing on or before <strong>5th April</strong> earns <strong>${formatCurrency(gainVsAfter5)} extra</strong> compared to after 5th April.`
+            : 'Depositing on or before 5th April maximizes eligible monthly interest.')
+          : (missed >= 1
+            ? `Switching to <strong>Annual Lump Sum before 5th April</strong> adds <strong>${formatCurrency(missed)}</strong> extra tax-free over 21 years.`
+            : 'Current timing matches the optimal baseline.');
+
+        primaryHtml = `Projected <strong>${formatCurrency(sim.maturityValue)}</strong> after <strong>21 years</strong> (when your daughter turns <strong>age ${sim.maturityAge}</strong>) at ${rate.toFixed(1)}% p.a. — including <strong>${formatCurrency(sim.totalInterest)}</strong> in tax-free interest. ${timingNote}`;
+      }
+
+      if (ageTooHigh) {
+        el.classList.add('status-warning');
+        notes.push(`Entered child age (${rawAge}) exceeds the SSY opening limit (account must be opened before turning <strong>10 years old</strong>). Projection uses age <strong>9</strong>.`);
+      }
+
+      if (overCap) {
+        el.classList.add('status-warning');
+        notes.push(`Entered deposit (${formatCurrency(rawAnnual)}/FY) exceeds the statutory ₹1,50,000/FY SSY cap. Excess deposits earn <strong>0% interest</strong> and no tax benefit, so this projection caps eligible contributions at <strong>₹1,50,000/FY</strong>.`);
+      } else if (belowMin) {
+        el.classList.add('status-warning');
+        notes.push(`Entered deposit (${formatCurrency(rawAnnual)}/FY) is below the ₹250/FY minimum required to keep an SSY account active.`);
+      }
+
+      if (comparePpf && sim.maturityValue > 0 && Math.abs(ppfDiff) >= 1) {
+        notes.push(ppfDiff > 0
+          ? `<strong>vs. PPF (7.1%):</strong> SSY builds <strong>${formatCurrency(ppfDiff)} more</strong> tax-free wealth over the same 15Y deposit + 6Y compounding schedule.`
+          : `<strong>vs. PPF (7.1%):</strong> At ${rate.toFixed(1)}%, SSY trails PPF (7.1%) by <strong>${formatCurrency(Math.abs(ppfDiff))}</strong>.`);
+      }
+
+      notes.push(`<strong>EEE Tax Status (FY 2026–27):</strong> Interest earned and 21-year maturity proceeds are <strong>100% tax-free</strong> under both regimes. Deduction under Section 80C / Sec 123 (up to ₹1,50,000) applies under the <strong>Old Tax Regime only</strong>.`);
+
+      el.innerHTML = primaryHtml + notes.map(n => `<div class="status-note">• ${n}</div>`).join('');
+    }
+
+    function renderTable(sim) {
+      const wrap = document.getElementById('tableWrap');
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Year / FY</th>
+              <th>Daughter Age</th>
+              <th>Opening</th>
+              <th>Deposit</th>
+              <th>Interest Earned</th>
+              <th>Closing</th>
+              <th>Milestone</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      sim.rows.forEach(r => {
+        const isKeyRow = r.year === DEPOSIT_YEARS || r.year === MATURITY_YEARS || r.daughterAge === 18;
+        const classes = [];
+        if (isKeyRow) classes.push('milestone-row');
+        if (r.isCompoundingPhase) classes.push('compounding-phase');
+        const rowClass = classes.length ? ` class="${classes.join(' ')}"` : '';
+
+        const milestoneHtml = r.milestones.length
+          ? `<div class="milestone-stack">${r.milestones.map(ms => `<span class="milestone-pill ${ms.kind}">${ms.text}</span>`).join('')}</div>`
+          : '—';
+
+        html += `
+          <tr${rowClass}>
+            <td>Y${r.year} · ${r.fy}</td>
+            <td>${r.daughterAge} yrs</td>
+            <td>${formatCurrency(r.openBal)}</td>
+            <td class="${r.yearlyDeposit === 0 ? 'col-zero' : ''}">${formatCurrency(r.yearlyDeposit)}</td>
+            <td class="col-interest">${formatCurrency(r.yearInterest)}</td>
+            <td class="col-total">${formatCurrency(r.closeBal)}</td>
+            <td>${milestoneHtml}</td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    function exportCSV() {
+      if (!lastState || !lastState.sim.rows.length) return;
+      const headers = [
+        'Year',
+        'FY',
+        'Daughter Age',
+        'Opening Balance (INR)',
+        'Deposit (INR)',
+        'Interest Earned (INR)',
+        'Closing Balance (INR)',
+        'Cumulative Deposited (INR)',
+        'Cumulative Interest (INR)',
+        'Milestone'
+      ];
+      const csvRows = [headers.join(',')];
+      lastState.sim.rows.forEach(r => {
+        csvRows.push([
+          r.year,
+          r.fy,
+          r.daughterAge,
+          Math.round(r.openBal),
+          Math.round(r.yearlyDeposit),
+          Math.round(r.yearInterest),
+          Math.round(r.closeBal),
+          Math.round(r.cumulativeDeposited),
+          Math.round(r.cumulativeInterest),
+          `"${r.milestoneText || ''}"`
+        ].join(','));
+      });
+
+      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'sd-wealth-ssy-schedule.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function calculate() {
+      const rawAge = Math.floor(parseNonNegative('childAge', DEFAULTS.childAge));
+      const ageTooHigh = rawAge > MAX_OPEN_AGE;
+      const childAge = Math.min(MAX_OPEN_AGE, Math.max(0, rawAge));
+
+      if (ageTooHigh) {
+        ageNoticeEl.hidden = false;
+        ageNoticeEl.textContent = `SSY accounts must be opened before the girl child turns 10 years old (max opening age: 9). Simulating from age 9.`;
+      } else {
+        ageNoticeEl.hidden = true;
+        ageNoticeEl.textContent = '';
+      }
+
+      const startYearRaw = Math.round(parseNonNegative('startYear', DEFAULTS.startYear));
+      const startFY = Math.min(2035, Math.max(2015, startYearRaw));
+
+      const timing = depositFreqEl.value || DEFAULTS.depositFrequency;
+      const monthly = isMonthlyFrequency(timing);
+      const rawInputDeposit = parseNonNegative('ssyDeposit', monthly ? MONTHLY_CAP : ANNUAL_CAP);
+      const rawAnnual = monthly ? rawInputDeposit * 12 : rawInputDeposit;
+      const overCap = rawAnnual > ANNUAL_CAP;
+      const belowMin = rawAnnual > 0 && rawAnnual < ANNUAL_MIN;
+      const annualTotal = Math.min(ANNUAL_CAP, rawAnnual);
+
+      if (overCap) {
+        depositNoticeEl.hidden = false;
+        depositNoticeEl.textContent = monthly
+          ? `Statutory SSY cap is ₹12,500/month (₹1,50,000/FY). Excess deposits earn 0% interest & no tax benefit — projecting at ₹1,50,000/FY.`
+          : `Statutory SSY cap is ₹1,50,000 per FY. Excess deposits earn 0% interest & no tax benefit — projecting at ₹1,50,000/FY.`;
+      } else if (belowMin) {
+        depositNoticeEl.hidden = false;
+        depositNoticeEl.textContent = `Minimum ₹250/FY is required to keep an SSY account active (entered ${formatCurrency(rawAnnual)}/FY).`;
+      } else {
+        depositNoticeEl.hidden = true;
+        depositNoticeEl.textContent = '';
+      }
+
+      const existingBalance = parseNonNegative('ssyBalance', DEFAULTS.ssyBalance);
+      const rate = parseNonNegative('ssyRate', DEFAULTS.ssyRate);
+      const comparePpf = Boolean(comparePpfToggleEl.checked);
+
+      const comparisons = {};
+      TIMING_OPTIONS.forEach(opt => {
+        comparisons[opt.id] = simulateSSY({
+          annualTotal,
+          existingBalance,
+          ratePct: rate,
+          timing: opt.id,
+          startFY,
+          childAge
+        });
+      });
+
+      const sim = comparisons[timing];
+      const ppfSim = simulateSSY({
+        annualTotal,
+        existingBalance,
+        ratePct: PPF_BENCHMARK_RATE,
+        timing,
+        startFY,
+        childAge
+      });
+
+      lastState = {
+        sim,
+        ppfSim,
+        comparisons,
+        timing,
+        rate,
+        childAge,
+        rawAge,
+        ageTooHigh,
+        startFY,
+        annualTotal,
+        rawAnnual,
+        overCap,
+        belowMin,
+        comparePpf
+      };
+
+      renderKPIs(lastState);
+      renderStatus(lastState);
+      renderTimingStrip(lastState);
+      renderSplitChart(sim);
+      renderTrajectoryChart(lastState);
+      renderTable(sim);
+    }
+
+    function resetDefaults() {
+      childAgeEl.value = String(DEFAULTS.childAge);
+      childAgeRangeEl.value = String(DEFAULTS.childAge);
+      updateSliderProgress(childAgeRangeEl);
+      childAgeValueEl.textContent = formatAgeLabel(DEFAULTS.childAge);
+
+      startYearEl.value = String(DEFAULTS.startYear);
+      startYearRangeEl.value = String(DEFAULTS.startYear);
+      updateSliderProgress(startYearRangeEl);
+      startYearValueEl.textContent = formatStartYearLabel(DEFAULTS.startYear);
+
+      depositFreqEl.value = DEFAULTS.depositFrequency;
+      prevFreq = DEFAULTS.depositFrequency;
+      ssyDepositEl.value = String(DEFAULTS.ssyDeposit);
+      configureDepositUI(DEFAULTS.depositFrequency, false);
+
+      ssyBalanceEl.value = String(DEFAULTS.ssyBalance);
+      ssyBalanceRangeEl.value = String(DEFAULTS.ssyBalance);
+      updateSliderProgress(ssyBalanceRangeEl);
+      ssyBalanceValueEl.textContent = formatBalanceLabel(DEFAULTS.ssyBalance);
+
+      ssyRateEl.value = String(DEFAULTS.ssyRate);
+      ssyRateRangeEl.value = String(DEFAULTS.ssyRate);
+      updateSliderProgress(ssyRateRangeEl);
+      ssyRateValueEl.textContent = formatRateLabel(DEFAULTS.ssyRate);
+
+      comparePpfToggleEl.checked = DEFAULTS.comparePpf;
+
+      calculate();
+    }
+
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+    document.getElementById('resetBtn').addEventListener('click', resetDefaults);
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+
+    calculate();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (trajectoryChart) trajectoryChart.update('none');
+        if (splitChart) splitChart.update('none');
+      });
+    }
+  </script>
+</body>
+</html>
