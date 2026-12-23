@@ -1,0 +1,2721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTC to In-Hand &amp; HRA Calculator (FY 2026–27) · SD Wealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin></script>
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --bg-input: rgba(255, 255, 255, 0.05);
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --text-primary: #F9FAFB;
+      --text-secondary: #D1D5DB;
+      --text-muted: #9CA3AF;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-light: rgba(255, 255, 255, 0.06);
+      --accent: #10B981;
+      --accent-dark: #047857;
+      --accent-glow: rgba(16, 185, 129, 0.3);
+      --accent-secondary: #06D6A0;
+      --neutral: #9CA3AF;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --body-gradient: radial-gradient(ellipse at 20% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+      --new-color: #10B981;
+      --old-color: #06B6D4;
+      --tax-color: #F59E0B;
+      --emp-ded-color: #06B6D4;
+      --retiral-color: #8B5CF6;
+      --exempt-color: #10B981;
+      --taxable-color: #F59E0B;
+      --rule-color: #06B6D4;
+      --winner-bg: rgba(16, 185, 129, 0.14);
+      --winner-border: rgba(16, 185, 129, 0.45);
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #FCD34D;
+    }
+
+    body.light {
+      --bg-primary: #ffffff;
+      --bg-secondary: #F9FAFB;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-input: rgba(0, 0, 0, 0.04);
+      --bg-hover: rgba(17, 24, 39, 0.04);
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --border: rgba(17, 24, 39, 0.1);
+      --border-light: rgba(17, 24, 39, 0.06);
+      --accent: #064E3B;
+      --accent-dark: #047857;
+      --accent-glow: rgba(6, 78, 59, 0.15);
+      --accent-secondary: #10B981;
+      --chart-grid: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --body-gradient: none;
+      --new-color: #064E3B;
+      --old-color: #0D9488;
+      --tax-color: #D97706;
+      --emp-ded-color: #0284C7;
+      --retiral-color: #7C3AED;
+      --exempt-color: #064E3B;
+      --taxable-color: #D97706;
+      --rule-color: #0D9488;
+      --winner-bg: rgba(6, 78, 59, 0.09);
+      --winner-border: rgba(6, 78, 59, 0.35);
+      --warn-bg: rgba(217, 119, 6, 0.09);
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400E;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      background-image: var(--body-gradient);
+      color: var(--text-primary);
+      font-family: 'Work Sans', sans-serif;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .logo-link { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; flex: 1 1 auto; min-width: 0; }
+    .icon-square { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--accent); border-radius: 12px; color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 15px var(--accent-glow); transition: all 0.3s; }
+    .icon-square svg { width: 24px; height: 24px; }
+    .logo-link:hover .icon-square { background: var(--accent); color: #fff; box-shadow: 0 0 20px var(--accent-glow); }
+    .wordmark { font-weight: 600; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-actions, .action-left, .action-right { display: flex; align-items: center; gap: 12px; }
+    .header-actions { flex-shrink: 0; }
+    .home-btn, .theme-toggle, .hamburger-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; text-decoration: none; transition: all 0.3s; }
+    .home-btn svg, .theme-toggle svg, .hamburger-btn svg { width: 20px; height: 20px; }
+    .home-btn:hover, .theme-toggle:hover, .hamburger-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .hamburger-btn { display: none; }
+
+    .layout { max-width: 1440px; margin: 0 auto; padding: 24px 32px; display: flex; gap: 32px; align-items: flex-start; }
+    #shared-sidebar { flex: 0 0 240px; position: sticky; top: 90px; align-self: flex-start; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-link { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+    .sidebar-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link.active { border-color: var(--accent); color: #fff; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link .sidebar-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent); }
+    .sidebar-link .sidebar-icon svg { width: 16px; height: 16px; }
+    .sidebar-link.active .sidebar-icon { color: #fff; }
+    .sidebar-home { font-weight: 600; text-align: center; }
+
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 30; }
+    .drawer-overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; left: -80%; width: 80%; max-width: 300px; height: 100vh; padding: 24px; overflow-y: auto; background: var(--bg-primary); border-right: 1px solid var(--border); z-index: 40; transition: left 0.3s ease; }
+    .drawer.open { left: 0; }
+    .drawer-close { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+    .drawer-close svg { width: 18px; height: 18px; }
+    .drawer .sidebar-link { margin-bottom: 8px; }
+
+    .main-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+    .card { border: 1px solid var(--border); border-radius: 16px; padding: 28px; background: var(--bg-card); backdrop-filter: blur(16px); box-shadow: var(--shadow-card); transition: background 0.3s, border-color 0.3s; }
+    .card-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+    .card h2 { font: 700 28px 'Cormorant Garamond', serif; margin-bottom: 4px; color: var(--text-primary); }
+    .card-description { color: var(--text-secondary); font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
+
+    /* Top Mode Tabs */
+    .mode-tabs {
+      display: inline-flex;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-input);
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .mode-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      font: 600 13.5px 'Work Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .mode-tab svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    .mode-tab:hover {
+      color: var(--accent);
+      background: var(--bg-hover);
+    }
+    .mode-tab:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .mode-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 12px var(--accent-glow);
+    }
+    .tab-panel[hidden] { display: none; }
+
+    .rule-note { margin: 0 0 22px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg-hover); color: var(--text-secondary); font-size: 12.5px; line-height: 1.55; }
+    .rule-note strong { color: var(--text-primary); }
+    .rule-note.warn-note { border-left-color: var(--tax-color); background: var(--warn-bg); }
+    .rule-note.warn-note strong { color: var(--warn-text); }
+
+    .input-section-title {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-light);
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .input-section-title:first-child { margin-top: 0; }
+    .section-title-note {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      text-transform: none;
+      color: var(--text-muted);
+    }
+
+    .collapse-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font: 500 11px 'Work Sans', sans-serif;
+      text-transform: none;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .collapse-toggle:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .collapse-toggle svg {
+      width: 13px;
+      height: 13px;
+      transition: transform 0.2s;
+    }
+    .collapse-toggle[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+    .old-deductions-grid {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 16px 20px;
+      padding: 16px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: var(--bg-hover);
+    }
+    .old-deductions-grid[hidden] { display: none; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 16px 20px; }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field-half { grid-column: span 2; }
+    .field label {
+      color: var(--text-secondary);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .label-text { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+    .regime-tag {
+      font: 500 9.5px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: var(--bg-input);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .regime-tag.both-regimes {
+      border-color: var(--winner-border);
+      background: var(--winner-bg);
+      color: var(--accent);
+    }
+    .regime-tag.auto-linked {
+      border-color: var(--old-color);
+      color: var(--old-color);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .seg-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font: 500 13px 'Work Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .seg-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .seg-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .seg-btn.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .field-slider-row input[type=number],
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font: 500 13.5px 'IBM Plex Mono', monospace;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field select {
+      font-family: 'Work Sans', sans-serif;
+      cursor: pointer;
+    }
+    .field select option {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    .field-slider-row input[type=number]:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .slider-value { min-height: 16px; color: var(--text-muted); font: 500 12px 'IBM Plex Mono', monospace; }
+    .slider-value.capped { color: var(--warn-text); }
+    .field-hint { color: var(--text-muted); font-size: 11px; line-height: 1.4; }
+    .field-hint.warn { color: var(--warn-text); }
+    .inline-link-btn {
+      display: inline;
+      border: none;
+      background: none;
+      padding: 0;
+      color: var(--accent);
+      font: 600 11px 'Work Sans', sans-serif;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .inline-link-btn:hover { color: var(--accent-secondary); }
+
+    .checkbox-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-input);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      min-height: 44px;
+    }
+    .checkbox-card:hover {
+      border-color: var(--accent);
+    }
+    .checkbox-card input[type=checkbox] {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .checkbox-card-body { display: flex; flex-direction: column; gap: 2px; }
+    .checkbox-card-title { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+    .checkbox-card-sub { font-size: 11px; color: var(--text-muted); line-height: 1.35; font-family: 'IBM Plex Mono', monospace; }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-light);
+    }
+    .preset-label {
+      font: 500 11px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .preset-chip {
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font: 500 11.5px 'IBM Plex Mono', monospace;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font: 600 13.5px 'Work Sans', sans-serif;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .btn:hover { background: var(--accent-dark); box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-outline { background: transparent; color: var(--accent); }
+    .btn-outline:hover { background: var(--accent); color: #fff; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
+
+    .status {
+      margin-top: 22px;
+      padding: 15px 18px;
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      background: var(--accent-glow);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .status strong { color: var(--accent); }
+    .status.status-warn {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+    .status.status-warn strong { color: var(--warn-text); }
+    .status-note { margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
+    .status-note.warn { color: var(--warn-text); }
+
+    .toast-banner {
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border: 1px solid var(--winner-border);
+      border-radius: 10px;
+      background: var(--winner-bg);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .toast-banner[hidden] { display: none; }
+    .toast-close {
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-size: 16px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 4px;
+    }
+    .toast-close:hover { color: var(--text-primary); }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .result-item {
+      padding: 16px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .result-item.highlight { border-color: var(--accent); background: var(--accent-glow); }
+    .result-label { color: var(--text-muted); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .result-value { color: var(--accent); font: 600 20px 'IBM Plex Mono', monospace; word-break: break-word; font-variant-numeric: tabular-nums; }
+    .result-value.value-new { color: var(--new-color); }
+    .result-value.value-old { color: var(--old-color); }
+    .result-value.value-tax { color: var(--tax-color); }
+    .result-value.value-retiral { color: var(--retiral-color); }
+    .result-value.value-neutral { color: var(--text-primary); }
+    .result-sub { color: var(--text-muted); font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; line-height: 1.35; }
+    .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+    .swatch-takehome { background: var(--new-color); }
+    .swatch-tax { background: var(--tax-color); }
+    .swatch-ded { background: var(--emp-ded-color); }
+    .swatch-retiral { background: var(--retiral-color); }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .chart-card h3 {
+      font: 700 20px 'Cormorant Garamond', serif;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+    .chart-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+    .chart-canvas-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .table-container { margin-top: 26px; }
+    .table-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .table-header-row h3 {
+      font: 700 22px 'Cormorant Garamond', serif;
+      color: var(--text-primary);
+    }
+    .table-header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      min-width: 560px;
+    }
+    .table-wrap thead th {
+      background: var(--bg-secondary);
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .table-wrap thead th:first-child,
+    .table-wrap tbody td:first-child {
+      text-align: left;
+      font-family: 'Work Sans', sans-serif;
+    }
+    .table-wrap tbody td {
+      text-align: right;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .table-wrap tbody tr:last-child td { border-bottom: none; }
+    .table-wrap tbody tr:hover td { background: var(--bg-hover); }
+    .table-wrap tbody tr.row-group-head td {
+      background: var(--bg-hover);
+      color: var(--accent);
+      font: 600 10.5px 'Work Sans', sans-serif;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+    }
+    .table-wrap tbody tr.row-subtotal td {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .table-wrap tbody tr.row-total td {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 13.5px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .table-wrap tbody td.cell-winner {
+      background: var(--winner-bg);
+      color: var(--accent);
+    }
+    .table-wrap tbody td.cell-deduction {
+      color: var(--tax-color);
+    }
+    .table-wrap tbody td.cell-exempt {
+      color: var(--accent);
+    }
+    .win-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font: 600 9.5px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--winner-bg);
+      border: 1px solid var(--winner-border);
+      color: var(--accent);
+      vertical-align: middle;
+    }
+    .limit-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font: 600 9.5px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      vertical-align: middle;
+    }
+
+    .table-footnote {
+      margin-top: 10px;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 1120px) {
+      .results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 980px) {
+      .charts-grid { grid-template-columns: 1fr; }
+      .field-half { grid-column: 1 / -1; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 16px; flex-direction: column; align-items: stretch; gap: 12px; }
+      .logo-link { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .action-left { order: 0; }
+      .action-right { order: 1; }
+      .hamburger-btn { display: flex; }
+      .layout { flex-direction: column; padding: 16px; gap: 16px; }
+      #shared-sidebar { display: none; }
+      .main-content { width: 100%; }
+      .card { padding: 16px; }
+      .mode-tabs { width: 100%; }
+      .mode-tab { flex: 1 1 0; justify-content: center; padding: 10px 12px; font-size: 12.5px; }
+      .form-grid, .old-deductions-grid { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
+      .chart-canvas-wrap { height: 260px; }
+      .wordmark { white-space: normal; text-align: center; }
+    }
+  </style>
+  <link rel="stylesheet" href="../shared-theme.css" />
+</head>
+<body>
+  <header class="header">
+    <a href="../index.html" class="logo-link">
+      <div class="icon-square">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      </div>
+      <p class="wordmark">SD Wealth · CTC to In-Hand &amp; HRA</p>
+      <span class="system-time" id="systemTime" aria-live="polite"></span>
+    </a>
+    <div class="header-actions">
+      <div class="action-left">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+      </div>
+      <div class="action-right">
+        <a href="../index.html" class="home-btn" aria-label="Home">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        </a>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open navigation menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <div class="drawer" id="mobileDrawer"></div>
+
+  <div class="layout">
+    <aside id="shared-sidebar" aria-label="Calculator navigation"></aside>
+    <main class="main-content">
+      <div class="card">
+        <div class="card-header-top">
+          <div>
+            <h2>CTC to In-Hand &amp; HRA Calculator</h2>
+            <p class="card-description" style="margin-bottom:0;">Decode your Indian salary package for FY 2026–27 into exact monthly take-home, retirals, TDS, and Old-Regime HRA exemption — powered by the exact FY 2026–27 Income Tax engine.</p>
+          </div>
+          <div class="mode-tabs" role="tablist" aria-label="Calculator mode">
+            <button type="button" class="mode-tab active" role="tab" id="tabBtnCtc" aria-selected="true" aria-controls="panelCtc" data-tab="ctc">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z" /></svg>
+              <span>CTC to In-Hand</span>
+            </button>
+            <button type="button" class="mode-tab" role="tab" id="tabBtnHra" aria-selected="false" aria-controls="panelHra" data-tab="hra">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-7 9 7M5 9v10h14V9M9 19v-6h6v6" /></svg>
+              <span>HRA Exemption</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="toast-banner" id="syncToast" role="status" aria-live="polite" hidden>
+          <span id="syncToastText"></span>
+          <button type="button" class="toast-close" id="syncToastClose" aria-label="Dismiss message">&times;</button>
+        </div>
+
+        <!-- ===================== TAB 1: CTC TO IN-HAND ===================== -->
+        <section id="panelCtc" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnCtc">
+          <div class="rule-note" style="margin-top:16px;">
+            <strong>FY 2026–27 (Income-tax Act, 2025 effective 1 Apr 2026).</strong> Shares the exact same tax engine as the <a href="../income-tax-calculator/" style="color:var(--accent);font-weight:600;">Income Tax Calculator</a>: <strong>₹75,000</strong> New / <strong>₹50,000</strong> Old standard deduction, Sec 156 (old 87A) rebate up to <strong>₹60,000</strong> (≤ ₹12L New) / <strong>₹12,500</strong> (≤ ₹5L Old), New Regime rebate marginal relief, surcharge with marginal relief (capped at <strong>25%</strong> New / <strong>37%</strong> Old), and <strong>4%</strong> cess.
+          </div>
+
+          <div class="form-grid">
+            <div class="input-section-title">
+              <span>Compensation Structure</span>
+              <span class="section-title-note">Fixed Cash + Bonus + Employer PF + Employer NPS + Gratuity = Exact CTC</span>
+            </div>
+
+            <div class="field">
+              <label for="annualCtc"><span class="label-text">Annual CTC (₹)</span></label>
+              <div class="field-slider-row">
+                <input type="number" id="annualCtc" value="1800000" min="200000" max="20000000" step="25000" />
+                <span class="slider-value" id="annualCtcValue">18.00 Lakh</span>
+                <input type="range" id="annualCtcRange" min="200000" max="20000000" value="1800000" step="25000" aria-label="Annual CTC slider" />
+              </div>
+              <span class="field-hint">Total Cost to Company per year (₹2 L – ₹2 Cr slider; type higher if needed).</span>
+            </div>
+
+            <div class="field">
+              <label for="basicPct"><span class="label-text">Basic Salary (% of Fixed Cash)</span></label>
+              <div class="field-slider-row">
+                <input type="number" id="basicPct" value="40" min="25" max="70" step="1" />
+                <span class="slider-value" id="basicPctValue">40%</span>
+                <input type="range" id="basicPctRange" min="25" max="70" value="40" step="1" aria-label="Basic salary percentage slider" />
+              </div>
+              <span class="field-hint" id="basicComputedHint">Typically 40%–50% of fixed gross salary.</span>
+            </div>
+
+            <div class="field">
+              <label for="hraPct">
+                <span class="label-text">HRA (% of Basic)</span>
+                <span class="regime-tag" id="hraCityTag">Metro 50%</span>
+              </label>
+              <div class="field-slider-row">
+                <input type="number" id="hraPct" value="50" min="0" max="60" step="1" />
+                <span class="slider-value" id="hraPctValue">50%</span>
+                <input type="range" id="hraPctRange" min="0" max="60" value="50" step="1" aria-label="HRA percentage of Basic slider" />
+              </div>
+              <span class="field-hint" id="hraComputedHint">Default 50% Metro / 40% Non-Metro (adjustable 0%–60%).</span>
+            </div>
+
+            <div class="field">
+              <label for="variableBonus"><span class="label-text">Performance Variable / Annual Bonus (₹)</span></label>
+              <div class="field-slider-row">
+                <input type="number" id="variableBonus" value="0" min="0" max="10000000" step="10000" />
+                <span class="slider-value" id="variableBonusValue">0</span>
+                <input type="range" id="variableBonusRange" min="0" max="10000000" value="0" step="10000" aria-label="Performance variable or annual bonus slider" />
+              </div>
+              <span class="field-hint">Subtracted from monthly fixed cash; still taxed as part of annual income.</span>
+            </div>
+
+            <div class="input-section-title">
+              <span>Retirals &amp; Statutory Deductions</span>
+              <span class="section-title-note">Employer PF + NPS combined tax-free limit: ₹7.5 L/yr (Sec 17(2)(vii))</span>
+            </div>
+
+            <div class="field">
+              <label for="pfMode"><span class="label-text">Employer PF Mode</span></label>
+              <select id="pfMode" aria-label="Employer PF Mode">
+                <option value="capped" selected>Capped Statutory (₹1,800/mo = ₹21,600/yr)</option>
+                <option value="full12">Full 12% of Basic Salary</option>
+                <option value="none">Opt Out / None (₹0)</option>
+              </select>
+              <span class="field-hint" id="pfComputedHint">Employee PF matches selected mode (₹21,600/yr).</span>
+            </div>
+
+            <div class="field">
+              <label for="employerNpsPct">
+                <span class="label-text">Employer NPS (% of Basic)</span>
+                <span class="regime-tag both-regimes">Both regimes</span>
+              </label>
+              <div class="field-slider-row">
+                <input type="number" id="employerNpsPct" value="0" min="0" max="14" step="1" />
+                <span class="slider-value" id="employerNpsPctValue">0%</span>
+                <input type="range" id="employerNpsPctRange" min="0" max="14" value="0" step="1" aria-label="Employer NPS percentage of Basic slider" />
+              </div>
+              <span class="field-hint" id="npsComputedHint">Sec 124 / 80CCD(2): cap 14% New · 10% private Old (₹7.5L combined cap w/ PF).</span>
+            </div>
+
+            <div class="field">
+              <label for="monthlyPt"><span class="label-text">Monthly Professional Tax (₹)</span></label>
+              <div class="field-slider-row">
+                <input type="number" id="monthlyPt" value="200" min="0" max="250" step="50" />
+                <span class="slider-value" id="monthlyPtValue">₹200/mo</span>
+                <input type="range" id="monthlyPtRange" min="0" max="250" value="200" step="50" aria-label="Monthly Professional Tax slider" />
+              </div>
+              <span class="field-hint" id="ptComputedHint">₹2,400/yr default (typical KA/MH approx.; varies by state).</span>
+            </div>
+
+            <div class="field">
+              <label><span class="label-text">Gratuity Inside CTC</span></label>
+              <label class="checkbox-card" for="includeGratuity">
+                <input type="checkbox" id="includeGratuity" checked />
+                <span class="checkbox-card-body">
+                  <span class="checkbox-card-title">Include Gratuity (4.81% of Basic)</span>
+                  <span class="checkbox-card-sub" id="gratuityComputedHint">₹0/yr · Typical Indian CTC</span>
+                </span>
+              </label>
+            </div>
+
+            <div class="input-section-title">
+              <span>Tax Regime &amp; Deductions</span>
+              <span class="section-title-note">Both regimes are always computed side-by-side for comparison</span>
+            </div>
+
+            <div class="field">
+              <label id="ctcCityLabel">City Type (HRA Default)</label>
+              <div class="seg-group" role="group" aria-labelledby="ctcCityLabel" id="ctcCityGroup">
+                <button type="button" class="seg-btn active" data-value="metro" aria-pressed="true">Metro (50%)</button>
+                <button type="button" class="seg-btn" data-value="non-metro" aria-pressed="false">Non-Metro (40%)</button>
+              </div>
+              <span class="field-hint">Auto-updates HRA % of Basic default; adjust freely above.</span>
+            </div>
+
+            <div class="field field-half">
+              <label id="taxRegimeLabel">
+                <span class="label-text">Active Tax Regime</span>
+                <button type="button" class="collapse-toggle" id="toggleOldDedBtn" aria-expanded="false" aria-controls="oldDeductionsPanel">
+                  <span id="toggleOldDedLabel">Edit Old Regime Deductions</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" /></svg>
+                </button>
+              </label>
+              <div class="seg-group" role="group" aria-labelledby="taxRegimeLabel" id="taxRegimeGroup">
+                <button type="button" class="seg-btn active" data-value="new" aria-pressed="true">New Regime (Default)</button>
+                <button type="button" class="seg-btn" data-value="old" aria-pressed="false">Old Regime</button>
+              </div>
+              <span class="field-hint" id="regimeHint">Default New Regime: ₹75,000 standard deduction, zero tax up to ₹12.75 L gross taxable salary.</span>
+            </div>
+
+            <div class="old-deductions-grid" id="oldDeductionsPanel" hidden>
+              <div class="input-section-title" style="margin-top:0;">
+                <span>Old Regime Deductions &amp; Exemptions</span>
+                <span class="section-title-note">Used to compute Old Regime tax &amp; live comparison · Statutory caps enforced</span>
+              </div>
+
+              <div class="field">
+                <label for="old80COther">
+                  <span class="label-text">Additional Sec 80C (excl. EPF)</span>
+                  <span class="regime-tag auto-linked">Auto + EPF</span>
+                </label>
+                <div class="field-slider-row">
+                  <input type="number" id="old80COther" value="125000" min="0" max="150000" step="5000" />
+                  <span class="slider-value" id="old80COtherValue">1.25 Lakh</span>
+                  <input type="range" id="old80COtherRange" min="0" max="150000" value="125000" step="5000" aria-label="Additional Section 80C deduction slider" />
+                </div>
+                <span class="field-hint" id="old80CEffectiveHint">EPF ₹21,600 auto-added → Effective: ₹1,46,600 / ₹1,50,000 cap.</span>
+              </div>
+
+              <div class="field">
+                <label for="old80D">
+                  <span class="label-text">Sec 80D Health Insurance (₹)</span>
+                  <span class="regime-tag">Old only</span>
+                </label>
+                <div class="field-slider-row">
+                  <input type="number" id="old80D" value="25000" min="0" max="100000" step="5000" />
+                  <span class="slider-value" id="old80DValue">25.0 Thousand</span>
+                  <input type="range" id="old80DRange" min="0" max="100000" value="25000" step="5000" aria-label="Section 80D health insurance deduction slider" />
+                </div>
+                <span class="field-hint">Self ₹25k (₹50k senior) + Parents ₹25k (₹50k senior) · Cap ₹1,00,000.</span>
+              </div>
+
+              <div class="field">
+                <label for="oldHraExempt">
+                  <span class="label-text">HRA Exemption (₹)</span>
+                  <span class="regime-tag">Old only</span>
+                </label>
+                <div class="field-slider-row">
+                  <input type="number" id="oldHraExempt" value="0" min="0" max="5000000" step="5000" />
+                  <span class="slider-value" id="oldHraExemptValue">0</span>
+                  <input type="range" id="oldHraExemptRange" min="0" max="1500000" value="0" step="5000" aria-label="Old Regime HRA exemption slider" />
+                </div>
+                <span class="field-hint">Need the exact figure? <button type="button" class="inline-link-btn" id="jumpToHraBtn">Calculate in HRA Tab &rarr;</button></span>
+              </div>
+
+              <div class="field">
+                <label for="oldHomeLoan">
+                  <span class="label-text">Home Loan Interest · Sec 24(b) (₹)</span>
+                  <span class="regime-tag">Old only</span>
+                </label>
+                <div class="field-slider-row">
+                  <input type="number" id="oldHomeLoan" value="0" min="0" max="200000" step="10000" />
+                  <span class="slider-value" id="oldHomeLoanValue">0</span>
+                  <input type="range" id="oldHomeLoanRange" min="0" max="200000" value="0" step="10000" aria-label="Section 24(b) home loan interest slider" />
+                </div>
+                <span class="field-hint">Self-occupied property interest · Cap ₹2,00,000.</span>
+              </div>
+
+              <div class="field">
+                <label for="old80CCD1B">
+                  <span class="label-text">Sec 80CCD(1B) Self NPS (₹)</span>
+                  <span class="regime-tag">Old only</span>
+                </label>
+                <div class="field-slider-row">
+                  <input type="number" id="old80CCD1B" value="50000" min="0" max="50000" step="5000" />
+                  <span class="slider-value" id="old80CCD1BValue">50.0 Thousand</span>
+                  <input type="range" id="old80CCD1BRange" min="0" max="50000" value="50000" step="5000" aria-label="Section 80CCD(1B) self NPS slider" />
+                </div>
+                <span class="field-hint">Additional self Tier-I NPS · Cap ₹50,000.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="preset-row" aria-label="Quick CTC presets">
+            <span class="preset-label">Quick CTC:</span>
+            <button type="button" class="preset-chip" data-ctc="1275000" data-pf="none" data-gratuity="0">₹12.75 L (Zero Tax)</button>
+            <button type="button" class="preset-chip" data-ctc="1800000" data-pf="capped" data-gratuity="1">₹18 L (Default)</button>
+            <button type="button" class="preset-chip" data-ctc="2400000" data-pf="capped" data-gratuity="1">₹24 L</button>
+            <button type="button" class="preset-chip" data-ctc="3600000" data-pf="full12" data-gratuity="1">₹36 L (Full PF)</button>
+            <button type="button" class="preset-chip" data-ctc="5000000" data-pf="full12" data-gratuity="1">₹50 L</button>
+          </div>
+
+          <div class="action-row">
+            <button class="btn" id="ctcCalculateBtn" type="button">Recalculate</button>
+            <button class="btn btn-outline" id="ctcResetBtn" type="button">Reset Defaults</button>
+          </div>
+
+          <div class="status" id="ctcStatusMessage" role="status" aria-live="polite"></div>
+
+          <div class="results-grid">
+            <div class="result-item highlight">
+              <div class="result-label">Monthly In-Hand (Fixed)</div>
+              <div class="result-value value-new" id="kpiMonthlyInHand">₹0</div>
+              <div class="result-sub" id="kpiMonthlyInHandSub">After PF, PT &amp; TDS</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Annual Take-Home</div>
+              <div class="result-value value-neutral" id="kpiAnnualTakeHome">₹0</div>
+              <div class="result-sub" id="kpiAnnualTakeHomeSub">Incl. bonus after deductions</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Annual Income Tax</div>
+              <div class="result-value value-tax" id="kpiAnnualTax">₹0</div>
+              <div class="result-sub" id="kpiAnnualTaxSub">Monthly TDS ₹0 · Eff. 0.00%</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Employee PF + PT</div>
+              <div class="result-value value-old" id="kpiEmpPfPt">₹0</div>
+              <div class="result-sub" id="kpiEmpPfPtSub">PF ₹0 + PT ₹0 / yr</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Employer Retirals</div>
+              <div class="result-value value-retiral" id="kpiEmployerRetirals">₹0</div>
+              <div class="result-sub" id="kpiEmployerRetiralsSub">PF + NPS + Gratuity</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Best Regime Advantage</div>
+              <div class="result-value" id="kpiRegimeAdvantage">—</div>
+              <div class="result-sub" id="kpiRegimeAdvantageSub">Compare New vs. Old</div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="chart-card">
+              <h3>Annual CTC Allocation</h3>
+              <p class="chart-sub" id="ctcDoughnutSub">How your total CTC splits into take-home, tax, employee deductions &amp; retirals</p>
+              <div class="chart-canvas-wrap">
+                <canvas id="ctcDoughnutChart" aria-label="Annual CTC breakdown doughnut chart"></canvas>
+              </div>
+            </div>
+            <div class="chart-card">
+              <h3>New vs. Old Regime Take-Home</h3>
+              <p class="chart-sub">Annual net take-home cash vs. annual income tax under both FY 2026–27 regimes</p>
+              <div class="chart-canvas-wrap">
+                <canvas id="regimeCompareChart" aria-label="New vs Old regime take-home comparison bar chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <div class="table-header-row">
+              <div>
+                <h3>Detailed CTC &amp; Take-Home Breakdown</h3>
+                <p class="table-header-sub">Monthly &amp; annual line items reconciling exactly to your entered CTC</p>
+              </div>
+            </div>
+            <div class="table-wrap" id="ctcBreakdownTableWrap"></div>
+            <p class="table-footnote">
+              Note: Employer PF (within ₹7.5L combined cap with Employer NPS) and Gratuity stay outside taxable salary. When Variable Bonus &gt; 0, Monthly In-Hand subtracts full annual TDS ÷ 12 (in practice, employers may withhold bonus TDS in the payout month). Under Old Regime, Sec 16(iii) also allows deducting Professional Tax paid (up to ₹2,500/yr), intentionally kept aligned with the core Income Tax Calculator rupee-for-rupee.
+            </p>
+          </div>
+        </section>
+
+        <!-- ===================== TAB 2: HRA EXEMPTION ===================== -->
+        <section id="panelHra" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnHra" hidden>
+          <div class="rule-note" style="margin-top:16px;">
+            <strong>Available under Old Tax Regime only.</strong> Under Sec 10(13A) / Rule 2A (Income-tax Act, 2025 Schedule equivalent), exempt HRA is the <strong>minimum</strong> of: (1) Actual HRA received, (2) Rent paid minus 10% of Basic + DA, and (3) 50% of Basic + DA (Metro: Delhi, Mumbai, Kolkata, Chennai) or 40% (Non-Metro). <strong>Landlord PAN is mandatory if annual rent exceeds ₹1,00,000.</strong>
+          </div>
+
+          <div class="form-grid">
+            <div class="input-section-title">
+              <span>HRA &amp; Rent Inputs (Annual)</span>
+              <button type="button" class="collapse-toggle" id="loadFromCtcBtn">
+                <span>Load Basic &amp; HRA from CTC Tab</span>
+              </button>
+            </div>
+
+            <div class="field">
+              <label for="hraBasicDa"><span class="label-text">Annual Basic + DA (₹)</span></label>
+              <div class="field-slider-row">
+                <input type="number" id="hraBasicDa" value="720000" min="100000" max="10000000" step="10000" />
+                <span class="slider-value" id="hraBasicDaValue">7.20 Lakh</span>
+                <input type="range" id="hraBasicDaRange" min="100000" max="10000000" value="720000" step="10000" aria-label="Annual Basic plus DA slider" />
+              </div>
+              <span class="field-hint">Basic salary plus Dearness Allowance (if forming part of retirement benefits).</span>
+            </div>
+
+            <div class="field">
+              <label for="hraReceived"><span class="label-text">Annual HRA Received (₹)</span></label>
+              <div class="field-slider-row">
+                <input type="number" id="hraReceived" value="360000" min="0" max="5000000" step="5000" />
+                <span class="slider-value" id="hraReceivedValue">3.60 Lakh</span>
+                <input type="range" id="hraReceivedRange" min="0" max="5000000" value="360000" step="5000" aria-label="Annual HRA received slider" />
+              </div>
+              <span class="field-hint">Total House Rent Allowance component paid by your employer per year.</span>
+            </div>
+
+            <div class="field">
+              <label for="hraRentPaid"><span class="label-text">Annual Rent Paid (₹)</span></label>
+              <div class="field-slider-row">
+                <input type="number" id="hraRentPaid" value="360000" min="0" max="5000000" step="5000" />
+                <span class="slider-value" id="hraRentPaidValue">3.60 Lakh</span>
+                <input type="range" id="hraRentPaidRange" min="0" max="5000000" value="360000" step="5000" aria-label="Annual rent paid slider" />
+              </div>
+              <span class="field-hint" id="hraPanHint">Landlord PAN is mandatory if annual rent exceeds ₹1,00,000.</span>
+            </div>
+
+            <div class="field">
+              <label id="hraCityTypeLabel">City Type</label>
+              <div class="seg-group" role="group" aria-labelledby="hraCityTypeLabel" id="hraCityTypeGroup">
+                <button type="button" class="seg-btn active" data-value="metro" aria-pressed="true">Metro (50%)</button>
+                <button type="button" class="seg-btn" data-value="non-metro" aria-pressed="false">Non-Metro (40%)</button>
+              </div>
+              <span class="field-hint">Metro: Delhi, Mumbai, Kolkata, Chennai. All other cities: Non-Metro (40%).</span>
+            </div>
+          </div>
+
+          <div class="preset-row" aria-label="Quick HRA presets">
+            <span class="preset-label">Quick Check:</span>
+            <button type="button" class="preset-chip hra-preset" data-basic="720000" data-hra="360000" data-rent="360000" data-city="metro">₹7.2L Basic · Metro</button>
+            <button type="button" class="preset-chip hra-preset" data-basic="720000" data-hra="360000" data-rent="360000" data-city="non-metro">₹7.2L Basic · Non-Metro</button>
+            <button type="button" class="preset-chip hra-preset" data-basic="720000" data-hra="360000" data-rent="60000" data-city="metro">Rent &lt; 10% Basic (₹0 Exempt)</button>
+          </div>
+
+          <div class="action-row">
+            <button class="btn" id="applyHraBtn" type="button">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+              <span>Apply to CTC Calculator (Old Regime)</span>
+            </button>
+            <button class="btn btn-outline" id="hraResetBtn" type="button">Reset Defaults</button>
+          </div>
+
+          <div class="status" id="hraStatusMessage" role="status" aria-live="polite"></div>
+
+          <div class="results-grid">
+            <div class="result-item highlight">
+              <div class="result-label">Exempt HRA (Annual)</div>
+              <div class="result-value value-new" id="kpiHraExempt">₹0</div>
+              <div class="result-sub" id="kpiHraExemptSub">₹0 / month</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Taxable HRA (Annual)</div>
+              <div class="result-value value-tax" id="kpiHraTaxable">₹0</div>
+              <div class="result-sub" id="kpiHraTaxableSub">₹0 / month</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Limiting Rule</div>
+              <div class="result-value value-neutral" id="kpiHraLimiter" style="font-size:17px;">—</div>
+              <div class="result-sub" id="kpiHraLimiterSub">Lowest of 3 statutory rules</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Est. Tax Saved (30% Slab)</div>
+              <div class="result-value value-new" id="kpiHraSave30">₹0</div>
+              <div class="result-sub" id="kpiHraSave30Sub">Incl. 4% cess: ₹0</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Est. Tax Saved (20% Slab)</div>
+              <div class="result-value value-old" id="kpiHraSave20">₹0</div>
+              <div class="result-sub" id="kpiHraSave20Sub">Incl. 4% cess: ₹0</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">10% Basic Threshold</div>
+              <div class="result-value value-neutral" id="kpiHraThreshold">₹0</div>
+              <div class="result-sub" id="kpiHraThresholdSub">Rent above this counts</div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="chart-card">
+              <h3>HRA Exemption vs. Taxable Split</h3>
+              <p class="chart-sub">Share of your annual HRA received that is tax-exempt under the Old Regime</p>
+              <div class="chart-canvas-wrap">
+                <canvas id="hraDoughnutChart" aria-label="Exempt vs taxable HRA doughnut chart"></canvas>
+              </div>
+            </div>
+            <div class="chart-card">
+              <h3>3-Rule Statutory Comparison</h3>
+              <p class="chart-sub">Lowest bar sets your eligible annual HRA exemption</p>
+              <div class="chart-canvas-wrap">
+                <canvas id="hraRulesChart" aria-label="HRA three statutory rules comparison bar chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <div class="table-header-row">
+              <div>
+                <h3>Statutory 3-Rule Breakdown</h3>
+                <p class="table-header-sub">Exempt HRA equals the lowest of Rule 1, Rule 2, and Rule 3 (Old Tax Regime only)</p>
+              </div>
+            </div>
+            <div class="table-wrap" id="hraRulesTableWrap"></div>
+            <p class="table-footnote">
+              Reminder: Rent receipts and rental agreement are recommended for claims. Landlord PAN is mandatory if annual rent exceeds ₹1,00,000. If monthly rent exceeds ₹50,000, tenants must also deduct TDS at 2% (Sec 194-IB) as applicable.
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">Estimates are illustrative for resident salaried individuals (FY 2026–27). Consult a CA for payroll nuances or complex filings. · SD Wealth · Private Office</footer>
+
+  <script src="../shared-nav.js"></script>
+  <script>
+    // Prevent shared-nav.js from injecting duplicate amount-words elements;
+    // all number inputs already have custom synced .slider-value labels.
+    document.querySelectorAll('input[type="number"]').forEach((input) => {
+      input.dataset.amountWordsReady = 'true';
+    });
+
+    injectSharedSidebar('salaryhra', '../');
+    injectMobileDrawer('salaryhra', '../');
+    initSharedClock();
+
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', () => toggleMobileDrawer());
+    if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => toggleMobileDrawer(true));
+    if (drawerOverlay) drawerOverlay.addEventListener('click', () => toggleMobileDrawer(true));
+  </script>
+
+  <script>
+    // ===================== DEFAULTS & CONSTANTS =====================
+    const CTC_DEFAULTS = {
+      annualCtc: 1800000,
+      basicPct: 40,
+      hraPct: 50,
+      variableBonus: 0,
+      pfMode: 'capped',
+      includeGratuity: true,
+      employerNpsPct: 0,
+      monthlyPt: 200,
+      cityType: 'metro',
+      taxRegime: 'new',
+      old80COther: 125000,
+      old80D: 25000,
+      oldHraExempt: 0,
+      oldHomeLoan: 0,
+      old80CCD1B: 50000
+    };
+
+    const HRA_DEFAULTS = {
+      hraBasicDa: 720000,
+      hraReceived: 360000,
+      hraRentPaid: 360000,
+      cityType: 'metro'
+    };
+
+    const EMPLOYER_RETIRAL_CAP = 750000;
+    const PF_CAPPED_ANNUAL = 21600;
+    const GRATUITY_RATE = 0.0481;
+
+    // ===================== VERIFIED FY 2026–27 TAX ENGINE =====================
+    // Matches income-tax-calculator/index.html exactly to the rupee.
+    const STATUTORY_CAPS = {
+      newStdDed: 75000,
+      oldStdDed: 50000,
+      ded80C: 150000,
+      ded80CCD1B: 50000,
+      ded80D: 100000,
+      dedHomeLoan: 200000
+    };
+
+    const NEW_SLABS = [
+      { limit: 400000, rate: 0.00, label: '₹0 – ₹4,00,000' },
+      { limit: 800000, rate: 0.05, label: '₹4,00,001 – ₹8,00,000' },
+      { limit: 1200000, rate: 0.10, label: '₹8,00,001 – ₹12,00,000' },
+      { limit: 1600000, rate: 0.15, label: '₹12,00,001 – ₹16,00,000' },
+      { limit: 2000000, rate: 0.20, label: '₹16,00,001 – ₹20,00,000' },
+      { limit: 2400000, rate: 0.25, label: '₹20,00,001 – ₹24,00,000' },
+      { limit: Infinity, rate: 0.30, label: 'Above ₹24,00,000' }
+    ];
+
+    const OLD_SLABS = {
+      below60: [
+        { limit: 250000, rate: 0.00, label: '₹0 – ₹2,50,000' },
+        { limit: 500000, rate: 0.05, label: '₹2,50,001 – ₹5,00,000' },
+        { limit: 1000000, rate: 0.20, label: '₹5,00,001 – ₹10,00,000' },
+        { limit: Infinity, rate: 0.30, label: 'Above ₹10,00,000' }
+      ],
+      senior: [
+        { limit: 300000, rate: 0.00, label: '₹0 – ₹3,00,000' },
+        { limit: 500000, rate: 0.05, label: '₹3,00,001 – ₹5,00,000' },
+        { limit: 1000000, rate: 0.20, label: '₹5,00,001 – ₹10,00,000' },
+        { limit: Infinity, rate: 0.30, label: 'Above ₹10,00,000' }
+      ],
+      supersenior: [
+        { limit: 500000, rate: 0.00, label: '₹0 – ₹5,00,000' },
+        { limit: 1000000, rate: 0.20, label: '₹5,00,001 – ₹10,00,000' },
+        { limit: Infinity, rate: 0.30, label: 'Above ₹10,00,000' }
+      ]
+    };
+
+    const NEW_SURCHARGE_TIERS = [
+      { threshold: 0, rate: 0.00 },
+      { threshold: 5000000, rate: 0.10 },
+      { threshold: 10000000, rate: 0.15 },
+      { threshold: 20000000, rate: 0.25 }
+    ];
+
+    const OLD_SURCHARGE_TIERS = [
+      { threshold: 0, rate: 0.00 },
+      { threshold: 5000000, rate: 0.10 },
+      { threshold: 10000000, rate: 0.15 },
+      { threshold: 20000000, rate: 0.25 },
+      { threshold: 50000000, rate: 0.37 }
+    ];
+
+    const CESS_RATE = 0.04;
+
+    function computeSlabs(taxableIncome, slabs) {
+      const income = Math.max(0, taxableIncome);
+      let prevLimit = 0;
+      let total = 0;
+      const rows = slabs.map(slab => {
+        const width = slab.limit === Infinity ? Math.max(0, income - prevLimit) : Math.max(0, Math.min(income, slab.limit) - prevLimit);
+        const tax = width * slab.rate;
+        total += tax;
+        prevLimit = slab.limit;
+        return {
+          label: slab.label,
+          rate: slab.rate,
+          incomeInSlab: width,
+          tax
+        };
+      });
+      return { rows, slabTax: total };
+    }
+
+    function slabTaxOnly(taxableIncome, slabs) {
+      const income = Math.max(0, taxableIncome);
+      let prevLimit = 0;
+      let total = 0;
+      for (let i = 0; i < slabs.length; i++) {
+        const slab = slabs[i];
+        const width = slab.limit === Infinity ? Math.max(0, income - prevLimit) : Math.max(0, Math.min(income, slab.limit) - prevLimit);
+        total += width * slab.rate;
+        prevLimit = slab.limit;
+      }
+      return total;
+    }
+
+    function getSurchargeTier(income, tiers) {
+      let activeIndex = 0;
+      for (let i = 1; i < tiers.length; i++) {
+        if (income > tiers[i].threshold) {
+          activeIndex = i;
+        }
+      }
+      return activeIndex;
+    }
+
+    function computeSurchargeWithRelief(taxableIncome, baseTax, tiers, slabs) {
+      const idx = getSurchargeTier(taxableIncome, tiers);
+      const tier = tiers[idx];
+      if (tier.rate === 0 || baseTax <= 0) {
+        return { rate: 0, rawSurcharge: 0, marginalRelief: 0, surcharge: 0, thresholdApplied: 0 };
+      }
+
+      const rawSurcharge = baseTax * tier.rate;
+      const totalRaw = baseTax + rawSurcharge;
+      const prevTier = tiers[idx - 1];
+      const T = tier.threshold;
+      const taxAtT = slabTaxOnly(T, slabs);
+      const surchargeAtT = taxAtT * prevTier.rate;
+      const maxAllowed = taxAtT + surchargeAtT + (taxableIncome - T);
+
+      if (totalRaw > maxAllowed) {
+        const marginalRelief = totalRaw - maxAllowed;
+        const surcharge = Math.max(0, rawSurcharge - marginalRelief);
+        return { rate: tier.rate, rawSurcharge, marginalRelief, surcharge, thresholdApplied: T };
+      }
+
+      return { rate: tier.rate, rawSurcharge, marginalRelief: 0, surcharge: rawSurcharge, thresholdApplied: 0 };
+    }
+
+    function computeNewRegime(params) {
+      const grossSalary = Math.max(0, params.grossIncome);
+      const otherIncome = Math.max(0, params.otherIncome || 0);
+      const grossTotal = grossSalary + otherIncome;
+      const isSalaried = params.taxpayerType === 'salaried';
+      const stdDed = isSalaried ? Math.min(grossSalary, STATUTORY_CAPS.newStdDed) : 0;
+      const empNps = Math.min(Math.max(0, grossTotal - stdDed), Math.max(0, params.ded80CCD2 || 0));
+      const taxableIncome = Math.max(0, grossTotal - stdDed - empNps);
+
+      const { rows: slabRows, slabTax } = computeSlabs(taxableIncome, NEW_SLABS);
+
+      let rebate = 0;
+      let rebateMarginalRelief = 0;
+      let taxAfterRebate = slabTax;
+
+      if (taxableIncome <= 1200000) {
+        rebate = Math.min(slabTax, 60000);
+        taxAfterRebate = Math.max(0, slabTax - rebate);
+      } else {
+        const excessOver12L = taxableIncome - 1200000;
+        if (slabTax > excessOver12L) {
+          rebateMarginalRelief = slabTax - excessOver12L;
+          taxAfterRebate = excessOver12L;
+        }
+      }
+
+      const sur = computeSurchargeWithRelief(taxableIncome, taxAfterRebate, NEW_SURCHARGE_TIERS, NEW_SLABS);
+      const taxPlusSurcharge = taxAfterRebate + sur.surcharge;
+      const cess = taxPlusSurcharge * CESS_RATE;
+      const totalTax = taxPlusSurcharge + cess;
+      const effectiveRate = grossTotal > 0 ? (totalTax / grossTotal) * 100 : 0;
+
+      return {
+        regime: 'new',
+        label: 'New Regime',
+        grossSalary,
+        otherIncome,
+        grossTotal,
+        stdDed,
+        empNps,
+        otherDeductions: 0,
+        totalDeductions: empNps,
+        taxableIncome,
+        slabRows,
+        slabTax,
+        rebate,
+        rebateMarginalRelief,
+        taxAfterRebate,
+        surchargeRate: sur.rate,
+        rawSurcharge: sur.rawSurcharge,
+        surchargeMarginalRelief: sur.marginalRelief,
+        surchargeThreshold: sur.thresholdApplied,
+        surcharge: sur.surcharge,
+        cess,
+        totalTax,
+        effectiveRate,
+        postTaxAnnual: Math.max(0, grossTotal - totalTax),
+        postTaxMonthly: Math.max(0, (grossTotal - totalTax) / 12)
+      };
+    }
+
+    function computeOldRegimeWithDeductions(params, totalExtraDeductions, empNpsOverride = null) {
+      const grossSalary = Math.max(0, params.grossIncome);
+      const otherIncome = Math.max(0, params.otherIncome || 0);
+      const grossTotal = grossSalary + otherIncome;
+      const isSalaried = params.taxpayerType === 'salaried';
+      const stdDed = isSalaried ? Math.min(grossSalary, STATUTORY_CAPS.oldStdDed) : 0;
+      const maxAllowedDed = Math.max(0, grossTotal - stdDed);
+      const cappedTotalDed = Math.min(maxAllowedDed, Math.max(0, totalExtraDeductions));
+      const empNps = empNpsOverride !== null ? Math.min(cappedTotalDed, empNpsOverride) : 0;
+      const otherDeductions = Math.max(0, cappedTotalDed - empNps);
+      const taxableIncome = Math.max(0, grossTotal - stdDed - cappedTotalDed);
+
+      const slabs = OLD_SLABS[params.ageGroup] || OLD_SLABS.below60;
+      const { rows: slabRows, slabTax } = computeSlabs(taxableIncome, slabs);
+
+      let rebate = 0;
+      if (taxableIncome <= 500000) {
+        rebate = Math.min(slabTax, 12500);
+      }
+      const taxAfterRebate = Math.max(0, slabTax - rebate);
+
+      const sur = computeSurchargeWithRelief(taxableIncome, taxAfterRebate, OLD_SURCHARGE_TIERS, slabs);
+      const taxPlusSurcharge = taxAfterRebate + sur.surcharge;
+      const cess = taxPlusSurcharge * CESS_RATE;
+      const totalTax = taxPlusSurcharge + cess;
+      const effectiveRate = grossTotal > 0 ? (totalTax / grossTotal) * 100 : 0;
+
+      return {
+        regime: 'old',
+        label: 'Old Regime',
+        grossSalary,
+        otherIncome,
+        grossTotal,
+        stdDed,
+        empNps,
+        otherDeductions,
+        totalDeductions: cappedTotalDed,
+        taxableIncome,
+        slabRows,
+        slabTax,
+        rebate,
+        rebateMarginalRelief: 0,
+        taxAfterRebate,
+        surchargeRate: sur.rate,
+        rawSurcharge: sur.rawSurcharge,
+        surchargeMarginalRelief: sur.marginalRelief,
+        surchargeThreshold: sur.thresholdApplied,
+        surcharge: sur.surcharge,
+        cess,
+        totalTax,
+        effectiveRate,
+        postTaxAnnual: Math.max(0, grossTotal - totalTax),
+        postTaxMonthly: Math.max(0, (grossTotal - totalTax) / 12)
+      };
+    }
+
+    function computeOldRegime(params) {
+      const capped80C = Math.min(STATUTORY_CAPS.ded80C, Math.max(0, params.ded80C || 0));
+      const capped80CCD1B = Math.min(STATUTORY_CAPS.ded80CCD1B, Math.max(0, params.ded80CCD1B || 0));
+      const capped80D = Math.min(STATUTORY_CAPS.ded80D, Math.max(0, params.ded80D || 0));
+      const hra = Math.max(0, params.dedHRA || 0);
+      const cappedHomeLoan = Math.min(STATUTORY_CAPS.dedHomeLoan, Math.max(0, params.dedHomeLoan || 0));
+      const empNps = Math.max(0, params.ded80CCD2 || 0);
+      const other = Math.max(0, params.dedOther || 0);
+
+      const oldOnlySum = capped80C + capped80CCD1B + capped80D + hra + cappedHomeLoan + other;
+      const rawTotal = oldOnlySum + empNps;
+
+      return computeOldRegimeWithDeductions(params, rawTotal, empNps);
+    }
+
+    // ===================== PURE CTC & HRA CALCULATION HELPERS =====================
+    function computeCtcBreakdown(input) {
+      const ctc = Math.max(0, Number(input.annualCtc) || 0);
+      const variableBonus = Math.min(ctc, Math.max(0, Number(input.variableBonus) || 0));
+      const basicRate = Math.min(0.70, Math.max(0.25, (Number(input.basicPct) || 40) / 100));
+      const hraRate = Math.min(0.60, Math.max(0, (Number(input.hraPct) || 0) / 100));
+      const pfMode = input.pfMode === 'full12' || input.pfMode === 'none' ? input.pfMode : 'capped';
+      const includeGratuity = Boolean(input.includeGratuity);
+      const npsRate = Math.min(0.14, Math.max(0, (Number(input.employerNpsPct) || 0) / 100));
+      const monthlyPt = Math.min(250, Math.max(0, Number(input.monthlyPt) || 0));
+      const annualPt = monthlyPt * 12;
+
+      const fixedPool = Math.max(0, ctc - variableBonus);
+      const fixedEmployerPf = pfMode === 'capped' ? Math.min(PF_CAPPED_ANNUAL, fixedPool) : 0;
+      const varEmployerPfRate = pfMode === 'full12' ? 0.12 : 0;
+      const gratRate = includeGratuity ? GRATUITY_RATE : 0;
+
+      // Exact algebraic solution so fixedCash + variableBonus + employerPF + employerNPS + employerGratuity === ctc
+      const multiplier = (varEmployerPfRate + gratRate + npsRate) * basicRate;
+      const fixedCashAnnual = Math.max(0, (fixedPool - fixedEmployerPf) / (1 + multiplier));
+
+      const basicAnnual = fixedCashAnnual * basicRate;
+      const rawHraAnnual = basicAnnual * hraRate;
+      const maxHraAllowed = Math.max(0, fixedCashAnnual - basicAnnual);
+      const hraAnnual = Math.min(rawHraAnnual, maxHraAllowed);
+      const hraClamped = rawHraAnnual > maxHraAllowed + 0.5;
+      const specialAllowanceAnnual = Math.max(0, fixedCashAnnual - basicAnnual - hraAnnual);
+
+      const employerPF = pfMode === 'capped' ? fixedEmployerPf : pfMode === 'full12' ? basicAnnual * 0.12 : 0;
+      const employerGratuity = includeGratuity ? basicAnnual * GRATUITY_RATE : 0;
+      const employerNPS = basicAnnual * npsRate;
+      const totalEmployerRetirals = employerPF + employerNPS + employerGratuity;
+
+      const employeePF = pfMode === 'capped' ? Math.min(PF_CAPPED_ANNUAL, fixedCashAnnual) : pfMode === 'full12' ? basicAnnual * 0.12 : 0;
+      const grossTaxableAnnual = fixedCashAnnual + variableBonus;
+
+      // Sec 17(2)(vii) aggregate ₹7.5L cap on Employer PF + Employer NPS
+      const employerRetiralCombined = employerPF + employerNPS;
+      const excessEmployerRetiral = Math.max(0, employerRetiralCombined - EMPLOYER_RETIRAL_CAP);
+      const remainingNpsCap75 = Math.max(0, EMPLOYER_RETIRAL_CAP - employerPF);
+      const empNpsDedNew = Math.min(employerNPS, basicAnnual * 0.14, remainingNpsCap75);
+      const empNpsDedOld = Math.min(employerNPS, basicAnnual * 0.10, remainingNpsCap75);
+      const grossIncomeForTax = grossTaxableAnnual + employerNPS + Math.max(0, employerPF - EMPLOYER_RETIRAL_CAP);
+
+      const effective80C = Math.min(STATUTORY_CAPS.ded80C, employeePF + Math.max(0, Number(input.old80COther) || 0));
+      const old80D = Math.min(STATUTORY_CAPS.ded80D, Math.max(0, Number(input.old80D) || 0));
+      const oldHraExempt = Math.max(0, Number(input.oldHraExempt) || 0);
+      const oldHomeLoan = Math.min(STATUTORY_CAPS.dedHomeLoan, Math.max(0, Number(input.oldHomeLoan) || 0));
+      const old80CCD1B = Math.min(STATUTORY_CAPS.ded80CCD1B, Math.max(0, Number(input.old80CCD1B) || 0));
+
+      const newTaxRes = computeNewRegime({
+        taxpayerType: 'salaried',
+        ageGroup: 'below60',
+        grossIncome: grossIncomeForTax,
+        otherIncome: 0,
+        ded80CCD2: empNpsDedNew
+      });
+
+      const oldTaxRes = computeOldRegime({
+        taxpayerType: 'salaried',
+        ageGroup: 'below60',
+        grossIncome: grossIncomeForTax,
+        otherIncome: 0,
+        ded80C: effective80C,
+        ded80D: old80D,
+        dedHRA: oldHraExempt,
+        dedHomeLoan: oldHomeLoan,
+        ded80CCD1B: old80CCD1B,
+        ded80CCD2: empNpsDedOld,
+        dedOther: 0
+      });
+
+      const newMonthlyInHandFixed = Math.max(0, (fixedCashAnnual - employeePF - annualPt - newTaxRes.totalTax) / 12);
+      const oldMonthlyInHandFixed = Math.max(0, (fixedCashAnnual - employeePF - annualPt - oldTaxRes.totalTax) / 12);
+      const newAnnualTakeHome = Math.max(0, fixedCashAnnual + variableBonus - employeePF - annualPt - newTaxRes.totalTax);
+      const oldAnnualTakeHome = Math.max(0, fixedCashAnnual + variableBonus - employeePF - annualPt - oldTaxRes.totalTax);
+
+      const activeRegime = input.taxRegime === 'old' ? 'old' : 'new';
+      const activeTaxRes = activeRegime === 'old' ? oldTaxRes : newTaxRes;
+      const monthlyTds = activeTaxRes.totalTax / 12;
+      const monthlyInHandFixed = activeRegime === 'old' ? oldMonthlyInHandFixed : newMonthlyInHandFixed;
+      const annualTakeHomeTotal = activeRegime === 'old' ? oldAnnualTakeHome : newAnnualTakeHome;
+
+      const taxDiff = oldTaxRes.totalTax - newTaxRes.totalTax;
+      let bestRegime = 'tie';
+      if (Math.abs(taxDiff) >= 1) {
+        bestRegime = taxDiff > 0 ? 'new' : 'old';
+      }
+
+      return {
+        ctc,
+        variableBonus,
+        fixedCashAnnual,
+        basicAnnual,
+        hraAnnual,
+        hraClamped,
+        specialAllowanceAnnual,
+        pfMode,
+        includeGratuity,
+        employerPF,
+        employerGratuity,
+        employerNPS,
+        totalEmployerRetirals,
+        employerRetiralCombined,
+        excessEmployerRetiral,
+        empNpsDedNew,
+        empNpsDedOld,
+        employeePF,
+        monthlyPt,
+        annualPt,
+        grossTaxableAnnual,
+        grossIncomeForTax,
+        effective80C,
+        old80D,
+        oldHraExempt,
+        oldHomeLoan,
+        old80CCD1B,
+        newTaxRes,
+        oldTaxRes,
+        activeRegime,
+        activeTaxRes,
+        monthlyTds,
+        monthlyInHandFixed,
+        annualTakeHomeTotal,
+        newMonthlyInHandFixed,
+        oldMonthlyInHandFixed,
+        newAnnualTakeHome,
+        oldAnnualTakeHome,
+        bestRegime,
+        regimeSavingsAnnual: Math.abs(taxDiff),
+        regimeSavingsMonthly: Math.abs(taxDiff) / 12
+      };
+    }
+
+    function computeHraExemption(input) {
+      const basicPlusDA = Math.max(0, Number(input.basicPlusDA) || 0);
+      const actualHRA = Math.max(0, Number(input.actualHRA) || 0);
+      const rentPaid = Math.max(0, Number(input.rentPaid) || 0);
+      const isMetro = input.cityType !== 'non-metro';
+      const cityRate = isMetro ? 0.50 : 0.40;
+      const tenPctBasic = 0.10 * basicPlusDA;
+
+      const rule1 = actualHRA;
+      const rule2 = Math.max(0, rentPaid - tenPctBasic);
+      const rule3 = cityRate * basicPlusDA;
+
+      const exemptHRA = Math.min(rule1, rule2, rule3);
+      const taxableHRA = Math.max(0, actualHRA - exemptHRA);
+
+      const eps = 0.5;
+      const limitingRules = [];
+      if (Math.abs(rule1 - exemptHRA) <= eps) limitingRules.push('Rule 1 (Actual HRA)');
+      if (Math.abs(rule2 - exemptHRA) <= eps) limitingRules.push('Rule 2 (Rent − 10% Basic)');
+      if (Math.abs(rule3 - exemptHRA) <= eps) limitingRules.push(isMetro ? 'Rule 3 (50% Metro)' : 'Rule 3 (40% Non-Metro)');
+
+      return {
+        basicPlusDA,
+        actualHRA,
+        rentPaid,
+        isMetro,
+        cityRate,
+        tenPctBasic,
+        rule1,
+        rule2,
+        rule3,
+        exemptHRA,
+        taxableHRA,
+        limitingRules,
+        needsLandlordPan: rentPaid > 100000,
+        taxSaved30: exemptHRA * 0.30,
+        taxSaved30WithCess: exemptHRA * 0.30 * (1 + CESS_RATE),
+        taxSaved20: exemptHRA * 0.20,
+        taxSaved20WithCess: exemptHRA * 0.20 * (1 + CESS_RATE)
+      };
+    }
+
+    // ===================== APP STATE & THEME =====================
+    let activeTab = 'ctc';
+    let ctcCityType = CTC_DEFAULTS.cityType;
+    let taxRegime = CTC_DEFAULTS.taxRegime;
+    let hraCityType = HRA_DEFAULTS.cityType;
+    let oldDedPanelManualOpen = false;
+    let lastCtcResult = null;
+    let lastHraResult = null;
+
+    let ctcDoughnutChart = null;
+    let regimeCompareChart = null;
+    let hraDoughnutChart = null;
+    let hraRulesChart = null;
+
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    const savedTheme = localStorage.getItem('sd-wealth-theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      sunIcon.style.display = 'none';
+      moonIcon.style.display = 'block';
+    }
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      localStorage.setItem('sd-wealth-theme', isLight ? 'light' : 'dark');
+      sunIcon.style.display = isLight ? 'none' : 'block';
+      moonIcon.style.display = isLight ? 'block' : 'none';
+      updateChartColors();
+    });
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function getThemePalette() {
+      const isLight = document.body.classList.contains('light');
+      return {
+        newColor: getCSSVar('--new-color') || (isLight ? '#064E3B' : '#10B981'),
+        oldColor: getCSSVar('--old-color') || (isLight ? '#0D9488' : '#06B6D4'),
+        taxColor: getCSSVar('--tax-color') || (isLight ? '#D97706' : '#F59E0B'),
+        empDedColor: getCSSVar('--emp-ded-color') || (isLight ? '#0284C7' : '#06B6D4'),
+        retiralColor: getCSSVar('--retiral-color') || (isLight ? '#7C3AED' : '#8B5CF6'),
+        exemptColor: getCSSVar('--exempt-color') || (isLight ? '#064E3B' : '#10B981'),
+        taxableColor: getCSSVar('--taxable-color') || (isLight ? '#D97706' : '#F59E0B'),
+        ruleColor: getCSSVar('--rule-color') || (isLight ? '#0D9488' : '#06B6D4'),
+        textPrimary: getCSSVar('--text-primary') || (isLight ? '#111827' : '#F9FAFB'),
+        textSecondary: getCSSVar('--text-secondary') || (isLight ? '#4B5563' : '#D1D5DB'),
+        textMuted: getCSSVar('--text-muted') || (isLight ? '#6B7280' : '#9CA3AF'),
+        grid: getCSSVar('--chart-grid') || (isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)'),
+        cardBg: isLight ? '#ffffff' : '#111827'
+      };
+    }
+
+    // ===================== FORMATTING HELPERS =====================
+    function formatIndianCompact(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return (amount / 10000000).toFixed(2) + ' Crore';
+      if (abs >= 100000) return (amount / 100000).toFixed(2) + ' Lakh';
+      if (abs >= 1000) return (amount / 1000).toFixed(1) + ' Thousand';
+      return Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatIndianShort(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '₹0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return '₹' + (amount / 10000000).toFixed(2) + ' Cr';
+      if (abs >= 100000) return '₹' + (amount / 100000).toFixed(abs >= 1000000 ? 1 : 2) + ' L';
+      if (abs >= 1000) return '₹' + (amount / 1000).toFixed(0) + ' K';
+      return '₹' + Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatCurrency(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '₹0';
+      const rounded = Math.round(num);
+      if (rounded < 0) return '−₹' + Math.abs(rounded).toLocaleString('en-IN');
+      return '₹' + rounded.toLocaleString('en-IN');
+    }
+
+    function formatDeduction(value) {
+      const rounded = Math.round(Number(value) || 0);
+      if (rounded <= 0) return '₹0';
+      return '−' + formatCurrency(rounded);
+    }
+
+    function formatPct(value, decimals = 1) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return (0).toFixed(decimals) + '%';
+      return num.toFixed(decimals) + '%';
+    }
+
+    function parseNonNegative(id, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const raw = el.value.trim();
+      if (raw === '') return 0;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.max(0, num);
+    }
+
+    function updateSliderProgress(rangeInput) {
+      const min = Number(rangeInput.min) || 0;
+      const max = Number(rangeInput.max) || 100;
+      const val = Number(rangeInput.value);
+      const clamped = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
+      const pct = max > min ? ((clamped - min) / (max - min)) * 100 : 0;
+      rangeInput.style.setProperty('--slider-progress', pct.toFixed(2) + '%');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('syncToast');
+      const text = document.getElementById('syncToastText');
+      if (!toast || !text) return;
+      text.textContent = message;
+      toast.hidden = false;
+    }
+
+    document.getElementById('syncToastClose').addEventListener('click', () => {
+      document.getElementById('syncToast').hidden = true;
+    });
+
+    // ===================== FIELD BINDINGS =====================
+    const ctcFieldConfigs = [
+      { numId: 'annualCtc', rangeId: 'annualCtcRange', valueId: 'annualCtcValue', fmt: 'compact' },
+      { numId: 'basicPct', rangeId: 'basicPctRange', valueId: 'basicPctValue', fmt: 'pct' },
+      { numId: 'hraPct', rangeId: 'hraPctRange', valueId: 'hraPctValue', fmt: 'pct' },
+      { numId: 'variableBonus', rangeId: 'variableBonusRange', valueId: 'variableBonusValue', fmt: 'compact' },
+      { numId: 'employerNpsPct', rangeId: 'employerNpsPctRange', valueId: 'employerNpsPctValue', fmt: 'pct' },
+      { numId: 'monthlyPt', rangeId: 'monthlyPtRange', valueId: 'monthlyPtValue', fmt: 'pt' },
+      { numId: 'old80COther', rangeId: 'old80COtherRange', valueId: 'old80COtherValue', fmt: 'compact', cap: STATUTORY_CAPS.ded80C },
+      { numId: 'old80D', rangeId: 'old80DRange', valueId: 'old80DValue', fmt: 'compact', cap: STATUTORY_CAPS.ded80D },
+      { numId: 'oldHraExempt', rangeId: 'oldHraExemptRange', valueId: 'oldHraExemptValue', fmt: 'compact' },
+      { numId: 'oldHomeLoan', rangeId: 'oldHomeLoanRange', valueId: 'oldHomeLoanValue', fmt: 'compact', cap: STATUTORY_CAPS.dedHomeLoan },
+      { numId: 'old80CCD1B', rangeId: 'old80CCD1BRange', valueId: 'old80CCD1BValue', fmt: 'compact', cap: STATUTORY_CAPS.ded80CCD1B }
+    ];
+
+    const hraFieldConfigs = [
+      { numId: 'hraBasicDa', rangeId: 'hraBasicDaRange', valueId: 'hraBasicDaValue', fmt: 'compact' },
+      { numId: 'hraReceived', rangeId: 'hraReceivedRange', valueId: 'hraReceivedValue', fmt: 'compact' },
+      { numId: 'hraRentPaid', rangeId: 'hraRentPaidRange', valueId: 'hraRentPaidValue', fmt: 'compact' }
+    ];
+
+    function updateFieldValueLabel(cfg, num) {
+      const labelEl = document.getElementById(cfg.valueId);
+      if (!labelEl) return;
+      const safe = Math.max(0, Number(num) || 0);
+      if (cfg.fmt === 'pct') {
+        labelEl.textContent = `${safe}%`;
+        labelEl.classList.remove('capped');
+      } else if (cfg.fmt === 'pt') {
+        labelEl.textContent = `${formatCurrency(safe)}/mo (${formatCurrency(safe * 12)}/yr)`;
+        labelEl.classList.remove('capped');
+      } else if (cfg.cap !== undefined && safe > cfg.cap) {
+        labelEl.textContent = `${formatIndianCompact(cfg.cap)} (capped from ${formatIndianCompact(safe)})`;
+        labelEl.classList.add('capped');
+      } else {
+        labelEl.textContent = formatIndianCompact(safe);
+        labelEl.classList.remove('capped');
+      }
+    }
+
+    function setFieldValue(cfg, val) {
+      const numEl = document.getElementById(cfg.numId);
+      const rangeEl = document.getElementById(cfg.rangeId);
+      if (!numEl || !rangeEl) return;
+      const safe = Math.max(0, Number(val) || 0);
+      numEl.value = String(safe);
+      const min = Number(rangeEl.min);
+      const max = Number(rangeEl.max);
+      rangeEl.value = String(Math.min(max, Math.max(min, safe)));
+      updateSliderProgress(rangeEl);
+      updateFieldValueLabel(cfg, safe);
+    }
+
+    function bindFieldPair(cfg, onChange) {
+      const numberEl = document.getElementById(cfg.numId);
+      const rangeEl = document.getElementById(cfg.rangeId);
+
+      const syncFromNumber = () => {
+        const raw = numberEl.value.trim();
+        const num = raw === '' ? 0 : Number(raw);
+        if (!Number.isFinite(num)) return;
+        const min = Number(rangeEl.min);
+        const max = Number(rangeEl.max);
+        rangeEl.value = String(Math.min(max, Math.max(min, num)));
+        updateSliderProgress(rangeEl);
+        updateFieldValueLabel(cfg, num);
+        onChange();
+      };
+
+      const syncFromRange = () => {
+        numberEl.value = rangeEl.value;
+        updateSliderProgress(rangeEl);
+        updateFieldValueLabel(cfg, Number(rangeEl.value));
+        onChange();
+      };
+
+      numberEl.addEventListener('input', syncFromNumber);
+      rangeEl.addEventListener('input', syncFromRange);
+
+      updateSliderProgress(rangeEl);
+      updateFieldValueLabel(cfg, Number(numberEl.value));
+    }
+
+    ctcFieldConfigs.forEach(cfg => bindFieldPair(cfg, calculateCtc));
+    hraFieldConfigs.forEach(cfg => bindFieldPair(cfg, calculateHra));
+
+    document.getElementById('pfMode').addEventListener('change', calculateCtc);
+    document.getElementById('includeGratuity').addEventListener('change', calculateCtc);
+
+    function setSegActive(groupId, value) {
+      const group = document.getElementById(groupId);
+      if (!group) return;
+      group.querySelectorAll('.seg-btn').forEach(btn => {
+        const active = btn.dataset.value === value;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    function bindSegmentedGroup(groupId, onSelect) {
+      const group = document.getElementById(groupId);
+      if (!group) return;
+      group.addEventListener('click', (event) => {
+        const btn = event.target.closest('.seg-btn');
+        if (!btn || !group.contains(btn)) return;
+        setSegActive(groupId, btn.dataset.value);
+        onSelect(btn.dataset.value);
+      });
+    }
+
+    function syncOldDeductionsPanelVisibility() {
+      const panel = document.getElementById('oldDeductionsPanel');
+      const btn = document.getElementById('toggleOldDedBtn');
+      const label = document.getElementById('toggleOldDedLabel');
+      const shouldShow = taxRegime === 'old' || oldDedPanelManualOpen;
+      panel.hidden = !shouldShow;
+      btn.setAttribute('aria-expanded', shouldShow ? 'true' : 'false');
+      label.textContent = shouldShow ? 'Hide Old Regime Deductions' : 'Edit Old Regime Deductions';
+    }
+
+    document.getElementById('toggleOldDedBtn').addEventListener('click', () => {
+      const panel = document.getElementById('oldDeductionsPanel');
+      if (!panel.hidden) {
+        oldDedPanelManualOpen = false;
+        panel.hidden = true;
+        document.getElementById('toggleOldDedBtn').setAttribute('aria-expanded', 'false');
+        document.getElementById('toggleOldDedLabel').textContent = 'Edit Old Regime Deductions';
+      } else {
+        oldDedPanelManualOpen = true;
+        panel.hidden = false;
+        document.getElementById('toggleOldDedBtn').setAttribute('aria-expanded', 'true');
+        document.getElementById('toggleOldDedLabel').textContent = 'Hide Old Regime Deductions';
+      }
+    });
+
+    bindSegmentedGroup('ctcCityGroup', (val) => {
+      ctcCityType = val;
+      const defaultHra = val === 'metro' ? 50 : 40;
+      const hraCfg = ctcFieldConfigs.find(c => c.numId === 'hraPct');
+      setFieldValue(hraCfg, defaultHra);
+      document.getElementById('hraCityTag').textContent = val === 'metro' ? 'Metro 50%' : 'Non-Metro 40%';
+      calculateCtc();
+    });
+
+    bindSegmentedGroup('taxRegimeGroup', (val) => {
+      taxRegime = val;
+      document.getElementById('regimeHint').textContent = val === 'new'
+        ? 'Default New Regime: ₹75,000 standard deduction, zero tax up to ₹12.75 L gross taxable salary.'
+        : 'Old Regime: ₹50,000 standard deduction + 80C (incl. EPF), 80D, HRA, Sec 24(b) & self NPS deductions.';
+      if (val === 'old') {
+        oldDedPanelManualOpen = true;
+      }
+      syncOldDeductionsPanelVisibility();
+      calculateCtc();
+    });
+
+    bindSegmentedGroup('hraCityTypeGroup', (val) => {
+      hraCityType = val;
+      calculateHra();
+    });
+
+    // ===================== TAB SWITCHING =====================
+    function switchTab(tabId) {
+      activeTab = tabId === 'hra' ? 'hra' : 'ctc';
+      const isCtc = activeTab === 'ctc';
+
+      document.getElementById('tabBtnCtc').classList.toggle('active', isCtc);
+      document.getElementById('tabBtnCtc').setAttribute('aria-selected', isCtc ? 'true' : 'false');
+      document.getElementById('tabBtnHra').classList.toggle('active', !isCtc);
+      document.getElementById('tabBtnHra').setAttribute('aria-selected', !isCtc ? 'true' : 'false');
+
+      document.getElementById('panelCtc').hidden = !isCtc;
+      document.getElementById('panelHra').hidden = isCtc;
+
+      // Redraw charts after unhiding so Chart.js measures the real container width
+      requestAnimationFrame(() => {
+        if (isCtc) {
+          if (ctcDoughnutChart) ctcDoughnutChart.resize();
+          if (regimeCompareChart) regimeCompareChart.resize();
+        } else {
+          if (hraDoughnutChart) hraDoughnutChart.resize();
+          if (hraRulesChart) hraRulesChart.resize();
+        }
+      });
+    }
+
+    document.querySelectorAll('.mode-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      btn.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          const next = btn.dataset.tab === 'ctc' ? 'hra' : 'ctc';
+          switchTab(next);
+          document.getElementById(next === 'ctc' ? 'tabBtnCtc' : 'tabBtnHra').focus();
+        }
+      });
+    });
+
+    document.getElementById('jumpToHraBtn').addEventListener('click', () => {
+      switchTab('hra');
+      document.getElementById('hraBasicDa').focus({ preventScroll: false });
+    });
+
+    document.getElementById('loadFromCtcBtn').addEventListener('click', () => {
+      if (!lastCtcResult) return;
+      const basicCfg = hraFieldConfigs.find(c => c.numId === 'hraBasicDa');
+      const hraCfg = hraFieldConfigs.find(c => c.numId === 'hraReceived');
+      setFieldValue(basicCfg, Math.round(lastCtcResult.basicAnnual));
+      setFieldValue(hraCfg, Math.round(lastCtcResult.hraAnnual));
+      hraCityType = ctcCityType;
+      setSegActive('hraCityTypeGroup', hraCityType);
+      calculateHra();
+      showToast(`Loaded Basic (${formatCurrency(lastCtcResult.basicAnnual)}) & HRA (${formatCurrency(lastCtcResult.hraAnnual)}) from CTC Calculator.`);
+    });
+
+    document.getElementById('applyHraBtn').addEventListener('click', () => {
+      if (!lastHraResult) calculateHra();
+      const exemptRounded = Math.round(lastHraResult.exemptHRA);
+      const oldHraCfg = ctcFieldConfigs.find(c => c.numId === 'oldHraExempt');
+      setFieldValue(oldHraCfg, exemptRounded);
+      taxRegime = 'old';
+      setSegActive('taxRegimeGroup', 'old');
+      oldDedPanelManualOpen = true;
+      document.getElementById('regimeHint').textContent =
+        'Old Regime: ₹50,000 standard deduction + 80C (incl. EPF), 80D, HRA, Sec 24(b) & self NPS deductions.';
+      syncOldDeductionsPanelVisibility();
+      calculateCtc();
+      switchTab('ctc');
+      showToast(`Applied ${formatCurrency(exemptRounded)}/yr HRA exemption to Old Regime deductions and switched to CTC to In-Hand.`);
+    });
+
+    // Presets
+    document.querySelectorAll('.preset-chip[data-ctc]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const ctcVal = Number(chip.dataset.ctc);
+        const pfMode = chip.dataset.pf || 'capped';
+        const grat = chip.dataset.gratuity === '1';
+        setFieldValue(ctcFieldConfigs.find(c => c.numId === 'annualCtc'), ctcVal);
+        setFieldValue(ctcFieldConfigs.find(c => c.numId === 'variableBonus'), 0);
+        document.getElementById('pfMode').value = pfMode;
+        document.getElementById('includeGratuity').checked = grat;
+        calculateCtc();
+      });
+    });
+
+    document.querySelectorAll('.hra-preset').forEach(chip => {
+      chip.addEventListener('click', () => {
+        setFieldValue(hraFieldConfigs.find(c => c.numId === 'hraBasicDa'), Number(chip.dataset.basic));
+        setFieldValue(hraFieldConfigs.find(c => c.numId === 'hraReceived'), Number(chip.dataset.hra));
+        setFieldValue(hraFieldConfigs.find(c => c.numId === 'hraRentPaid'), Number(chip.dataset.rent));
+        hraCityType = chip.dataset.city;
+        setSegActive('hraCityTypeGroup', hraCityType);
+        calculateHra();
+      });
+    });
+
+    // ===================== RENDERERS: CTC TAB =====================
+    function renderCtcHints(res) {
+      document.getElementById('basicComputedHint').textContent =
+        `Basic: ${formatCurrency(res.basicAnnual)}/yr (${formatCurrency(res.basicAnnual / 12)}/mo)`;
+
+      const hraHint = document.getElementById('hraComputedHint');
+      if (res.hraClamped) {
+        hraHint.textContent = `Capped at ${formatCurrency(res.hraAnnual)}/yr so Basic + HRA ≤ Fixed Cash.`;
+        hraHint.classList.add('warn');
+      } else {
+        hraHint.textContent = `HRA: ${formatCurrency(res.hraAnnual)}/yr (${formatCurrency(res.hraAnnual / 12)}/mo)`;
+        hraHint.classList.remove('warn');
+      }
+
+      document.getElementById('pfComputedHint').textContent =
+        res.pfMode === 'none'
+          ? 'Employer & Employee PF both ₹0.'
+          : `Employer & Employee PF: ${formatCurrency(res.employerPF)}/yr (${formatCurrency(res.employerPF / 12)}/mo each).`;
+
+      const npsHint = document.getElementById('npsComputedHint');
+      if (res.excessEmployerRetiral >= 0.5) {
+        npsHint.textContent = `PF + NPS exceeds ₹7.5L cap by ${formatCurrency(res.excessEmployerRetiral)}/yr (excess is taxable).`;
+        npsHint.classList.add('warn');
+      } else if (res.employerNPS > 0) {
+        npsHint.textContent = `${formatCurrency(res.employerNPS)}/yr · Deductible: ${formatCurrency(res.empNpsDedNew)} (New) / ${formatCurrency(res.empNpsDedOld)} (Old, 10% cap).`;
+        npsHint.classList.remove('warn');
+      } else {
+        npsHint.textContent = 'Sec 124 / 80CCD(2): cap 14% New · 10% private Old (₹7.5L combined cap w/ PF).';
+        npsHint.classList.remove('warn');
+      }
+
+      document.getElementById('ptComputedHint').textContent =
+        `${formatCurrency(res.annualPt)}/yr deducted from salary (typical KA/MH approx.).`;
+
+      document.getElementById('gratuityComputedHint').textContent = res.includeGratuity
+        ? `${formatCurrency(res.employerGratuity)}/yr (${formatCurrency(res.employerGratuity / 12)}/mo)`
+        : 'Excluded from CTC (₹0/yr)';
+
+      const raw80CSum = res.employeePF + parseNonNegative('old80COther', 0);
+      const effHint = document.getElementById('old80CEffectiveHint');
+      if (raw80CSum > STATUTORY_CAPS.ded80C) {
+        effHint.textContent = `EPF ${formatCurrency(res.employeePF)} auto-added → Capped at ₹1,50,000 (total ${formatCurrency(raw80CSum)}).`;
+        effHint.classList.add('warn');
+      } else {
+        effHint.textContent = `EPF ${formatCurrency(res.employeePF)} auto-added → Effective: ${formatCurrency(res.effective80C)} / ₹1,50,000 cap.`;
+        effHint.classList.remove('warn');
+      }
+    }
+
+    function renderCtcStatus(res) {
+      const el = document.getElementById('ctcStatusMessage');
+      el.className = 'status';
+      const regimeName = res.activeRegime === 'old' ? 'Old Regime' : 'New Regime';
+      const primary = `<strong>Monthly In-Hand (Fixed): ${formatCurrency(res.monthlyInHandFixed)}/month</strong> under <strong>${regimeName}</strong> (Annual Take-Home: <strong>${formatCurrency(res.annualTakeHomeTotal)}</strong>).`;
+      const notes = [];
+
+      if (res.bestRegime === 'new') {
+        const diffLabel = res.activeRegime === 'new'
+          ? `You're on the better regime — New Regime saves <strong>${formatCurrency(res.regimeSavingsAnnual)}/yr</strong> (${formatCurrency(res.regimeSavingsMonthly)}/mo) vs. Old.`
+          : `Switching to <strong>New Regime</strong> saves <strong>${formatCurrency(res.regimeSavingsAnnual)}/yr</strong> (${formatCurrency(res.regimeSavingsMonthly)}/mo) more take-home.`;
+        notes.push(diffLabel);
+      } else if (res.bestRegime === 'old') {
+        const diffLabel = res.activeRegime === 'old'
+          ? `You're on the better regime — Old Regime saves <strong>${formatCurrency(res.regimeSavingsAnnual)}/yr</strong> (${formatCurrency(res.regimeSavingsMonthly)}/mo) vs. New.`
+          : `Switching to <strong>Old Regime</strong> saves <strong>${formatCurrency(res.regimeSavingsAnnual)}/yr</strong> (${formatCurrency(res.regimeSavingsMonthly)}/mo) more take-home.`;
+        notes.push(diffLabel);
+      } else {
+        notes.push(`Both regimes give virtually identical tax (${formatCurrency(res.newTaxRes.totalTax)}/yr) at your current deductions.`);
+      }
+
+      if (res.oldHraExempt <= 0) {
+        notes.push(`Paying rent? HRA exemption is eligible under the <strong>Old Tax Regime only</strong> — use the <strong>HRA Exemption</strong> tab to compute and apply it.`);
+      } else if (res.activeRegime === 'new') {
+        notes.push(`Note: Your saved HRA exemption (${formatCurrency(res.oldHraExempt)}/yr) is applied only in the Old Regime comparison.`);
+      }
+
+      if (res.activeTaxRes.totalTax === 0 && res.grossTaxableAnnual > 0) {
+        notes.push(`Sec 156 (old 87A) rebate reduced your annual income tax to <strong>₹0</strong>!`);
+      }
+      if (res.excessEmployerRetiral >= 0.5) {
+        el.classList.add('status-warn');
+        notes.push(`<span class="warn">Warning: Combined Employer PF + NPS (${formatCurrency(res.employerRetiralCombined)}) exceeds the ₹7.5L Sec 17(2)(vii) cap; ${formatCurrency(res.excessEmployerRetiral)} is added to taxable income.</span>`);
+      }
+
+      el.innerHTML = primary + notes.map(n => `<div class="status-note">• ${n}</div>`).join('');
+    }
+
+    function renderCtcKPIs(res) {
+      const regimeName = res.activeRegime === 'old' ? 'Old Regime' : 'New Regime';
+      document.getElementById('kpiMonthlyInHand').textContent = formatCurrency(res.monthlyInHandFixed);
+      document.getElementById('kpiMonthlyInHandSub').textContent = `${regimeName} · After PF, PT & TDS`;
+
+      document.getElementById('kpiAnnualTakeHome').textContent = formatCurrency(res.annualTakeHomeTotal);
+      const takeHomePct = res.ctc > 0 ? (res.annualTakeHomeTotal / res.ctc) * 100 : 0;
+      document.getElementById('kpiAnnualTakeHomeSub').textContent = `${formatPct(takeHomePct)} of CTC${res.variableBonus > 0 ? ' (incl. bonus)' : ''}`;
+
+      document.getElementById('kpiAnnualTax').textContent = formatCurrency(res.activeTaxRes.totalTax);
+      document.getElementById('kpiAnnualTaxSub').textContent = `TDS ${formatCurrency(res.monthlyTds)}/mo · Eff. ${formatPct(res.activeTaxRes.effectiveRate, 2)}`;
+
+      const empPfPtTotal = res.employeePF + res.annualPt;
+      document.getElementById('kpiEmpPfPt').textContent = formatCurrency(empPfPtTotal);
+      document.getElementById('kpiEmpPfPtSub').textContent = `PF ${formatIndianShort(res.employeePF)} + PT ${formatCurrency(res.annualPt)}/yr`;
+
+      document.getElementById('kpiEmployerRetirals').textContent = formatCurrency(res.totalEmployerRetirals);
+      document.getElementById('kpiEmployerRetiralsSub').textContent = `PF ${formatIndianShort(res.employerPF)} · Grat. ${formatIndianShort(res.employerGratuity)}${res.employerNPS > 0 ? ` · NPS ${formatIndianShort(res.employerNPS)}` : ''}`;
+
+      const advEl = document.getElementById('kpiRegimeAdvantage');
+      const advSub = document.getElementById('kpiRegimeAdvantageSub');
+      if (res.bestRegime === 'new') {
+        advEl.textContent = `+${formatCurrency(res.regimeSavingsAnnual)}`;
+        advEl.className = 'result-value value-new';
+        advSub.textContent = `New saves ${formatCurrency(res.regimeSavingsMonthly)}/mo vs Old`;
+      } else if (res.bestRegime === 'old') {
+        advEl.textContent = `+${formatCurrency(res.regimeSavingsAnnual)}`;
+        advEl.className = 'result-value value-old';
+        advSub.textContent = `Old saves ${formatCurrency(res.regimeSavingsMonthly)}/mo vs New`;
+      } else {
+        advEl.textContent = 'Tie (₹0)';
+        advEl.className = 'result-value value-neutral';
+        advSub.textContent = 'Equal tax in both regimes';
+      }
+    }
+
+    function renderCtcTable(res) {
+      const pctOfCtc = (v) => res.ctc > 0 ? formatPct((v / res.ctc) * 100) : '0.0%';
+      const regimeLabel = res.activeRegime === 'old' ? 'Old Regime' : 'New Regime';
+      const empDeductionsTotal = res.employeePF + res.annualPt + res.activeTaxRes.totalTax;
+
+      const makeRow = (label, annual, opts = {}) => {
+        const monthly = annual / 12;
+        const trCls = opts.rowCls ? ` class="${opts.rowCls}"` : '';
+        const valCls = opts.valCls ? ` class="${opts.valCls}"` : '';
+        const formatter = opts.deduction ? formatDeduction : formatCurrency;
+        return `<tr${trCls}><td>${label}</td><td${valCls}>${formatter(monthly)}</td><td${valCls}>${formatter(annual)}</td><td>${opts.hidePct ? '—' : pctOfCtc(Math.abs(annual))}</td></tr>`;
+      };
+
+      const rows = [
+        `<tr class="row-group-head"><td colspan="4">A. Fixed Cash Salary (Gross)</td></tr>`,
+        makeRow('Basic Salary', res.basicAnnual),
+        makeRow('House Rent Allowance (HRA)', res.hraAnnual),
+        makeRow('Special / Balance Allowance', res.specialAllowanceAnnual),
+        makeRow('Total Fixed Cash (Gross)', res.fixedCashAnnual, { rowCls: 'row-subtotal' }),
+        `<tr class="row-group-head"><td colspan="4">B. Variable Pay &amp; Employer Retirals</td></tr>`,
+        makeRow('Performance Variable / Annual Bonus', res.variableBonus),
+        makeRow('Employer Provident Fund (EPF)', res.employerPF),
+        ...(res.employerNPS > 0 ? [makeRow('Employer NPS (Sec 124 / 80CCD(2))', res.employerNPS)] : []),
+        makeRow('Gratuity Provision (4.81% of Basic)', res.employerGratuity),
+        makeRow('Total Annual CTC', res.ctc, { rowCls: 'row-total' }),
+        `<tr class="row-group-head"><td colspan="4">C. Employee Deductions &amp; Income Tax (${regimeLabel})</td></tr>`,
+        makeRow('Employee Provident Fund (EPF)', res.employeePF, { deduction: true, valCls: 'cell-deduction' }),
+        makeRow('Professional Tax (PT)', res.annualPt, { deduction: true, valCls: 'cell-deduction' }),
+        makeRow(`Income Tax + 4% Cess (${regimeLabel})`, res.activeTaxRes.totalTax, { deduction: true, valCls: 'cell-deduction' }),
+        makeRow('Total Employee Deductions', empDeductionsTotal, { deduction: true, rowCls: 'row-subtotal', valCls: 'cell-deduction' }),
+        `<tr class="row-group-head"><td colspan="4">D. Net Take-Home Summary</td></tr>`,
+        `<tr class="row-total"><td>Fixed Monthly In-Hand (excl. Variable Bonus)</td><td class="cell-winner">${formatCurrency(res.monthlyInHandFixed)}</td><td class="cell-winner">${formatCurrency(res.monthlyInHandFixed * 12)}</td><td>${pctOfCtc(res.monthlyInHandFixed * 12)}</td></tr>`,
+        makeRow('Total Annual Take-Home (incl. Bonus after Tax)', res.annualTakeHomeTotal, { rowCls: 'row-subtotal', valCls: 'cell-exempt' })
+      ];
+
+      document.getElementById('ctcBreakdownTableWrap').innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Monthly</th>
+              <th>Annual</th>
+              <th>% of CTC</th>
+            </tr>
+          </thead>
+          <tbody>${rows.join('')}</tbody>
+        </table>
+      `;
+    }
+
+    function renderCtcCharts(res) {
+      const palette = getThemePalette();
+
+      // Chart 1: CTC Doughnut
+      const takeHomeVal = Math.max(0, Math.round(res.annualTakeHomeTotal));
+      const taxVal = Math.max(0, Math.round(res.activeTaxRes.totalTax));
+      const empDedVal = Math.max(0, Math.round(res.employeePF + res.annualPt));
+      const retiralVal = Math.max(0, Math.round(res.totalEmployerRetirals));
+
+      document.getElementById('ctcDoughnutSub').textContent =
+        `Total CTC: ${formatCurrency(res.ctc)} (${res.activeRegime === 'old' ? 'Old Regime' : 'New Regime'})`;
+
+      if (ctcDoughnutChart) ctcDoughnutChart.destroy();
+      ctcDoughnutChart = new Chart(document.getElementById('ctcDoughnutChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Take-Home Pay', 'Income Tax (incl. cess)', 'Employee PF + PT', 'Employer Retirals'],
+          datasets: [{
+            data: [takeHomeVal, taxVal, empDedVal, retiralVal],
+            backgroundColor: [palette.newColor, palette.taxColor, palette.empDedColor, palette.retiralColor],
+            borderColor: palette.cardBg,
+            borderWidth: 2,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 12,
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                  const pct = total > 0 ? ((ctx.raw / total) * 100).toFixed(1) : '0.0';
+                  return `${ctx.label}: ${formatCurrency(ctx.raw)} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // Chart 2: Old vs New Take-Home vs Tax Grouped Bar
+      if (regimeCompareChart) regimeCompareChart.destroy();
+      regimeCompareChart = new Chart(document.getElementById('regimeCompareChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['New Regime (Default)', 'Old Regime'],
+          datasets: [
+            {
+              label: 'Annual Take-Home',
+              data: [Math.round(res.newAnnualTakeHome), Math.round(res.oldAnnualTakeHome)],
+              backgroundColor: [palette.newColor, palette.oldColor],
+              borderRadius: { topLeft: 4, topRight: 4 },
+              maxBarThickness: 64
+            },
+            {
+              label: 'Annual Income Tax',
+              data: [Math.round(res.newTaxRes.totalTax), Math.round(res.oldTaxRes.totalTax)],
+              backgroundColor: palette.taxColor,
+              borderRadius: { topLeft: 4, topRight: 4 },
+              maxBarThickness: 64
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 12,
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${formatCurrency(ctx.raw)} (${formatCurrency(ctx.raw / 12)}/mo)`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: palette.textSecondary,
+                font: { family: 'Work Sans', size: 12, weight: '500' }
+              },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    // ===================== RENDERERS: HRA TAB =====================
+    function renderHraStatus(res) {
+      const panHint = document.getElementById('hraPanHint');
+      if (res.needsLandlordPan) {
+        panHint.textContent = 'Annual rent exceeds ₹1,00,000 — landlord PAN is mandatory for claiming HRA.';
+        panHint.classList.add('warn');
+      } else {
+        panHint.textContent = 'Landlord PAN is mandatory if annual rent exceeds ₹1,00,000.';
+        panHint.classList.remove('warn');
+      }
+
+      const el = document.getElementById('hraStatusMessage');
+      el.className = 'status';
+      const limitLabel = res.limitingRules.join(' & ');
+      let primary = '';
+      if (res.exemptHRA <= 0) {
+        el.classList.add('status-warn');
+        primary = `<strong>Eligible HRA Exemption: ₹0/year.</strong> ${res.rentPaid <= res.tenPctBasic ? `Annual rent (${formatCurrency(res.rentPaid)}) does not exceed 10% of Basic + DA (${formatCurrency(res.tenPctBasic)}).` : 'Actual HRA received is ₹0.'}`;
+      } else {
+        primary = `<strong>Eligible HRA Exemption: ${formatCurrency(res.exemptHRA)}/year</strong> (${formatCurrency(res.exemptHRA / 12)}/month) · Taxable HRA: <strong>${formatCurrency(res.taxableHRA)}/year</strong>.`;
+      }
+
+      const notes = [
+        `Limiting rule: <strong>${limitLabel}</strong>.`,
+        `<strong>Old Tax Regime only.</strong> Not deductible under the default New Tax Regime.`,
+        res.needsLandlordPan
+          ? `<span class="warn">Landlord PAN is mandatory since annual rent (${formatCurrency(res.rentPaid)}) exceeds ₹1,00,000.</span>`
+          : `Annual rent is ≤ ₹1,00,000 (landlord PAN not mandatory).`
+      ];
+
+      el.innerHTML = primary + notes.map(n => `<div class="status-note">• ${n}</div>`).join('');
+    }
+
+    function renderHraKPIs(res) {
+      document.getElementById('kpiHraExempt').textContent = formatCurrency(res.exemptHRA);
+      document.getElementById('kpiHraExemptSub').textContent = `${formatCurrency(res.exemptHRA / 12)} / month`;
+
+      document.getElementById('kpiHraTaxable').textContent = formatCurrency(res.taxableHRA);
+      document.getElementById('kpiHraTaxableSub').textContent = `${formatCurrency(res.taxableHRA / 12)} / month`;
+
+      const shortLimiter = res.limitingRules.length === 1
+        ? res.limitingRules[0].split(' (')[0]
+        : `${res.limitingRules.length}-way Tie`;
+      document.getElementById('kpiHraLimiter').textContent = shortLimiter;
+      document.getElementById('kpiHraLimiterSub').textContent = res.limitingRules.join(' · ');
+
+      document.getElementById('kpiHraSave30').textContent = formatCurrency(res.taxSaved30);
+      document.getElementById('kpiHraSave30Sub').textContent = `Incl. 4% cess: ${formatCurrency(res.taxSaved30WithCess)}`;
+
+      document.getElementById('kpiHraSave20').textContent = formatCurrency(res.taxSaved20);
+      document.getElementById('kpiHraSave20Sub').textContent = `Incl. 4% cess: ${formatCurrency(res.taxSaved20WithCess)}`;
+
+      document.getElementById('kpiHraThreshold').textContent = formatCurrency(res.tenPctBasic);
+      document.getElementById('kpiHraThresholdSub').textContent = `${formatCurrency(res.tenPctBasic / 12)} / mo (10% of Basic+DA)`;
+    }
+
+    function renderHraTable(res) {
+      const eps = 0.5;
+      const pctBasic = (v) => res.basicPlusDA > 0 ? formatPct((v / res.basicPlusDA) * 100) : '0.0%';
+      const isLim = (v) => Math.abs(v - res.exemptHRA) <= eps;
+
+      const rows = [
+        { name: 'Rule 1: Actual HRA Received', val: res.rule1 },
+        { name: 'Rule 2: Rent Paid − 10% of Basic + DA', val: res.rule2 },
+        { name: `Rule 3: ${res.isMetro ? '50% (Metro)' : '40% (Non-Metro)'} of Basic + DA`, val: res.rule3 }
+      ];
+
+      let bodyHtml = rows.map(r => {
+        const lim = isLim(r.val);
+        return `
+          <tr>
+            <td>${r.name}</td>
+            <td${lim ? ' class="cell-exempt"' : ''}>${formatCurrency(r.val / 12)}</td>
+            <td${lim ? ' class="cell-exempt"' : ''}>${formatCurrency(r.val)}</td>
+            <td>${pctBasic(r.val)}</td>
+            <td>${lim ? '<span class="limit-badge">Limiting</span>' : 'Above min'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      bodyHtml += `
+        <tr class="row-total">
+          <td>Eligible HRA Exemption (Min of 3 Rules)</td>
+          <td class="cell-winner">${formatCurrency(res.exemptHRA / 12)}</td>
+          <td class="cell-winner">${formatCurrency(res.exemptHRA)}</td>
+          <td>${pctBasic(res.exemptHRA)}</td>
+          <td><span class="win-badge">Exempt</span></td>
+        </tr>
+        <tr class="row-subtotal">
+          <td>Taxable HRA (Actual HRA − Exempt)</td>
+          <td class="cell-deduction">${formatCurrency(res.taxableHRA / 12)}</td>
+          <td class="cell-deduction">${formatCurrency(res.taxableHRA)}</td>
+          <td>${pctBasic(res.taxableHRA)}</td>
+          <td>Added to Income</td>
+        </tr>
+      `;
+
+      document.getElementById('hraRulesTableWrap').innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Statutory Rule</th>
+              <th>Monthly</th>
+              <th>Annual</th>
+              <th>% of Basic+DA</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function renderHraCharts(res) {
+      const palette = getThemePalette();
+
+      if (hraDoughnutChart) hraDoughnutChart.destroy();
+      hraDoughnutChart = new Chart(document.getElementById('hraDoughnutChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Exempt HRA (Tax-Free)', 'Taxable HRA'],
+          datasets: [{
+            data: [Math.round(res.exemptHRA), Math.round(res.taxableHRA)],
+            backgroundColor: [palette.exemptColor, palette.taxableColor],
+            borderColor: palette.cardBg,
+            borderWidth: 2,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 12,
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                  const pct = total > 0 ? ((ctx.raw / total) * 100).toFixed(1) : '0.0';
+                  return `${ctx.label}: ${formatCurrency(ctx.raw)}/yr (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      if (hraRulesChart) hraRulesChart.destroy();
+      hraRulesChart = new Chart(document.getElementById('hraRulesChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: [
+            'Actual HRA',
+            'Rent − 10% Basic',
+            res.isMetro ? '50% Metro Cap' : '40% Non-Metro',
+            'Exempt HRA'
+          ],
+          datasets: [{
+            label: 'Annual Amount (₹)',
+            data: [
+              Math.round(res.rule1),
+              Math.round(res.rule2),
+              Math.round(res.rule3),
+              Math.round(res.exemptHRA)
+            ],
+            backgroundColor: [
+              palette.ruleColor,
+              palette.ruleColor,
+              palette.ruleColor,
+              palette.exemptColor
+            ],
+            borderRadius: { topLeft: 4, topRight: 4 },
+            maxBarThickness: 56
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${formatCurrency(ctx.raw)}/yr (${formatCurrency(ctx.raw / 12)}/mo)`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: palette.textSecondary,
+                font: { family: 'Work Sans', size: 11.5, weight: '500' }
+              },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    // ===================== THEME CHART UPDATE =====================
+    function updateChartColors() {
+      const palette = getThemePalette();
+
+      if (ctcDoughnutChart) {
+        ctcDoughnutChart.data.datasets[0].backgroundColor = [
+          palette.newColor, palette.taxColor, palette.empDedColor, palette.retiralColor
+        ];
+        ctcDoughnutChart.data.datasets[0].borderColor = palette.cardBg;
+        ctcDoughnutChart.options.plugins.legend.labels.color = palette.textSecondary;
+        ctcDoughnutChart.update();
+      }
+
+      if (regimeCompareChart) {
+        regimeCompareChart.data.datasets[0].backgroundColor = [palette.newColor, palette.oldColor];
+        regimeCompareChart.data.datasets[1].backgroundColor = palette.taxColor;
+        regimeCompareChart.options.plugins.legend.labels.color = palette.textSecondary;
+        regimeCompareChart.options.scales.x.ticks.color = palette.textSecondary;
+        regimeCompareChart.options.scales.y.ticks.color = palette.textMuted;
+        regimeCompareChart.options.scales.y.grid.color = palette.grid;
+        regimeCompareChart.update();
+      }
+
+      if (hraDoughnutChart) {
+        hraDoughnutChart.data.datasets[0].backgroundColor = [palette.exemptColor, palette.taxableColor];
+        hraDoughnutChart.data.datasets[0].borderColor = palette.cardBg;
+        hraDoughnutChart.options.plugins.legend.labels.color = palette.textSecondary;
+        hraDoughnutChart.update();
+      }
+
+      if (hraRulesChart) {
+        hraRulesChart.data.datasets[0].backgroundColor = [
+          palette.ruleColor, palette.ruleColor, palette.ruleColor, palette.exemptColor
+        ];
+        hraRulesChart.options.scales.x.ticks.color = palette.textSecondary;
+        hraRulesChart.options.scales.y.ticks.color = palette.textMuted;
+        hraRulesChart.options.scales.y.grid.color = palette.grid;
+        hraRulesChart.update();
+      }
+    }
+
+    // ===================== CALCULATE & RESET =====================
+    function calculateCtc() {
+      const input = {
+        annualCtc: parseNonNegative('annualCtc', CTC_DEFAULTS.annualCtc),
+        basicPct: Math.min(70, Math.max(25, parseNonNegative('basicPct', CTC_DEFAULTS.basicPct))),
+        hraPct: Math.min(60, Math.max(0, parseNonNegative('hraPct', CTC_DEFAULTS.hraPct))),
+        variableBonus: parseNonNegative('variableBonus', CTC_DEFAULTS.variableBonus),
+        pfMode: document.getElementById('pfMode').value,
+        includeGratuity: document.getElementById('includeGratuity').checked,
+        employerNpsPct: Math.min(14, Math.max(0, parseNonNegative('employerNpsPct', CTC_DEFAULTS.employerNpsPct))),
+        monthlyPt: Math.min(250, Math.max(0, parseNonNegative('monthlyPt', CTC_DEFAULTS.monthlyPt))),
+        taxRegime,
+        old80COther: parseNonNegative('old80COther', CTC_DEFAULTS.old80COther),
+        old80D: parseNonNegative('old80D', CTC_DEFAULTS.old80D),
+        oldHraExempt: parseNonNegative('oldHraExempt', CTC_DEFAULTS.oldHraExempt),
+        oldHomeLoan: parseNonNegative('oldHomeLoan', CTC_DEFAULTS.oldHomeLoan),
+        old80CCD1B: parseNonNegative('old80CCD1B', CTC_DEFAULTS.old80CCD1B)
+      };
+
+      const res = computeCtcBreakdown(input);
+      lastCtcResult = res;
+
+      renderCtcHints(res);
+      renderCtcStatus(res);
+      renderCtcKPIs(res);
+      renderCtcTable(res);
+      renderCtcCharts(res);
+    }
+
+    function calculateHra() {
+      const input = {
+        basicPlusDA: parseNonNegative('hraBasicDa', HRA_DEFAULTS.hraBasicDa),
+        actualHRA: parseNonNegative('hraReceived', HRA_DEFAULTS.hraReceived),
+        rentPaid: parseNonNegative('hraRentPaid', HRA_DEFAULTS.hraRentPaid),
+        cityType: hraCityType
+      };
+
+      const res = computeHraExemption(input);
+      lastHraResult = res;
+
+      renderHraStatus(res);
+      renderHraKPIs(res);
+      renderHraTable(res);
+      renderHraCharts(res);
+    }
+
+    function resetCtcDefaults() {
+      ctcCityType = CTC_DEFAULTS.cityType;
+      taxRegime = CTC_DEFAULTS.taxRegime;
+      oldDedPanelManualOpen = false;
+      setSegActive('ctcCityGroup', ctcCityType);
+      setSegActive('taxRegimeGroup', taxRegime);
+      document.getElementById('hraCityTag').textContent = 'Metro 50%';
+      document.getElementById('pfMode').value = CTC_DEFAULTS.pfMode;
+      document.getElementById('includeGratuity').checked = CTC_DEFAULTS.includeGratuity;
+      document.getElementById('regimeHint').textContent =
+        'Default New Regime: ₹75,000 standard deduction, zero tax up to ₹12.75 L gross taxable salary.';
+      ctcFieldConfigs.forEach(cfg => setFieldValue(cfg, CTC_DEFAULTS[cfg.numId]));
+      syncOldDeductionsPanelVisibility();
+      calculateCtc();
+    }
+
+    function resetHraDefaults() {
+      hraCityType = HRA_DEFAULTS.cityType;
+      setSegActive('hraCityTypeGroup', hraCityType);
+      hraFieldConfigs.forEach(cfg => setFieldValue(cfg, HRA_DEFAULTS[cfg.numId]));
+      calculateHra();
+    }
+
+    document.getElementById('ctcCalculateBtn').addEventListener('click', calculateCtc);
+    document.getElementById('ctcResetBtn').addEventListener('click', resetCtcDefaults);
+    document.getElementById('hraResetBtn').addEventListener('click', resetHraDefaults);
+
+    syncOldDeductionsPanelVisibility();
+    calculateCtc();
+    calculateHra();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (ctcDoughnutChart) ctcDoughnutChart.update('none');
+        if (regimeCompareChart) regimeCompareChart.update('none');
+        if (hraDoughnutChart) hraDoughnutChart.update('none');
+        if (hraRulesChart) hraRulesChart.update('none');
+      });
+    }
+  </script>
+</body>
+</html>

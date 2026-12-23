@@ -120,6 +120,16 @@ const sharedCalculators = [
     icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" /><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" /></svg>`
   },
   {
+    id: 'epfvpf',
+    label: 'EPF & Gratuity',
+    title: 'EPF, VPF & Gratuity',
+    category: 'retirement',
+    href: 'epf-vpf-calculator/',
+    description: 'Project EPF/VPF corpus with EPS split at 8.25% p.a., ₹2.5L tax threshold, and statutory Gratuity payout with ₹20L exemption.',
+    keywords: ['epf', 'vpf', 'pf', 'eps', 'provident fund', 'gratuity', '8.25', 'employee provident fund', 'retirement'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7h-4V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM10 5h4v2h-4V5z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2 13h20" /></svg>`
+  },
+  {
     id: 'retirementbucket',
     label: '3-Bucket Retirement',
     title: '3-Bucket Retirement',
@@ -148,6 +158,16 @@ const sharedCalculators = [
     description: 'Model 15-year PPF maturity and 5-year extensions at 7.1% p.a. using India’s monthly lowest-balance rule.',
     keywords: ['ppf', 'public provident fund', 'eee', '7.1', '80c', 'tax free', 'fixed income', 'small savings', 'extension'],
     icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>`
+  },
+  {
+    id: 'fdrd',
+    label: 'FD & RD',
+    title: 'FD & RD Calculator',
+    category: 'fixed-income',
+    href: 'fd-rd-calculator/',
+    description: 'Calculate cumulative or payout FD and quarterly-compounded RD maturity with senior citizen rates and FY 2026–27 TDS alerts.',
+    keywords: ['fd', 'rd', 'fixed deposit', 'recurring deposit', 'bank deposit', 'senior citizen', 'tds', 'post tax', 'form 121', 'quarterly compounding'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M4 10l8-6 8 6M5 10v8m4-8v8m6-8v8m4-8v8M3 18h18M2 21h20" /></svg>`
   },
   {
     id: 'emi',
@@ -199,6 +219,26 @@ const sharedCalculators = [
     description: 'Compare Old vs. New Tax Regime side by side for FY 2026–27 with slabs, Sec 156/87A rebate, marginal relief, and surcharge.',
     keywords: ['income tax', 'old regime', 'new regime', 'fy 2026-27', 'tax year 2026-27', '87a', '156', 'slabs', '80c', 'surcharge', 'cess', 'salary'],
     icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" /></svg>`
+  },
+  {
+    id: 'capitalgains',
+    label: 'Capital Gains Tax',
+    title: 'Capital Gains Tax (FY 2026–27)',
+    category: 'tax',
+    href: 'capital-gains-calculator/',
+    description: 'Compute STCG & LTCG for equity, debt funds, gold, crypto, and property with FY 2026–27 CII (384) indexation comparison.',
+    keywords: ['capital gains', 'ltcg', 'stcg', 'cii', 'indexation', '384', 'equity tax', 'property tax', 'crypto tax', 'gold tax', 'debt fund'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17M8 20h8M4 7h16M6 7l-3 6h6L6 7zm12 0l-3 6h6l-3-6z" /></svg>`
+  },
+  {
+    id: 'salaryhra',
+    label: 'CTC & HRA',
+    title: 'CTC to In-Hand & HRA',
+    category: 'tax',
+    href: 'salary-hra-calculator/',
+    description: 'Break down annual CTC into monthly take-home pay (FY 2026–27 Old vs. New Regime) and calculate metro/non-metro HRA exemption.',
+    keywords: ['ctc', 'in hand', 'take home', 'salary', 'hra', 'house rent allowance', 'metro', 'tds', 'payslip', 'pf'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-5zm0 0h-4a2 2 0 000 4h4m-4-2h.01" /></svg>`
   }
 ];
 

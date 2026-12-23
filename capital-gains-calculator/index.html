@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Capital Gains Tax Calculator (FY 2026–27) · SD Wealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin></script>
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --bg-input: rgba(255, 255, 255, 0.05);
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --text-primary: #F9FAFB;
+      --text-secondary: #D1D5DB;
+      --text-muted: #9CA3AF;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-light: rgba(255, 255, 255, 0.06);
+      --accent: #10B981;
+      --accent-dark: #047857;
+      --accent-glow: rgba(16, 185, 129, 0.3);
+      --accent-secondary: #06D6A0;
+      --neutral: #9CA3AF;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --body-gradient: radial-gradient(ellipse at 20% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+      --new-color: #10B981;
+      --old-color: #06B6D4;
+      --surcharge-color: #F59E0B;
+      --cess-color: #9CA3AF;
+      --cost-color: #3B82F6;
+      --tax-color: #F43F5E;
+      --winner-bg: rgba(16, 185, 129, 0.14);
+      --winner-border: rgba(16, 185, 129, 0.45);
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #FCD34D;
+      --loss-bg: rgba(244, 63, 94, 0.12);
+      --loss-border: rgba(244, 63, 94, 0.45);
+      --loss-text: #FDA4AF;
+    }
+
+    body.light {
+      --bg-primary: #ffffff;
+      --bg-secondary: #F9FAFB;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-input: rgba(0, 0, 0, 0.04);
+      --bg-hover: rgba(17, 24, 39, 0.04);
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --border: rgba(17, 24, 39, 0.1);
+      --border-light: rgba(17, 24, 39, 0.06);
+      --accent: #064E3B;
+      --accent-dark: #047857;
+      --accent-glow: rgba(6, 78, 59, 0.15);
+      --accent-secondary: #10B981;
+      --chart-grid: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --body-gradient: none;
+      --new-color: #064E3B;
+      --old-color: #0D9488;
+      --surcharge-color: #D97706;
+      --cess-color: #6B7280;
+      --cost-color: #1D4ED8;
+      --tax-color: #BE123C;
+      --winner-bg: rgba(6, 78, 59, 0.09);
+      --winner-border: rgba(6, 78, 59, 0.35);
+      --warn-bg: rgba(217, 119, 6, 0.09);
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400E;
+      --loss-bg: rgba(190, 18, 60, 0.08);
+      --loss-border: rgba(190, 18, 60, 0.35);
+      --loss-text: #9F1239;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      background-image: var(--body-gradient);
+      color: var(--text-primary);
+      font-family: 'Work Sans', sans-serif;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .logo-link { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; flex: 1 1 auto; min-width: 0; }
+    .icon-square { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--accent); border-radius: 12px; color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 15px var(--accent-glow); transition: all 0.3s; }
+    .icon-square svg { width: 24px; height: 24px; }
+    .logo-link:hover .icon-square { background: var(--accent); color: #fff; box-shadow: 0 0 20px var(--accent-glow); }
+    .wordmark { font-weight: 600; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-actions, .action-left, .action-right { display: flex; align-items: center; gap: 12px; }
+    .header-actions { flex-shrink: 0; }
+    .home-btn, .theme-toggle, .hamburger-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; text-decoration: none; transition: all 0.3s; }
+    .home-btn svg, .theme-toggle svg, .hamburger-btn svg { width: 20px; height: 20px; }
+    .home-btn:hover, .theme-toggle:hover, .hamburger-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .hamburger-btn { display: none; }
+
+    .layout { max-width: 1440px; margin: 0 auto; padding: 24px 32px; display: flex; gap: 32px; align-items: flex-start; }
+    #shared-sidebar { flex: 0 0 240px; position: sticky; top: 90px; align-self: flex-start; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-link { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+    .sidebar-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link.active { border-color: var(--accent); color: #fff; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link .sidebar-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent); }
+    .sidebar-link .sidebar-icon svg { width: 16px; height: 16px; }
+    .sidebar-link.active .sidebar-icon { color: #fff; }
+    .sidebar-home { font-weight: 600; text-align: center; }
+
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 30; }
+    .drawer-overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; left: -80%; width: 80%; max-width: 300px; height: 100vh; padding: 24px; overflow-y: auto; background: var(--bg-primary); border-right: 1px solid var(--border); z-index: 40; transition: left 0.3s ease; }
+    .drawer.open { left: 0; }
+    .drawer-close { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+    .drawer-close svg { width: 18px; height: 18px; }
+    .drawer .sidebar-link { margin-bottom: 8px; }
+
+    .main-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+    .card { border: 1px solid var(--border); border-radius: 16px; padding: 28px; background: var(--bg-card); backdrop-filter: blur(16px); box-shadow: var(--shadow-card); transition: background 0.3s, border-color 0.3s; }
+    .card h2 { font: 700 28px 'Cormorant Garamond', serif; margin-bottom: 6px; color: var(--text-primary); }
+    .card-description { color: var(--text-secondary); font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
+    .rule-note { margin: 0 0 24px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg-hover); color: var(--text-secondary); font-size: 12.5px; line-height: 1.55; }
+    .rule-note strong { color: var(--text-primary); }
+
+    .input-section-title {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-light);
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .input-section-title:first-child { margin-top: 0; }
+    .section-title-note {
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      color: var(--text-muted);
+    }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 16px 20px; }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field[hidden] { display: none; }
+    .field-wide { grid-column: 1 / -1; }
+    .field-half { grid-column: span 2; }
+    .field label {
+      color: var(--text-secondary);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .label-text { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+    .regime-tag {
+      font: 500 9.5px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: var(--bg-input);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .regime-tag.tag-accent {
+      border-color: var(--winner-border);
+      background: var(--winner-bg);
+      color: var(--accent);
+    }
+    .regime-tag.tag-warn {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .seg-btn {
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font: 500 13px 'Work Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .seg-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .seg-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .seg-btn.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .field-slider-row input[type=number],
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font: 500 14px 'IBM Plex Mono', monospace;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field select {
+      font-family: 'Work Sans', sans-serif;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .field select option {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    .field-slider-row input[type=number]:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .field-slider-row input[type=number]:disabled,
+    .field input[type=range]:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .field.field-disabled label,
+    .field.field-disabled .slider-value {
+      opacity: 0.55;
+    }
+    .slider-value { min-height: 16px; color: var(--text-muted); font: 500 12px 'IBM Plex Mono', monospace; }
+    .slider-value.warn { color: var(--warn-text); }
+    .field-hint { color: var(--text-muted); font-size: 11px; line-height: 1.35; }
+
+    .property-panel {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px 20px;
+      padding: 16px 18px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: var(--bg-hover);
+    }
+    .property-panel[hidden] { display: none; }
+    .property-panel-title {
+      grid-column: 1 / -1;
+      font: 600 11px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-light);
+    }
+    .preset-label {
+      font: 500 11px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .preset-chip {
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font: 500 11.5px 'IBM Plex Mono', monospace;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+    .btn { padding: 11px 20px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font: 600 13.5px 'Work Sans', sans-serif; letter-spacing: 0.02em; cursor: pointer; transition: all 0.25s; }
+    .btn:hover { background: var(--accent-dark); box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-outline { background: transparent; color: var(--accent); }
+    .btn-outline:hover { background: var(--accent); color: #fff; }
+
+    .status {
+      margin-top: 22px;
+      padding: 15px 18px;
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      background: var(--accent-glow);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .status strong { color: var(--accent); }
+    .status.status-warn {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+    .status.status-warn strong { color: var(--warn-text); }
+    .status.status-loss {
+      border-color: var(--loss-border);
+      background: var(--loss-bg);
+    }
+    .status.status-loss strong { color: var(--loss-text); }
+    .status.status-tie {
+      border-color: var(--border);
+      background: var(--bg-hover);
+    }
+    .status.status-tie strong { color: var(--text-primary); }
+    .status-note { margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .result-item {
+      padding: 16px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .result-item.highlight { border-color: var(--accent); background: var(--accent-glow); }
+    .result-label { color: var(--text-muted); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .result-value { color: var(--accent); font: 600 18.5px 'IBM Plex Mono', monospace; word-break: break-word; font-variant-numeric: tabular-nums; }
+    .result-value.value-new { color: var(--new-color); }
+    .result-value.value-old { color: var(--old-color); }
+    .result-value.value-tax { color: var(--tax-color); }
+    .result-value.value-warn { color: var(--warn-text); }
+    .result-value.value-neutral { color: var(--text-primary); }
+    .result-sub { color: var(--text-muted); font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; line-height: 1.35; }
+    .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+    .swatch-new { background: var(--new-color); }
+    .swatch-old { background: var(--old-color); }
+    .swatch-cost { background: var(--cost-color); }
+    .swatch-tax { background: var(--tax-color); }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .chart-card h3 {
+      font: 700 20px 'Cormorant Garamond', serif;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+    .chart-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+    .chart-canvas-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .table-container { margin-top: 26px; }
+    .table-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .table-header-row h3 {
+      font: 700 22px 'Cormorant Garamond', serif;
+      color: var(--text-primary);
+    }
+    .table-header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      min-width: 560px;
+    }
+    .table-wrap thead th {
+      background: var(--bg-secondary);
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .table-wrap thead th:first-child,
+    .table-wrap tbody td:first-child {
+      text-align: left;
+      font-family: 'Work Sans', sans-serif;
+    }
+    .table-wrap tbody td {
+      text-align: right;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .table-wrap tbody tr:last-child td { border-bottom: none; }
+    .table-wrap tbody tr:hover td { background: var(--bg-hover); }
+    .table-wrap tbody tr.row-subtotal td {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .table-wrap tbody tr.row-total td {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 13.5px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .table-wrap tbody tr.row-active-asset td {
+      background: var(--winner-bg);
+      color: var(--text-primary);
+    }
+    .table-wrap tbody tr.row-active-asset td:first-child {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .table-wrap tbody td.cell-winner {
+      background: var(--winner-bg);
+      color: var(--accent);
+    }
+    .table-wrap tbody td.cell-deduction {
+      color: var(--accent);
+    }
+    .table-wrap tbody td.cell-note {
+      color: var(--text-muted);
+      font-family: 'Work Sans', sans-serif;
+      font-size: 12px;
+      white-space: normal;
+      text-align: left;
+    }
+    .table-wrap thead th.col-left {
+      text-align: left;
+    }
+    .table-wrap tbody td.col-left {
+      text-align: left;
+      font-family: 'Work Sans', sans-serif;
+    }
+    .win-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font: 600 9.5px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--winner-bg);
+      border: 1px solid var(--winner-border);
+      color: var(--accent);
+      vertical-align: middle;
+    }
+    .active-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font: 600 9px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      vertical-align: middle;
+    }
+
+    .cii-details {
+      margin-top: 22px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-hover);
+      overflow: hidden;
+    }
+    .cii-details summary {
+      padding: 12px 16px;
+      cursor: pointer;
+      font: 600 13px 'Work Sans', sans-serif;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+    .cii-details summary::-webkit-details-marker { display: none; }
+    .cii-details summary span.cii-meta {
+      font: 500 11.5px 'IBM Plex Mono', monospace;
+      color: var(--text-muted);
+    }
+    .cii-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 8px;
+      padding: 0 16px 16px;
+    }
+    .cii-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      background: var(--bg-card);
+      font: 500 11.5px 'IBM Plex Mono', monospace;
+      color: var(--text-secondary);
+    }
+    .cii-item strong { color: var(--text-primary); }
+    .cii-item.cii-buy { border-color: var(--old-color); background: rgba(6, 182, 212, 0.1); }
+    .cii-item.cii-imp { border-color: var(--surcharge-color); background: rgba(245, 158, 11, 0.12); }
+    .cii-item.cii-sale { border-color: var(--accent); background: var(--winner-bg); }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 980px) {
+      .charts-grid { grid-template-columns: 1fr; }
+      .field-half { grid-column: 1 / -1; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 16px; flex-direction: column; align-items: stretch; gap: 12px; }
+      .logo-link { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .action-left { order: 0; }
+      .action-right { order: 1; }
+      .hamburger-btn { display: flex; }
+      .layout { flex-direction: column; padding: 16px; gap: 16px; }
+      #shared-sidebar { display: none; }
+      .main-content { width: 100%; }
+      .card { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .property-panel { grid-template-columns: 1fr; padding: 14px; }
+      .results-grid { grid-template-columns: 1fr; }
+      .chart-canvas-wrap { height: 260px; }
+      .wordmark { white-space: normal; text-align: center; }
+    }
+  </style>
+  <link rel="stylesheet" href="../shared-theme.css" />
+</head>
+<body>
+  <header class="header">
+    <a href="../index.html" class="logo-link">
+      <div class="icon-square">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      </div>
+      <p class="wordmark">SD Wealth · Capital Gains Tax (FY 2026–27)</p>
+      <span class="system-time" id="systemTime" aria-live="polite"></span>
+    </a>
+    <div class="header-actions">
+      <div class="action-left">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+      </div>
+      <div class="action-right">
+        <a href="../index.html" class="home-btn" aria-label="Home">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        </a>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open navigation menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <div class="drawer" id="mobileDrawer"></div>
+
+  <div class="layout">
+    <aside id="shared-sidebar" aria-label="Calculator navigation"></aside>
+    <main class="main-content">
+      <div class="card">
+        <h2>Capital Gains Tax Calculator (FY 2026–27)</h2>
+        <p class="card-description">Calculate India STCG &amp; LTCG tax for Listed Equity, Debt Mutual Funds, Gold/Unlisted assets, Real Estate (with automatic pre-23 July 2024 CII indexation vs. 12.5% flat comparison), and Crypto / VDAs.</p>
+        <div class="rule-note">
+          <strong>Tax Year / FY 2026–27 (Income-tax Act, 2025 effective 1 Apr 2026).</strong> Applies resident individual/HUF rules using verified CBDT CII up to <strong>2026–27 (384)</strong>. Special-rate capital gains (equity STCG/LTCG, property LTCG, VDA) do <strong>not</strong> qualify for the Sec 156 (old Sec 87A) rebate. For eligible property/equity LTCG, remember rollover exemptions under <strong>Sec 54 / 54F / 54EC</strong> (Sec 54 &amp; 54F capped at <strong>₹10 Cr</strong>). Listed equity held before 31 Jan 2018 may use its grandfathering FMV as cost; property acquired before 1 Apr 2001 may use its 1 Apr 2001 FMV (base CII 100).
+        </div>
+
+        <div class="form-grid">
+          <div class="input-section-title">Asset Class</div>
+          <div class="field field-wide">
+            <label id="assetClassLabel">Select Asset Class <span class="regime-tag tag-accent" id="assetRulePill">LTCG &gt; 12 mo · 12.5% (&gt; ₹1.25L)</span></label>
+            <div class="seg-group" role="group" aria-labelledby="assetClassLabel" id="assetClassGroup">
+              <button type="button" class="seg-btn active" data-value="equity" aria-pressed="true">Listed Equity / Equity MF</button>
+              <button type="button" class="seg-btn" data-value="debt-mf" aria-pressed="false">Debt MF (Sec 50AA)</button>
+              <button type="button" class="seg-btn" data-value="gold" aria-pressed="false">Gold / Silver / Unlisted</button>
+              <button type="button" class="seg-btn" data-value="property" aria-pressed="false">Real Estate / Property</button>
+              <button type="button" class="seg-btn" data-value="crypto" aria-pressed="false">Crypto / VDA</button>
+            </div>
+            <span class="field-hint" id="assetClassHint">STT-paid listed shares &amp; equity mutual funds. Held &gt; 12 months: LTCG at 12.5% above ₹1,25,000 annual exemption. ≤ 12 months: STCG at 20%.</span>
+          </div>
+
+          <div class="input-section-title">
+            <span>Transaction Details</span>
+            <span class="section-title-note">All values in INR (₹)</span>
+          </div>
+          <div class="field">
+            <label for="purchasePrice"><span class="label-text">Purchase Price / Cost of Acquisition (₹)</span></label>
+            <div class="field-slider-row">
+              <input type="number" id="purchasePrice" value="500000" min="0" max="1000000000" step="10000" />
+              <span class="slider-value" id="purchasePriceValue">5.00 Lakh</span>
+              <input type="range" id="purchasePriceRange" min="0" max="20000000" value="500000" step="10000" aria-label="Purchase price slider" />
+            </div>
+            <span class="field-hint" id="purchasePriceHint">Original cost (or grandfathered 31 Jan 2018 FMV for pre-2018 equity).</span>
+          </div>
+          <div class="field">
+            <label for="salePrice"><span class="label-text">Sale Price / Consideration (₹)</span></label>
+            <div class="field-slider-row">
+              <input type="number" id="salePrice" value="1200000" min="0" max="1000000000" step="10000" />
+              <span class="slider-value" id="salePriceValue">12.00 Lakh</span>
+              <input type="range" id="salePriceRange" min="0" max="30000000" value="1200000" step="10000" aria-label="Sale price slider" />
+            </div>
+            <span class="field-hint">Gross sale value before deducting brokerage/transfer expenses.</span>
+          </div>
+          <div class="field" id="expensesField">
+            <label for="transferExpenses">
+              <span class="label-text">Transfer / Brokerage Expenses (₹)</span>
+              <span class="regime-tag" id="expensesTag">Deductible</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="transferExpenses" value="0" min="0" max="100000000" step="1000" />
+              <span class="slider-value" id="transferExpensesValue">0</span>
+              <input type="range" id="transferExpensesRange" min="0" max="1000000" value="0" step="1000" aria-label="Transfer expenses slider" />
+            </div>
+            <span class="field-hint" id="expensesHint">Stamp duty, registration, brokerage, legal fees. (STT is not deductible.)</span>
+          </div>
+          <div class="field" id="holdingField">
+            <label for="holdingMonths">
+              <span class="label-text">Holding Period (Months)</span>
+              <span class="regime-tag tag-accent" id="holdingTag">LTCG (&gt; 12 mo)</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="holdingMonths" value="24" min="1" max="600" step="1" />
+              <span class="slider-value" id="holdingMonthsValue">24 mo (2.0 yrs)</span>
+              <input type="range" id="holdingMonthsRange" min="1" max="240" value="24" step="1" aria-label="Holding period in months slider" />
+            </div>
+            <span class="field-hint" id="holdingHint">LTCG applies strictly when held MORE than 12 months.</span>
+          </div>
+
+          <div class="property-panel" id="propertyPanel" hidden>
+            <div class="property-panel-title">
+              <span>Real Estate · Acquisition Era &amp; CII Indexation Inputs</span>
+              <span class="regime-tag tag-accent" id="ciiRatioBadge">CII Ratio: 384 / 167 = 2.2994x</span>
+            </div>
+            <div class="field field-half">
+              <label id="acqEraLabel">Acquisition Date Era <span class="regime-tag">Resident Individual / HUF</span></label>
+              <div class="seg-group" role="group" aria-labelledby="acqEraLabel" id="acqEraGroup">
+                <button type="button" class="seg-btn active" data-value="before" aria-pressed="true">Before 23 Jul 2024</button>
+                <button type="button" class="seg-btn" data-value="after" aria-pressed="false">On or after 23 Jul 2024</button>
+              </div>
+              <span class="field-hint" id="acqEraHint">Dual option: calculator compares 12.5% flat vs. 20% with CII indexation and recommends the lower tax.</span>
+            </div>
+            <div class="field">
+              <label for="buyFY"><span class="label-text">Purchase Financial Year</span></label>
+              <select id="buyFY" aria-label="Purchase financial year"></select>
+              <span class="field-hint" id="buyFYHint">CII 2010–11 = 167 (pre-2001 properties use 2001–02 = 100).</span>
+            </div>
+            <div class="field">
+              <label for="saleFY"><span class="label-text">Sale Financial Year</span></label>
+              <select id="saleFY" aria-label="Sale financial year"></select>
+              <span class="field-hint" id="saleFYHint">Default FY 2026–27 (CBDT CII = 384).</span>
+            </div>
+            <div class="field">
+              <label for="improvementCost"><span class="label-text">Cost of Improvement (₹)</span></label>
+              <div class="field-slider-row">
+                <input type="number" id="improvementCost" value="0" min="0" max="500000000" step="10000" />
+                <span class="slider-value" id="improvementCostValue">0</span>
+                <input type="range" id="improvementCostRange" min="0" max="10000000" value="0" step="10000" aria-label="Cost of improvement slider" />
+              </div>
+              <span class="field-hint">Renovation/construction additions (indexed for pre-23 Jul 2024 LTCG).</span>
+            </div>
+            <div class="field">
+              <label for="improvementFY"><span class="label-text">Improvement Financial Year</span></label>
+              <select id="improvementFY" aria-label="Improvement financial year"></select>
+              <span class="field-hint" id="improvementFYHint">FY when major capital improvement was incurred.</span>
+            </div>
+          </div>
+
+          <div class="input-section-title">Tax Profile &amp; Exemptions</div>
+          <div class="field" id="equityExemptionField">
+            <label for="equityExemption">
+              <span class="label-text">Remaining ₹1.25L Annual Exemption (₹)</span>
+              <span class="regime-tag tag-accent">Equity LTCG</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="equityExemption" value="125000" min="0" max="125000" step="5000" />
+              <span class="slider-value" id="equityExemptionValue">1.25 Lakh</span>
+              <input type="range" id="equityExemptionRange" min="0" max="125000" value="125000" step="5000" aria-label="Remaining annual equity LTCG exemption slider" />
+            </div>
+            <span class="field-hint">Aggregate ₹1,25,000/FY limit. Lower this if you already realized equity LTCG this FY.</span>
+          </div>
+          <div class="field">
+            <label for="slabRate"><span class="label-text">Marginal Income Tax Slab</span></label>
+            <select id="slabRate" aria-label="Marginal income tax slab rate">
+              <option value="0">0% (Below basic exemption / full rebate)</option>
+              <option value="5">5% slab</option>
+              <option value="10">10% slab</option>
+              <option value="15">15% slab</option>
+              <option value="20">20% slab</option>
+              <option value="25">25% slab</option>
+              <option value="30" selected>30% slab (default)</option>
+            </select>
+            <span class="field-hint">Used for STCG on Debt MF, Gold/Unlisted, and Real Estate.</span>
+          </div>
+          <div class="field">
+            <label for="surchargeRate">
+              <span class="label-text">Applicable Surcharge</span>
+              <span class="regime-tag" id="surchargeCapTag">Max 15% cap</span>
+            </label>
+            <select id="surchargeRate" aria-label="Applicable surcharge rate">
+              <option value="0" selected>0% (Total income ≤ ₹50 Lakh)</option>
+              <option value="10">10% (₹50 Lakh – ₹1 Crore)</option>
+              <option value="15">15% (&gt; ₹1 Crore · capped for Equity &amp; LTCG)</option>
+            </select>
+            <span class="field-hint">Health &amp; Education Cess (4%) is added automatically on tax + surcharge.</span>
+          </div>
+        </div>
+
+        <div class="preset-row" aria-label="Quick calculation presets">
+          <span class="preset-label">Quick Check:</span>
+          <button type="button" class="preset-chip" data-preset="eq-ltcg">Equity LTCG (₹5L gain)</button>
+          <button type="button" class="preset-chip" data-preset="eq-stcg">Equity STCG (₹5L gain)</button>
+          <button type="button" class="preset-chip" data-preset="prop-pre">Property Pre-Jul 2024 (₹30L → ₹1Cr)</button>
+          <button type="button" class="preset-chip" data-preset="debt-mf">Debt MF (36 mo · 30% slab)</button>
+          <button type="button" class="preset-chip" data-preset="gold-ltcg">Gold LTCG (30 mo)</button>
+          <button type="button" class="preset-chip" data-preset="crypto">Crypto / VDA (Flat 30%)</button>
+          <button type="button" class="preset-chip" data-preset="loss">Capital Loss Example</button>
+        </div>
+
+        <div class="action-row">
+          <button class="btn" id="calculateBtn" type="button">Recalculate</button>
+          <button class="btn btn-outline" id="resetBtn" type="button">Reset Defaults</button>
+        </div>
+
+        <div class="status" id="statusMessage" role="status" aria-live="polite"></div>
+
+        <div class="results-grid">
+          <div class="result-item">
+            <div class="result-label" id="kpiGainLabel">Gross Capital Gain</div>
+            <div class="result-value value-neutral" id="kpiGain">₹0</div>
+            <div class="result-sub" id="kpiGainSub">—</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Classification</div>
+            <div class="result-value value-old" id="kpiClass">—</div>
+            <div class="result-sub" id="kpiClassSub">—</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="kpiDedLabel">Exempt / Deduction</div>
+            <div class="result-value value-new" id="kpiDed">₹0</div>
+            <div class="result-sub" id="kpiDedSub">—</div>
+          </div>
+          <div class="result-item highlight">
+            <div class="result-label">Total Tax Payable</div>
+            <div class="result-value value-tax" id="kpiTax">₹0</div>
+            <div class="result-sub" id="kpiTaxSub">Incl. 4% Cess</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Effective Tax Rate</div>
+            <div class="result-value value-neutral" id="kpiEffRate">0.00%</div>
+            <div class="result-sub" id="kpiEffRateSub">% of Gross Gain</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Net Post-Tax Proceeds</div>
+            <div class="result-value value-new" id="kpiNetProceeds">₹0</div>
+            <div class="result-sub" id="kpiNetProfitSub">Net Profit: ₹0</div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header-row">
+            <div>
+              <h3 id="compTableTitle">Tax Computation Breakdown</h3>
+              <p class="table-header-sub" id="compTableSub">Step-by-step FY 2026–27 capital gains calculation</p>
+            </div>
+          </div>
+          <div class="table-wrap" id="comparisonTableWrap"></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Sale Proceeds Breakdown</h3>
+            <p class="chart-sub" id="doughnutSub">How your gross sale consideration splits between cost, tax, and net gain kept</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="proceedsChart" aria-label="Sale proceeds breakdown doughnut chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3 id="barChartTitle">STCG vs. LTCG Tax Comparison</h3>
+            <p class="chart-sub" id="barChartSub">Compare tax payable at the same capital gain across holding periods / options</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="comparisonChart" aria-label="Tax comparison bar chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header-row">
+            <div>
+              <h3>FY 2026–27 Capital Gains Rate Reference</h3>
+              <p class="table-header-sub">Quick summary for resident individuals &amp; HUFs (before surcharge &amp; 4% Health &amp; Education Cess)</p>
+            </div>
+          </div>
+          <div class="table-wrap" id="referenceTableWrap"></div>
+        </div>
+
+        <details class="cii-details" id="ciiDetails">
+          <summary>
+            <span>CBDT Cost Inflation Index (CII) Table · FY 2001–02 to FY 2026–27</span>
+            <span class="cii-meta">Base 2001–02 = 100 · Sale FY 2026–27 = 384</span>
+          </summary>
+          <div class="cii-grid" id="ciiGrid"></div>
+        </details>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">Estimates are illustrative for resident individuals/HUFs under FY 2026–27 (Tax Year 2026–27) rules. Consult a CA for complex transactions, Sec 54/54F/54EC exemptions, or NRI TDS. · SD Wealth · Private Office</footer>
+
+  <script src="../shared-nav.js"></script>
+  <script>
+    injectSharedSidebar('capitalgains', '../');
+    injectMobileDrawer('capitalgains', '../');
+    document.querySelectorAll('input[type="number"]').forEach(input => {
+      input.dataset.amountWordsReady = 'true';
+    });
+    initSharedClock();
+
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', () => toggleMobileDrawer());
+    if (drawerCloseBtn && drawerCloseBtn.dataset.closeBound !== 'true') {
+      drawerCloseBtn.dataset.closeBound = 'true';
+      drawerCloseBtn.addEventListener('click', () => toggleMobileDrawer(true));
+    }
+    if (drawerOverlay) drawerOverlay.addEventListener('click', () => toggleMobileDrawer(true));
+  </script>
+
+  <script>
+    // Verified CBDT Cost Inflation Index (2001-02 to 2026-27)
+    const CII_TABLE = {
+      '2001-02': 100, '2002-03': 105, '2003-04': 109, '2004-05': 113,
+      '2005-06': 117, '2006-07': 122, '2007-08': 129, '2008-09': 137,
+      '2009-10': 148, '2010-11': 167, '2011-12': 184, '2012-13': 200,
+      '2013-14': 220, '2014-15': 240, '2015-16': 254, '2016-17': 264,
+      '2017-18': 272, '2018-19': 280, '2019-20': 289, '2020-21': 301,
+      '2021-22': 317, '2022-23': 331, '2023-24': 348, '2024-25': 363,
+      '2025-26': 376, '2026-27': 384
+    };
+    const FY_LIST = Object.keys(CII_TABLE);
+    const CESS_RATE = 0.04;
+    const EQUITY_LTCG_EXEMPTION_MAX = 125000;
+
+    const ASSET_META = {
+      'equity': {
+        name: 'Listed Equity / Equity MF',
+        shortName: 'Equity / Equity MF',
+        ltcgMonths: 12,
+        pill: 'LTCG > 12 mo · 12.5% (> ₹1.25L)',
+        hint: 'STT-paid listed shares & equity mutual funds. Held > 12 months: LTCG at 12.5% above ₹1,25,000 annual exemption. ≤ 12 months: STCG at 20%.'
+      },
+      'debt-mf': {
+        name: 'Debt MF / Fixed Income Fund',
+        shortName: 'Debt MF (Sec 50AA)',
+        ltcgMonths: Infinity,
+        pill: 'Always STCG · Slab Rate (Sec 50AA)',
+        hint: 'Units acquired on or after 1 Apr 2023 (≤ 35% equity). Deemed always Short-Term Capital Gain and taxed at your income tax slab rate regardless of holding period.'
+      },
+      'gold': {
+        name: 'Gold / Gold ETF / Silver / Unlisted',
+        shortName: 'Gold / Unlisted',
+        ltcgMonths: 24,
+        pill: 'LTCG > 24 mo · 12.5% (no indexation)',
+        hint: 'Physical gold, Gold/Silver ETFs & unlisted shares/assets. Held > 24 months: LTCG at 12.5% without indexation. ≤ 24 months: STCG at slab rate.'
+      },
+      'property': {
+        name: 'Real Estate (Land / Building)',
+        shortName: 'Real Estate',
+        ltcgMonths: 24,
+        pill: 'LTCG > 24 mo · 12.5% vs 20% Indexed*',
+        hint: 'Immovable property held > 24 months qualifies for LTCG. Resident individuals/HUFs who bought before 23 Jul 2024 can pick the lower of 12.5% flat or 20% with CII indexation.'
+      },
+      'crypto': {
+        name: 'Crypto / Virtual Digital Asset (VDA)',
+        shortName: 'Crypto / VDA',
+        ltcgMonths: null,
+        pill: 'Flat 30% (Sec 115BBH) · No Exp. Ded.',
+        hint: 'Taxed at flat 30% regardless of holding period. No deduction for brokerage/transfer expenses, no indexation, and losses cannot be set off or carried forward.'
+      }
+    };
+
+    const DEFAULTS = {
+      assetClass: 'equity',
+      purchasePrice: 500000,
+      salePrice: 1200000,
+      transferExpenses: 0,
+      holdingMonths: 24,
+      acquisitionEra: 'before',
+      buyFY: '2010-11',
+      saleFY: '2026-27',
+      improvementCost: 0,
+      improvementFY: '2015-16',
+      equityExemption: 125000,
+      slabRate: 30,
+      surchargeRate: 0
+    };
+
+    let assetClass = DEFAULTS.assetClass;
+    let acquisitionEra = DEFAULTS.acquisitionEra;
+    let proceedsChart = null;
+    let comparisonChart = null;
+
+    // Theme toggle matching SD Wealth convention
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    const savedTheme = localStorage.getItem('sd-wealth-theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      sunIcon.style.display = 'none';
+      moonIcon.style.display = 'block';
+    }
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      localStorage.setItem('sd-wealth-theme', isLight ? 'light' : 'dark');
+      sunIcon.style.display = isLight ? 'none' : 'block';
+      moonIcon.style.display = isLight ? 'block' : 'none';
+      updateChartColors();
+    });
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function getThemePalette() {
+      const isLight = document.body.classList.contains('light');
+      return {
+        newColor: getCSSVar('--new-color') || (isLight ? '#064E3B' : '#10B981'),
+        oldColor: getCSSVar('--old-color') || (isLight ? '#0D9488' : '#06B6D4'),
+        costColor: getCSSVar('--cost-color') || (isLight ? '#1D4ED8' : '#3B82F6'),
+        taxColor: getCSSVar('--tax-color') || (isLight ? '#BE123C' : '#F43F5E'),
+        surchargeColor: getCSSVar('--surcharge-color') || (isLight ? '#D97706' : '#F59E0B'),
+        cessColor: getCSSVar('--cess-color') || (isLight ? '#6B7280' : '#9CA3AF'),
+        textMuted: getCSSVar('--text-muted') || (isLight ? '#6B7280' : '#9CA3AF'),
+        textSecondary: getCSSVar('--text-secondary') || (isLight ? '#4B5563' : '#D1D5DB'),
+        textPrimary: getCSSVar('--text-primary') || (isLight ? '#111827' : '#F9FAFB'),
+        cardBg: isLight ? '#ffffff' : '#111827',
+        grid: getCSSVar('--chart-grid') || (isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)')
+      };
+    }
+
+    function formatIndianCompact(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return (amount / 10000000).toFixed(2) + ' Crore';
+      if (abs >= 100000) return (amount / 100000).toFixed(2) + ' Lakh';
+      if (abs >= 1000) return (amount / 1000).toFixed(1) + ' Thousand';
+      return Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatIndianShort(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '₹0';
+      const abs = Math.abs(amount);
+      const sign = amount < 0 ? '−' : '';
+      if (abs >= 10000000) return sign + '₹' + (abs / 10000000).toFixed(2) + ' Cr';
+      if (abs >= 100000) return sign + '₹' + (abs / 100000).toFixed(abs >= 1000000 ? 1 : 2) + ' L';
+      if (abs >= 1000) return sign + '₹' + (abs / 1000).toFixed(0) + ' K';
+      return sign + '₹' + Math.round(abs).toLocaleString('en-IN');
+    }
+
+    function formatCurrency(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '₹0';
+      const rounded = Math.round(num);
+      if (rounded < 0) return '−₹' + Math.abs(rounded).toLocaleString('en-IN');
+      return '₹' + rounded.toLocaleString('en-IN');
+    }
+
+    function formatDeductionRow(value) {
+      const rounded = Math.round(Number(value) || 0);
+      if (rounded <= 0) return '₹0';
+      return '−' + formatCurrency(rounded);
+    }
+
+    function formatPct(value, decimals = 2) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return (0).toFixed(decimals) + '%';
+      return num.toFixed(decimals) + '%';
+    }
+
+    function formatMonths(months) {
+      const m = Math.max(0, Math.round(Number(months) || 0));
+      const yrs = m / 12;
+      if (m >= 12) return `${m} mo (${yrs.toFixed(1)} yrs)`;
+      return `${m} mo`;
+    }
+
+    function parseNonNegative(id, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const raw = el.value.trim();
+      if (raw === '') return 0;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.max(0, num);
+    }
+
+    function updateSliderProgress(rangeInput) {
+      const min = Number(rangeInput.min) || 0;
+      const max = Number(rangeInput.max) || 100;
+      const val = Number(rangeInput.value);
+      const clamped = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
+      const pct = max > min ? ((clamped - min) / (max - min)) * 100 : 0;
+      rangeInput.style.setProperty('--slider-progress', pct.toFixed(2) + '%');
+    }
+
+    function fyStartYear(fy) {
+      return Number(String(fy).split('-')[0]) || 2026;
+    }
+
+    function populateFYSelects(era) {
+      const buySel = document.getElementById('buyFY');
+      const saleSel = document.getElementById('saleFY');
+      const impSel = document.getElementById('improvementFY');
+
+      const prevBuy = buySel.value || DEFAULTS.buyFY;
+      const prevSale = saleSel.value || DEFAULTS.saleFY;
+      const prevImp = impSel.value || DEFAULTS.improvementFY;
+
+      const buyOptions = era === 'before'
+        ? FY_LIST.filter(fy => fyStartYear(fy) <= 2024)
+        : FY_LIST.filter(fy => fyStartYear(fy) >= 2024);
+
+      buySel.innerHTML = buyOptions.map(fy => `<option value="${fy}">${fy} (CII ${CII_TABLE[fy]})</option>`).join('');
+      if (buyOptions.includes(prevBuy)) {
+        buySel.value = prevBuy;
+      } else {
+        buySel.value = era === 'before' ? DEFAULTS.buyFY : '2024-25';
+      }
+
+      if (!saleSel.options.length) {
+        const saleOptions = FY_LIST.filter(fy => fyStartYear(fy) >= 2024);
+        saleSel.innerHTML = saleOptions.map(fy => `<option value="${fy}">${fy} (CII ${CII_TABLE[fy]})</option>`).join('');
+        saleSel.value = saleOptions.includes(prevSale) ? prevSale : DEFAULTS.saleFY;
+      }
+
+      if (!impSel.options.length) {
+        impSel.innerHTML = FY_LIST.map(fy => `<option value="${fy}">${fy} (CII ${CII_TABLE[fy]})</option>`).join('');
+        impSel.value = FY_LIST.includes(prevImp) ? prevImp : DEFAULTS.improvementFY;
+      }
+    }
+
+    function setFieldValue(numberId, value, skipCalc = false) {
+      const cfg = fieldConfigs.find(c => c[0] === numberId);
+      const numEl = document.getElementById(numberId);
+      if (!numEl) return;
+      numEl.value = String(value);
+      if (cfg) {
+        const [, rangeId, valueId, formatter, maxClamp] = cfg;
+        const rangeEl = document.getElementById(rangeId);
+        const labelEl = document.getElementById(valueId);
+        const clamped = maxClamp !== null ? Math.min(maxClamp, Math.max(0, Number(value))) : Number(value);
+        if (maxClamp !== null) numEl.value = String(clamped);
+        if (rangeEl) {
+          rangeEl.value = String(Math.min(Number(rangeEl.max), Math.max(Number(rangeEl.min), clamped)));
+          updateSliderProgress(rangeEl);
+        }
+        if (labelEl) labelEl.textContent = formatter(clamped);
+      }
+      if (!skipCalc) calculate();
+    }
+
+    const fieldConfigs = [
+      ['purchasePrice', 'purchasePriceRange', 'purchasePriceValue', formatIndianCompact, null],
+      ['salePrice', 'salePriceRange', 'salePriceValue', formatIndianCompact, null],
+      ['transferExpenses', 'transferExpensesRange', 'transferExpensesValue', formatIndianCompact, null],
+      ['holdingMonths', 'holdingMonthsRange', 'holdingMonthsValue', formatMonths, 600],
+      ['improvementCost', 'improvementCostRange', 'improvementCostValue', formatIndianCompact, null],
+      ['equityExemption', 'equityExemptionRange', 'equityExemptionValue', formatIndianCompact, EQUITY_LTCG_EXEMPTION_MAX]
+    ];
+
+    function bindFieldPair(numberId, rangeId, valueId, formatter, maxClamp) {
+      const numberEl = document.getElementById(numberId);
+      const rangeEl = document.getElementById(rangeId);
+      const labelEl = document.getElementById(valueId);
+
+      const syncFromNumber = () => {
+        const raw = numberEl.value.trim();
+        let num = raw === '' ? 0 : Number(raw);
+        if (!Number.isFinite(num)) return;
+        num = Math.max(0, num);
+        if (maxClamp !== null && num > maxClamp) {
+          labelEl.textContent = `${formatter(maxClamp)} (capped at ${formatter(maxClamp)})`;
+          labelEl.classList.add('warn');
+        } else {
+          labelEl.textContent = formatter(num);
+          labelEl.classList.remove('warn');
+        }
+        const min = Number(rangeEl.min);
+        const max = Number(rangeEl.max);
+        const effectiveNum = maxClamp !== null ? Math.min(maxClamp, num) : num;
+        rangeEl.value = String(Math.min(max, Math.max(min, effectiveNum)));
+        updateSliderProgress(rangeEl);
+        calculate();
+      };
+
+      const syncFromRange = () => {
+        const num = Number(rangeEl.value);
+        numberEl.value = String(num);
+        labelEl.textContent = formatter(num);
+        labelEl.classList.remove('warn');
+        updateSliderProgress(rangeEl);
+        calculate();
+      };
+
+      numberEl.addEventListener('input', syncFromNumber);
+      rangeEl.addEventListener('input', syncFromRange);
+
+      updateSliderProgress(rangeEl);
+      labelEl.textContent = formatter(Number(numberEl.value));
+    }
+
+    fieldConfigs.forEach(cfg => bindFieldPair(...cfg));
+
+    function setActiveSegment(groupId, value) {
+      const group = document.getElementById(groupId);
+      if (!group) return;
+      group.querySelectorAll('.seg-btn').forEach(b => {
+        const active = b.dataset.value === value;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    function bindSegmentedGroup(groupId, onSelect) {
+      const group = document.getElementById(groupId);
+      if (!group) return;
+      group.addEventListener('click', (event) => {
+        const btn = event.target.closest('.seg-btn');
+        if (!btn || !group.contains(btn)) return;
+        setActiveSegment(groupId, btn.dataset.value);
+        onSelect(btn.dataset.value);
+      });
+    }
+
+    function estimateHoldingFromFYs() {
+      const buyFY = document.getElementById('buyFY').value;
+      const saleFY = document.getElementById('saleFY').value;
+      const diffYrs = Math.max(0, fyStartYear(saleFY) - fyStartYear(buyFY));
+      return Math.max(1, diffYrs === 0 ? 6 : diffYrs * 12);
+    }
+
+    function syncAssetUI() {
+      const meta = ASSET_META[assetClass];
+      document.getElementById('assetRulePill').textContent = meta.pill;
+      document.getElementById('assetClassHint').textContent = meta.hint;
+
+      // Property panel visibility
+      document.getElementById('propertyPanel').hidden = assetClass !== 'property';
+
+      // Equity exemption field visibility
+      document.getElementById('equityExemptionField').hidden = assetClass !== 'equity';
+
+      // Transfer expenses disabled for Crypto (Sec 115BBH)
+      const isCrypto = assetClass === 'crypto';
+      const expField = document.getElementById('expensesField');
+      const expInput = document.getElementById('transferExpenses');
+      const expRange = document.getElementById('transferExpensesRange');
+      expField.classList.toggle('field-disabled', isCrypto);
+      expInput.disabled = isCrypto;
+      expRange.disabled = isCrypto;
+      const expTag = document.getElementById('expensesTag');
+      if (isCrypto) {
+        expTag.textContent = 'Disallowed · Sec 115BBH';
+        expTag.className = 'regime-tag tag-warn';
+        document.getElementById('expensesHint').textContent = 'Under Sec 115BBH, no brokerage, gas fee, or transfer expense is deductible for Crypto / VDA.';
+      } else {
+        expTag.textContent = 'Deductible';
+        expTag.className = 'regime-tag';
+        document.getElementById('expensesHint').textContent = 'Stamp duty, registration, brokerage, legal fees. (STT is not deductible.)';
+      }
+
+      // Holding period hint
+      const holdingHint = document.getElementById('holdingHint');
+      if (assetClass === 'equity') {
+        holdingHint.textContent = 'LTCG applies strictly when held MORE than 12 months.';
+      } else if (assetClass === 'debt-mf') {
+        holdingHint.textContent = 'Sec 50AA: Holding period does NOT change tax treatment — always STCG at slab rate.';
+      } else if (assetClass === 'gold') {
+        holdingHint.textContent = 'LTCG applies strictly when held MORE than 24 months.';
+      } else if (assetClass === 'property') {
+        holdingHint.textContent = 'LTCG applies when held MORE than 24 months. Adjust manually to test ≤ 24 mo STCG.';
+      } else if (assetClass === 'crypto') {
+        holdingHint.textContent = 'Sec 115BBH: Flat 30% applies regardless of holding period.';
+      }
+
+      // Purchase price hint
+      document.getElementById('purchasePriceHint').textContent = assetClass === 'equity'
+        ? 'Original cost (or grandfathered 31 Jan 2018 FMV for pre-2018 equity).'
+        : assetClass === 'property'
+          ? 'Original purchase cost (or 1 Apr 2001 FMV if acquired before Apr 2001).'
+          : 'Original cost of acquisition (excluding deductible transfer expenses).';
+    }
+
+    bindSegmentedGroup('assetClassGroup', (val) => {
+      assetClass = val;
+      if (val === 'property') {
+        populateFYSelects(acquisitionEra);
+        if (acquisitionEra === 'before' && parseNonNegative('holdingMonths', 24) <= 24) {
+          setFieldValue('holdingMonths', estimateHoldingFromFYs(), true);
+        }
+      }
+      syncAssetUI();
+      calculate();
+    });
+
+    bindSegmentedGroup('acqEraGroup', (val) => {
+      acquisitionEra = val;
+      populateFYSelects(val);
+      if (val === 'before') {
+        document.getElementById('acqEraHint').textContent = 'Dual option: calculator compares 12.5% flat vs. 20% with CII indexation and recommends the lower tax.';
+        setFieldValue('holdingMonths', estimateHoldingFromFYs(), true);
+      } else {
+        document.getElementById('acqEraHint').textContent = 'Acquired on/after 23 Jul 2024: flat 12.5% LTCG without indexation (if held > 24 months).';
+        setFieldValue('holdingMonths', Math.min(30, estimateHoldingFromFYs()), true);
+      }
+      calculate();
+    });
+
+    document.getElementById('buyFY').addEventListener('change', () => {
+      if (assetClass === 'property') {
+        setFieldValue('holdingMonths', estimateHoldingFromFYs(), true);
+      }
+      calculate();
+    });
+    document.getElementById('saleFY').addEventListener('change', () => {
+      if (assetClass === 'property') {
+        setFieldValue('holdingMonths', estimateHoldingFromFYs(), true);
+      }
+      calculate();
+    });
+    document.getElementById('improvementFY').addEventListener('change', calculate);
+    document.getElementById('slabRate').addEventListener('change', calculate);
+    document.getElementById('surchargeRate').addEventListener('change', calculate);
+
+    // Quick-check preset chips
+    const PRESETS = {
+      'eq-ltcg': { assetClass: 'equity', purchasePrice: 500000, salePrice: 1000000, transferExpenses: 0, holdingMonths: 24, equityExemption: 125000, slabRate: 30, surchargeRate: 0 },
+      'eq-stcg': { assetClass: 'equity', purchasePrice: 500000, salePrice: 1000000, transferExpenses: 0, holdingMonths: 6, equityExemption: 125000, slabRate: 30, surchargeRate: 0 },
+      'prop-pre': { assetClass: 'property', acquisitionEra: 'before', buyFY: '2010-11', saleFY: '2026-27', purchasePrice: 3000000, salePrice: 10000000, transferExpenses: 0, improvementCost: 0, improvementFY: '2015-16', holdingMonths: 192, slabRate: 30, surchargeRate: 0 },
+      'debt-mf': { assetClass: 'debt-mf', purchasePrice: 500000, salePrice: 1000000, transferExpenses: 0, holdingMonths: 36, slabRate: 30, surchargeRate: 0 },
+      'gold-ltcg': { assetClass: 'gold', purchasePrice: 500000, salePrice: 1000000, transferExpenses: 0, holdingMonths: 30, slabRate: 30, surchargeRate: 0 },
+      'crypto': { assetClass: 'crypto', purchasePrice: 500000, salePrice: 1000000, transferExpenses: 25000, holdingMonths: 18, slabRate: 30, surchargeRate: 0 },
+      'loss': { assetClass: 'equity', purchasePrice: 800000, salePrice: 600000, transferExpenses: 2000, holdingMonths: 18, equityExemption: 125000, slabRate: 30, surchargeRate: 0 }
+    };
+
+    document.querySelectorAll('.preset-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const p = PRESETS[chip.dataset.preset];
+        if (!p) return;
+        assetClass = p.assetClass;
+        setActiveSegment('assetClassGroup', assetClass);
+        if (p.acquisitionEra) {
+          acquisitionEra = p.acquisitionEra;
+          setActiveSegment('acqEraGroup', acquisitionEra);
+          populateFYSelects(acquisitionEra);
+        }
+        if (p.buyFY) document.getElementById('buyFY').value = p.buyFY;
+        if (p.saleFY) document.getElementById('saleFY').value = p.saleFY;
+        if (p.improvementFY) document.getElementById('improvementFY').value = p.improvementFY;
+        setFieldValue('purchasePrice', p.purchasePrice, true);
+        setFieldValue('salePrice', p.salePrice, true);
+        setFieldValue('transferExpenses', p.transferExpenses, true);
+        setFieldValue('holdingMonths', p.holdingMonths, true);
+        if (p.improvementCost !== undefined) setFieldValue('improvementCost', p.improvementCost, true);
+        if (p.equityExemption !== undefined) setFieldValue('equityExemption', p.equityExemption, true);
+        if (p.slabRate !== undefined) document.getElementById('slabRate').value = String(p.slabRate);
+        if (p.surchargeRate !== undefined) document.getElementById('surchargeRate').value = String(p.surchargeRate);
+        syncAssetUI();
+        calculate();
+      });
+    });
+
+    // ===================== CAPITAL GAINS TAX ENGINE (FY 2026-27) =====================
+    function computeTaxComponents(taxableGain, baseRate, surchargeRate) {
+      const safeGain = Math.max(0, taxableGain);
+      const baseTax = safeGain * baseRate;
+      const surcharge = baseTax * surchargeRate;
+      const cess = (baseTax + surcharge) * CESS_RATE;
+      const totalTax = baseTax + surcharge + cess;
+      return { taxableGain: safeGain, baseRate, baseTax, surchargeRate, surcharge, cess, totalTax };
+    }
+
+    function computeCapitalGains(params) {
+      const {
+        assetClass: asset,
+        purchasePrice,
+        salePrice,
+        transferExpenses,
+        holdingMonths,
+        acquisitionEra: era,
+        buyFY,
+        saleFY,
+        improvementCost,
+        improvementFY,
+        equityExemption,
+        slabRate,
+        surchargeRate
+      } = params;
+
+      const effectiveExpenses = asset === 'crypto' ? 0 : Math.max(0, transferExpenses);
+      const effectiveImprovement = asset === 'property' ? Math.max(0, improvementCost) : 0;
+      const totalCost = Math.max(0, purchasePrice) + effectiveImprovement;
+      const grossGain = salePrice - totalCost - effectiveExpenses;
+      const slabDec = Math.max(0, Math.min(30, slabRate)) / 100;
+      const rawSurDec = Math.max(0, surchargeRate) / 100;
+      const safeEquityEx = Math.min(EQUITY_LTCG_EXEMPTION_MAX, Math.max(0, equityExemption));
+
+      // Initialize result structure
+      let classification = '';
+      let termType = 'gain'; // 'ltcg' | 'stcg' | 'vda' | 'loss'
+      let sectionRef = '';
+      let holdingRuleLabel = '';
+      let baseRate = 0;
+      let exemptOrIndexLabel = 'Exempt / Deduction';
+      let exemptOrIndexValue = 0;
+      let exemptOrIndexSub = 'None applicable';
+      let appliedTax = computeTaxComponents(0, 0, rawSurDec);
+      let effectiveSurDec = Math.min(0.15, rawSurDec);
+      let propertyDual = null;
+      let comparisonBars = null;
+      let notes = [];
+
+      if (asset === 'crypto') {
+        sectionRef = 'Sec 115BBH';
+        holdingRuleLabel = 'Flat rate · Any holding period';
+        if (transferExpenses > 0) {
+          notes.push(`Transfer/brokerage expenses of ${formatCurrency(transferExpenses)} are ignored under Sec 115BBH (only cost of acquisition is deductible).`);
+        }
+        if (grossGain <= 0) {
+          termType = 'loss';
+          classification = 'VDA Loss';
+          appliedTax = computeTaxComponents(0, 0.30, rawSurDec);
+          notes.push('Under Sec 115BBH, VDA losses cannot be set off against any other income (including other crypto gains) and cannot be carried forward.');
+        } else {
+          termType = 'vda';
+          classification = 'Crypto / VDA';
+          baseRate = 0.30;
+          effectiveSurDec = rawSurDec;
+          appliedTax = computeTaxComponents(grossGain, 0.30, effectiveSurDec);
+          notes.push('Flat 30% tax on net VDA gain (plus applicable surcharge & 4% cess). No Sec 156/87A rebate or indexation applies.');
+        }
+        const eqRef = computeTaxComponents(Math.max(0, grossGain - safeEquityEx), 0.125, Math.min(0.15, rawSurDec));
+        comparisonBars = {
+          title: 'Crypto / VDA vs. Equity LTCG',
+          subtitle: `Tax comparison on ${formatCurrency(Math.max(0, grossGain))} gain (Equity shown as reference)`,
+          items: [
+            { label: 'Crypto / VDA (30%)', tax: appliedTax },
+            { label: 'Equity LTCG (ref.)', tax: eqRef }
+          ]
+        };
+      } else if (asset === 'equity') {
+        const isLTCG = holdingMonths > 12;
+        effectiveSurDec = Math.min(0.15, rawSurDec); // Surcharge capped at 15% for equity STCG & LTCG
+        sectionRef = isLTCG ? 'Sec 112A' : 'Sec 111A';
+        holdingRuleLabel = isLTCG ? `${holdingMonths} mo (> 12 mo)` : `${holdingMonths} mo (≤ 12 mo)`;
+
+        if (grossGain <= 0) {
+          termType = 'loss';
+          classification = isLTCG ? 'LTCL (Equity)' : 'STCL (Equity)';
+          appliedTax = computeTaxComponents(0, isLTCG ? 0.125 : 0.20, effectiveSurDec);
+          notes.push(isLTCG
+            ? 'Long-Term Capital Loss can only be set off against LTCG (carried forward up to 8 assessment years if ITR is filed on time).'
+            : 'Short-Term Capital Loss can be set off against both STCG and LTCG (carried forward up to 8 assessment years if ITR is filed on time).');
+        } else if (isLTCG) {
+          termType = 'ltcg';
+          classification = 'LTCG (Equity)';
+          baseRate = 0.125;
+          const usedEx = Math.min(grossGain, safeEquityEx);
+          exemptOrIndexLabel = 'Annual Exemption';
+          exemptOrIndexValue = usedEx;
+          exemptOrIndexSub = `Limit remaining: ${formatCurrency(safeEquityEx)}`;
+          appliedTax = computeTaxComponents(Math.max(0, grossGain - safeEquityEx), 0.125, effectiveSurDec);
+          notes.push(`First ${formatCurrency(safeEquityEx)} of equity LTCG is exempt under Sec 112A; remaining ${formatCurrency(appliedTax.taxableGain)} is taxed at 12.5% + cess.`);
+        } else {
+          termType = 'stcg';
+          classification = 'STCG (Equity)';
+          baseRate = 0.20;
+          exemptOrIndexLabel = 'Annual Exemption';
+          exemptOrIndexValue = 0;
+          exemptOrIndexSub = 'None for STCG';
+          appliedTax = computeTaxComponents(grossGain, 0.20, effectiveSurDec);
+          const monthsNeeded = 13 - holdingMonths;
+          notes.push(`Holding ${monthsNeeded} more month${monthsNeeded === 1 ? '' : 's'} qualifies for LTCG (12.5% above ₹1.25L exemption).`);
+        }
+
+        const stcgAlt = computeTaxComponents(Math.max(0, grossGain), 0.20, effectiveSurDec);
+        const ltcgAlt = computeTaxComponents(Math.max(0, grossGain - safeEquityEx), 0.125, effectiveSurDec);
+        comparisonBars = {
+          title: 'Equity STCG vs. LTCG Tax',
+          subtitle: `Holding > 12 months saves ${formatCurrency(Math.max(0, stcgAlt.totalTax - ltcgAlt.totalTax))} on a ${formatCurrency(Math.max(0, grossGain))} gain`,
+          items: [
+            { label: 'STCG (20%, ≤ 12 mo)', tax: stcgAlt },
+            { label: 'LTCG (12.5%, > 12 mo)', tax: ltcgAlt }
+          ]
+        };
+      } else if (asset === 'debt-mf') {
+        sectionRef = 'Sec 50AA';
+        holdingRuleLabel = `${holdingMonths} mo · Always STCG`;
+        effectiveSurDec = rawSurDec;
+        if (grossGain <= 0) {
+          termType = 'loss';
+          classification = 'STCL (Debt MF)';
+          appliedTax = computeTaxComponents(0, slabDec, effectiveSurDec);
+          notes.push('Short-Term Capital Loss on Debt MF can be set off against both STCG and LTCG and carried forward up to 8 years.');
+        } else {
+          termType = 'stcg';
+          classification = 'STCG (Slab Rate)';
+          baseRate = slabDec;
+          appliedTax = computeTaxComponents(grossGain, slabDec, effectiveSurDec);
+          notes.push(`Post-April 2023 Debt MFs are deemed STCG under Sec 50AA regardless of holding period (${holdingMonths} mo), taxed at your ${slabRate}% slab rate.`);
+        }
+        const goldLtcgRef = computeTaxComponents(Math.max(0, grossGain), 0.125, Math.min(0.15, rawSurDec));
+        comparisonBars = {
+          title: 'Debt MF (Sec 50AA) vs. 12.5% LTCG',
+          subtitle: `Your ${slabRate}% slab rate vs. 12.5% LTCG (Gold/Unlisted reference)`,
+          items: [
+            { label: `Debt MF (${slabRate}% Slab)`, tax: appliedTax },
+            { label: '12.5% LTCG (ref.)', tax: goldLtcgRef }
+          ]
+        };
+      } else if (asset === 'gold') {
+        const isLTCG = holdingMonths > 24;
+        effectiveSurDec = isLTCG ? Math.min(0.15, rawSurDec) : rawSurDec;
+        sectionRef = isLTCG ? 'Sec 112' : 'Slab Rate';
+        holdingRuleLabel = isLTCG ? `${holdingMonths} mo (> 24 mo)` : `${holdingMonths} mo (≤ 24 mo)`;
+
+        if (grossGain <= 0) {
+          termType = 'loss';
+          classification = isLTCG ? 'LTCL (Gold)' : 'STCL (Gold)';
+          appliedTax = computeTaxComponents(0, isLTCG ? 0.125 : slabDec, effectiveSurDec);
+          notes.push(isLTCG
+            ? 'Long-Term Capital Loss can only be set off against LTCG (carried forward up to 8 years).'
+            : 'Short-Term Capital Loss can be set off against both STCG and LTCG (carried forward up to 8 years).');
+        } else if (isLTCG) {
+          termType = 'ltcg';
+          classification = 'LTCG (Gold / Unlisted)';
+          baseRate = 0.125;
+          exemptOrIndexLabel = 'Indexation Benefit';
+          exemptOrIndexValue = 0;
+          exemptOrIndexSub = 'Removed from Jul 2024';
+          appliedTax = computeTaxComponents(grossGain, 0.125, effectiveSurDec);
+          notes.push('Held > 24 months: taxed at flat 12.5% without indexation (plus applicable surcharge & 4% cess).');
+        } else {
+          termType = 'stcg';
+          classification = 'STCG (Slab Rate)';
+          baseRate = slabDec;
+          appliedTax = computeTaxComponents(grossGain, slabDec, effectiveSurDec);
+          const monthsNeeded = 25 - holdingMonths;
+          notes.push(`Holding ${monthsNeeded} more month${monthsNeeded === 1 ? '' : 's'} moves this from your ${slabRate}% slab rate to 12.5% LTCG.`);
+        }
+
+        const stcgAlt = computeTaxComponents(Math.max(0, grossGain), slabDec, rawSurDec);
+        const ltcgAlt = computeTaxComponents(Math.max(0, grossGain), 0.125, Math.min(0.15, rawSurDec));
+        comparisonBars = {
+          title: 'Gold / Unlisted: STCG vs. LTCG',
+          subtitle: `Slab rate (${slabRate}%) vs. 12.5% LTCG after 24 months`,
+          items: [
+            { label: `STCG (${slabRate}%, ≤ 24 mo)`, tax: stcgAlt },
+            { label: 'LTCG (12.5%, > 24 mo)', tax: ltcgAlt }
+          ]
+        };
+      } else if (asset === 'property') {
+        const isLTCG = holdingMonths > 24;
+        const buyCII = CII_TABLE[buyFY] || 167;
+        const saleCII = CII_TABLE[saleFY] || 384;
+        const safeImpFY = fyStartYear(improvementFY) > fyStartYear(saleFY) ? saleFY : improvementFY;
+        const impCII = CII_TABLE[safeImpFY] || saleCII;
+        const buyIndexInvalid = fyStartYear(buyFY) > fyStartYear(saleFY);
+        const effectiveBuyCII = buyIndexInvalid ? saleCII : buyCII;
+
+        const ciiRatio = saleCII / effectiveBuyCII;
+        const impRatio = saleCII / impCII;
+        const indexedPurchaseCost = purchasePrice * ciiRatio;
+        const indexedImpCost = effectiveImprovement * impRatio;
+        const totalIndexedCost = indexedPurchaseCost + indexedImpCost;
+        const indexedGain = salePrice - totalIndexedCost - effectiveExpenses;
+        const indexationUplift = totalIndexedCost - totalCost;
+
+        if (buyIndexInvalid) {
+          notes.push(`Purchase FY (${buyFY}) is after Sale FY (${saleFY}); CII multiplier clamped to 1.0000x.`);
+        }
+        if (fyStartYear(improvementFY) > fyStartYear(saleFY) && effectiveImprovement > 0) {
+          notes.push(`Improvement FY (${improvementFY}) is after Sale FY (${saleFY}); improvement CII multiplier clamped to 1.0000x.`);
+        }
+
+        if (grossGain <= 0) {
+          termType = 'loss';
+          classification = isLTCG ? 'LTCL (Property)' : 'STCL (Property)';
+          sectionRef = isLTCG ? 'Sec 112' : 'Slab Rate';
+          holdingRuleLabel = isLTCG ? `${holdingMonths} mo (> 24 mo)` : `${holdingMonths} mo (≤ 24 mo)`;
+          appliedTax = computeTaxComponents(0, 0.125, Math.min(0.15, rawSurDec));
+          notes.push(isLTCG
+            ? 'Long-Term Capital Loss can be set off against LTCG and carried forward up to 8 assessment years.'
+            : 'Short-Term Capital Loss can be set off against both STCG and LTCG and carried forward up to 8 assessment years.');
+          comparisonBars = {
+            title: 'Property Tax Comparison',
+            subtitle: 'No tax payable in a capital loss scenario',
+            items: [
+              { label: 'Flat 12.5%', tax: computeTaxComponents(0, 0.125, 0) },
+              { label: 'Indexed 20%', tax: computeTaxComponents(0, 0.20, 0) }
+            ]
+          };
+        } else if (!isLTCG) {
+          termType = 'stcg';
+          classification = 'STCG (Property)';
+          sectionRef = 'Slab Rate';
+          holdingRuleLabel = `${holdingMonths} mo (≤ 24 mo)`;
+          effectiveSurDec = rawSurDec;
+          baseRate = slabDec;
+          appliedTax = computeTaxComponents(grossGain, slabDec, effectiveSurDec);
+          const monthsNeeded = 25 - holdingMonths;
+          notes.push(`Held ≤ 24 months: taxed at your ${slabRate}% slab rate without indexation. Holding ${monthsNeeded} more month${monthsNeeded === 1 ? '' : 's'} unlocks LTCG.`);
+
+          const ltcgFlat = computeTaxComponents(grossGain, 0.125, Math.min(0.15, rawSurDec));
+          comparisonBars = {
+            title: 'Property: STCG vs. LTCG (12.5%)',
+            subtitle: `Slab rate (${slabRate}%) vs. 12.5% flat LTCG after 24 months`,
+            items: [
+              { label: `STCG (${slabRate}%, ≤ 24 mo)`, tax: appliedTax },
+              { label: 'LTCG (12.5%, > 24 mo)', tax: ltcgFlat }
+            ]
+          };
+        } else if (era === 'after') {
+          termType = 'ltcg';
+          classification = 'LTCG (Property)';
+          sectionRef = 'Sec 112 (Post-Jul 2024)';
+          holdingRuleLabel = `${holdingMonths} mo (> 24 mo)`;
+          effectiveSurDec = Math.min(0.15, rawSurDec);
+          baseRate = 0.125;
+          exemptOrIndexLabel = 'Indexation Benefit';
+          exemptOrIndexValue = 0;
+          exemptOrIndexSub = 'Bought on/after 23 Jul 2024';
+          appliedTax = computeTaxComponents(grossGain, 0.125, effectiveSurDec);
+          notes.push('Properties acquired on or after 23 July 2024 are taxed at flat 12.5% LTCG without indexation benefit.');
+
+          const stcgRef = computeTaxComponents(grossGain, slabDec, rawSurDec);
+          comparisonBars = {
+            title: 'Property: STCG vs. LTCG (12.5%)',
+            subtitle: `Post-23 Jul 2024 property taxed at flat 12.5% LTCG`,
+            items: [
+              { label: `STCG (${slabRate}%, ≤ 24 mo)`, tax: stcgRef },
+              { label: 'LTCG (12.5% Flat)', tax: appliedTax }
+            ]
+          };
+        } else {
+          // Pre-23 July 2024 Resident Individual/HUF: DUAL-TAXATION CHOICE!
+          termType = 'ltcg';
+          effectiveSurDec = Math.min(0.15, rawSurDec);
+          sectionRef = 'Sec 112 (Pre-Jul 2024 Dual)';
+          holdingRuleLabel = `${holdingMonths} mo (> 24 mo)`;
+
+          const flatTax = computeTaxComponents(grossGain, 0.125, effectiveSurDec);
+          const idxTax = computeTaxComponents(Math.max(0, indexedGain), 0.20, effectiveSurDec);
+          const diff = flatTax.totalTax - idxTax.totalTax;
+          const winner = Math.abs(diff) < 1 ? 'tie' : (idxTax.totalTax < flatTax.totalTax ? 'indexed' : 'flat');
+          const savings = Math.abs(diff);
+
+          propertyDual = {
+            buyFY,
+            saleFY,
+            buyCII: effectiveBuyCII,
+            saleCII,
+            ciiRatio,
+            improvementFY: safeImpFY,
+            impCII,
+            impRatio,
+            indexedPurchaseCost,
+            indexedImpCost,
+            totalIndexedCost,
+            indexationUplift,
+            unindexedGain: grossGain,
+            indexedGain,
+            flatTax,
+            idxTax,
+            winner,
+            savings
+          };
+
+          if (winner === 'indexed') {
+            classification = 'LTCG · 20% Indexed';
+            baseRate = 0.20;
+            appliedTax = idxTax;
+            exemptOrIndexLabel = 'Indexation Uplift';
+            exemptOrIndexValue = indexationUplift;
+            exemptOrIndexSub = `CII ${effectiveBuyCII} → ${saleCII} (${ciiRatio.toFixed(4)}x)`;
+          } else {
+            classification = 'LTCG · 12.5% Flat';
+            baseRate = 0.125;
+            appliedTax = flatTax;
+            exemptOrIndexLabel = 'Indexation Uplift';
+            exemptOrIndexValue = indexationUplift;
+            exemptOrIndexSub = `12.5% flat is cheaper`;
+          }
+
+          if (indexedGain <= 0 && grossGain > 0) {
+            notes.push('Under the 20% indexed option, indexed cost exceeds sale proceeds — tax drops to ₹0 (note: no loss carry-forward is allowed where unindexed gain is positive).');
+          }
+
+          comparisonBars = {
+            title: 'Property Pre-Jul 2024: Flat vs. Indexed',
+            subtitle: winner === 'tie'
+              ? 'Both options result in identical tax payable'
+              : `${winner === 'indexed' ? '20% Indexed' : '12.5% Flat'} saves ${formatCurrency(savings)} (incl. cess)`,
+            items: [
+              { label: '12.5% Flat (No Index.)', tax: flatTax },
+              { label: '20% Indexed (CII)', tax: idxTax }
+            ]
+          };
+        }
+      }
+
+      const netProceeds = Math.max(0, salePrice - effectiveExpenses - appliedTax.totalTax);
+      const netProfitAfterTax = grossGain - appliedTax.totalTax;
+      const effectiveRateOfGain = grossGain > 0 ? (appliedTax.totalTax / grossGain) * 100 : 0;
+      const effectiveRateOfSale = salePrice > 0 ? (appliedTax.totalTax / salePrice) * 100 : 0;
+
+      return {
+        params: { ...params, effectiveExpenses, effectiveImprovement, totalCost },
+        grossGain,
+        termType,
+        classification,
+        sectionRef,
+        holdingRuleLabel,
+        baseRate,
+        effectiveSurDec,
+        exemptOrIndexLabel,
+        exemptOrIndexValue,
+        exemptOrIndexSub,
+        appliedTax,
+        propertyDual,
+        comparisonBars,
+        notes,
+        netProceeds,
+        netProfitAfterTax,
+        effectiveRateOfGain,
+        effectiveRateOfSale
+      };
+    }
+
+    // ===================== RENDERERS =====================
+    function renderStatus(res) {
+      const el = document.getElementById('statusMessage');
+      el.className = 'status';
+      let primary = '';
+
+      if (res.params.salePrice === 0 && res.params.purchasePrice === 0) {
+        el.classList.add('status-tie');
+        primary = `<strong>Enter purchase and sale prices</strong> to calculate FY 2026–27 capital gains tax.`;
+      } else if (res.termType === 'loss') {
+        el.classList.add('status-loss');
+        primary = `<strong>${res.classification} (${formatCurrency(res.grossGain)}) — ₹0 tax payable.</strong> ${res.sectionRef} rules apply to any eligible set-off or carry-forward.`;
+      } else if (res.propertyDual) {
+        const pd = res.propertyDual;
+        if (pd.winner === 'indexed') {
+          primary = `<strong>20% With CII Indexation wins!</strong> Tax is <strong>${formatCurrency(pd.idxTax.totalTax)}</strong> vs. ${formatCurrency(pd.flatTax.totalTax)} under 12.5% flat — saving <strong>${formatCurrency(pd.savings)}</strong> (CII ${pd.buyCII} → ${pd.saleCII}).`;
+        } else if (pd.winner === 'flat') {
+          primary = `<strong>12.5% Flat (No Indexation) wins!</strong> Tax is <strong>${formatCurrency(pd.flatTax.totalTax)}</strong> vs. ${formatCurrency(pd.idxTax.totalTax)} under 20% indexed — saving <strong>${formatCurrency(pd.savings)}</strong>.`;
+        } else {
+          el.classList.add('status-tie');
+          primary = `<strong>Both Property LTCG options tie</strong> at <strong>${formatCurrency(pd.flatTax.totalTax)}</strong> tax payable.`;
+        }
+      } else if (res.termType === 'vda') {
+        el.classList.add('status-warn');
+        primary = `<strong>Crypto / VDA Gain (Sec 115BBH):</strong> Taxed at flat <strong>30%</strong> (+ ${Math.round(res.effectiveSurDec * 100)}% surcharge &amp; 4% cess) = <strong>${formatCurrency(res.appliedTax.totalTax)}</strong>.`;
+      } else if (res.termType === 'ltcg') {
+        primary = `<strong>${res.classification} (${res.sectionRef}):</strong> Base rate <strong>${(res.baseRate * 100).toFixed(1).replace(/\.0$/, '')}%</strong> → Total tax payable <strong>${formatCurrency(res.appliedTax.totalTax)}</strong> (incl. 4% cess).`;
+      } else {
+        el.classList.add('status-warn');
+        primary = `<strong>${res.classification} (${res.sectionRef}):</strong> Base rate <strong>${(res.baseRate * 100).toFixed(1).replace(/\.0$/, '')}%</strong> → Total tax payable <strong>${formatCurrency(res.appliedTax.totalTax)}</strong> (incl. 4% cess).`;
+      }
+
+      const notesHtml = res.notes.map(n => `<div class="status-note">• ${n}</div>`).join('');
+      el.innerHTML = primary + notesHtml;
+    }
+
+    function renderKPIs(res) {
+      const gainLabel = document.getElementById('kpiGainLabel');
+      const gainEl = document.getElementById('kpiGain');
+      gainLabel.textContent = res.grossGain < 0 ? 'Gross Capital Loss' : 'Gross Capital Gain';
+      gainEl.textContent = formatCurrency(res.grossGain);
+      gainEl.className = 'result-value ' + (res.grossGain < 0 ? 'value-tax' : 'value-neutral');
+      document.getElementById('kpiGainSub').textContent = res.params.assetClass === 'crypto'
+        ? 'Sale − Cost (no expenses)'
+        : res.params.effectiveImprovement > 0
+          ? 'Sale − Cost − Imp. − Exp.'
+          : 'Sale − Cost − Expenses';
+
+      document.getElementById('kpiClass').textContent = res.classification;
+      document.getElementById('kpiClassSub').textContent = `${res.sectionRef} · ${res.holdingRuleLabel}`;
+
+      document.getElementById('kpiDedLabel').textContent = res.exemptOrIndexLabel;
+      document.getElementById('kpiDed').textContent = formatCurrency(res.exemptOrIndexValue);
+      document.getElementById('kpiDedSub').textContent = res.exemptOrIndexSub;
+
+      document.getElementById('kpiTax').textContent = formatCurrency(res.appliedTax.totalTax);
+      document.getElementById('kpiTaxSub').textContent = res.effectiveSurDec > 0
+        ? `Incl. ${Math.round(res.effectiveSurDec * 100)}% sur. + 4% cess`
+        : `Base ${formatCurrency(res.appliedTax.baseTax)} + Cess ${formatCurrency(res.appliedTax.cess)}`;
+
+      document.getElementById('kpiEffRate').textContent = formatPct(res.effectiveRateOfGain);
+      document.getElementById('kpiEffRateSub').textContent = `Of gain · ${formatPct(res.effectiveRateOfSale)} of sale`;
+
+      document.getElementById('kpiNetProceeds').textContent = formatCurrency(res.netProceeds);
+      document.getElementById('kpiNetProfitSub').textContent = `Profit after tax: ${formatCurrency(res.netProfitAfterTax)}`;
+
+      // Sync dynamic field tags
+      const holdingTag = document.getElementById('holdingTag');
+      if (holdingTag) {
+        if (res.params.assetClass === 'crypto') {
+          holdingTag.textContent = 'Flat 30% VDA';
+          holdingTag.className = 'regime-tag tag-warn';
+        } else if (res.params.assetClass === 'debt-mf') {
+          holdingTag.textContent = 'Always STCG';
+          holdingTag.className = 'regime-tag tag-warn';
+        } else if (res.params.assetClass === 'equity') {
+          const isLT = res.params.holdingMonths > 12;
+          holdingTag.textContent = isLT ? 'LTCG (> 12 mo)' : 'STCG (≤ 12 mo)';
+          holdingTag.className = isLT ? 'regime-tag tag-accent' : 'regime-tag tag-warn';
+        } else {
+          const isLT = res.params.holdingMonths > 24;
+          holdingTag.textContent = isLT ? 'LTCG (> 24 mo)' : 'STCG (≤ 24 mo)';
+          holdingTag.className = isLT ? 'regime-tag tag-accent' : 'regime-tag tag-warn';
+        }
+      }
+      const surTag = document.getElementById('surchargeCapTag');
+      if (surTag) {
+        const isCapped15 = res.params.assetClass === 'equity' || res.termType === 'ltcg';
+        surTag.textContent = isCapped15 ? 'Max 15% cap' : 'Slab / VDA rate';
+        surTag.className = isCapped15 ? 'regime-tag tag-accent' : 'regime-tag';
+      }
+    }
+
+    function renderComparisonTable(res) {
+      const wrap = document.getElementById('comparisonTableWrap');
+      const titleEl = document.getElementById('compTableTitle');
+      const subEl = document.getElementById('compTableSub');
+
+      if (res.propertyDual) {
+        const pd = res.propertyDual;
+        const p = res.params;
+        const flatWin = pd.winner === 'flat';
+        const idxWin = pd.winner === 'indexed';
+        titleEl.textContent = 'Property Dual-Taxation Comparison (Pre-23 July 2024)';
+        subEl.textContent = `Side-by-side Sec 112 comparison: 12.5% flat vs. 20% with CBDT CII indexation (${pd.buyFY} → ${pd.saleFY})`;
+
+        const rows = [
+          { label: 'Sale Price / Full Consideration', a: formatCurrency(p.salePrice), b: formatCurrency(p.salePrice) },
+          { label: 'Less: Transfer / Brokerage Expenses', a: formatDeductionRow(p.effectiveExpenses), b: formatDeductionRow(p.effectiveExpenses), cls: 'cell-deduction' },
+          { label: `Purchase Cost (FY ${pd.buyFY})`, a: formatCurrency(p.purchasePrice), b: `${formatCurrency(p.purchasePrice)} × (${pd.saleCII}/${pd.buyCII})` },
+          { label: 'CII Indexation Multiplier', a: 'Not Applicable', b: `${pd.ciiRatio.toFixed(4)}x` },
+          { label: 'Deductible Cost of Acquisition', a: formatDeductionRow(p.purchasePrice), b: formatDeductionRow(pd.indexedPurchaseCost), cls: 'cell-deduction' }
+        ];
+
+        if (p.effectiveImprovement > 0) {
+          rows.push({
+            label: `Cost of Improvement (FY ${pd.improvementFY}, CII ${pd.impCII})`,
+            a: formatDeductionRow(p.effectiveImprovement),
+            b: `${formatDeductionRow(pd.indexedImpCost)} (${pd.impRatio.toFixed(4)}x)`,
+            cls: 'cell-deduction'
+          });
+        }
+
+        rows.push(
+          { label: 'Capital Gain (Computed)', a: formatCurrency(pd.unindexedGain), b: formatCurrency(pd.indexedGain), rowCls: 'row-subtotal' },
+          { label: 'Taxable Gain (Floored at ₹0)', a: formatCurrency(pd.flatTax.taxableGain), b: formatCurrency(pd.idxTax.taxableGain) },
+          { label: 'Base Tax Rate & Amount', a: `${formatCurrency(pd.flatTax.baseTax)} (12.5%)`, b: `${formatCurrency(pd.idxTax.baseTax)} (20%)` },
+          { label: `Surcharge (${Math.round(res.effectiveSurDec * 100)}%, capped 15%)`, a: formatCurrency(pd.flatTax.surcharge), b: formatCurrency(pd.idxTax.surcharge) },
+          { label: 'Health & Education Cess (4%)', a: formatCurrency(pd.flatTax.cess), b: formatCurrency(pd.idxTax.cess) },
+          {
+            label: 'Total Tax Payable',
+            a: formatCurrency(pd.flatTax.totalTax) + (flatWin ? '<span class="win-badge">Best</span>' : ''),
+            b: formatCurrency(pd.idxTax.totalTax) + (idxWin ? '<span class="win-badge">Best</span>' : ''),
+            rowCls: 'row-total',
+            aCls: flatWin ? 'cell-winner' : '',
+            bCls: idxWin ? 'cell-winner' : ''
+          },
+          {
+            label: 'Effective Rate (% of Unindexed Gain)',
+            a: formatPct(pd.unindexedGain > 0 ? (pd.flatTax.totalTax / pd.unindexedGain) * 100 : 0),
+            b: formatPct(pd.unindexedGain > 0 ? (pd.idxTax.totalTax / pd.unindexedGain) * 100 : 0)
+          },
+          {
+            label: 'Net Post-Tax Proceeds',
+            a: formatCurrency(Math.max(0, p.salePrice - p.effectiveExpenses - pd.flatTax.totalTax)),
+            b: formatCurrency(Math.max(0, p.salePrice - p.effectiveExpenses - pd.idxTax.totalTax))
+          }
+        );
+
+        let html = `<table><thead><tr><th>Component</th><th>12.5% Without Indexation</th><th>20% With CII Indexation</th></tr></thead><tbody>`;
+        rows.forEach(r => {
+          const trCls = r.rowCls ? ` class="${r.rowCls}"` : '';
+          const aCls = r.aCls ? ` class="${r.aCls}"` : (r.cls && r.a !== '₹0' ? ` class="${r.cls}"` : '');
+          const bCls = r.bCls ? ` class="${r.bCls}"` : (r.cls && r.b !== '₹0' ? ` class="${r.cls}"` : '');
+          html += `<tr${trCls}><td>${r.label}</td><td${aCls}>${r.a}</td><td${bCls}>${r.b}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        wrap.innerHTML = html;
+        return;
+      }
+
+      // Standard single-asset breakdown
+      const p = res.params;
+      const t = res.appliedTax;
+      titleEl.textContent = 'Tax Computation Breakdown';
+      subEl.textContent = `${ASSET_META[p.assetClass].name} · ${res.classification} (${res.sectionRef})`;
+
+      const rows = [
+        { label: 'Sale Price / Full Value of Consideration', val: formatCurrency(p.salePrice), note: 'Gross proceeds' },
+        { label: 'Less: Cost of Acquisition', val: formatDeductionRow(p.purchasePrice), note: 'Original purchase cost', cls: 'cell-deduction' }
+      ];
+      if (p.assetClass === 'property' && p.effectiveImprovement > 0) {
+        rows.push({ label: 'Less: Cost of Improvement', val: formatDeductionRow(p.effectiveImprovement), note: 'Unindexed capital additions', cls: 'cell-deduction' });
+      }
+      if (p.assetClass === 'crypto') {
+        rows.push({ label: 'Less: Transfer / Brokerage Expenses', val: '₹0 (Disallowed)', note: 'Sec 115BBH disallows expenses' });
+      } else {
+        rows.push({ label: 'Less: Transfer / Brokerage Expenses', val: formatDeductionRow(p.effectiveExpenses), note: 'Brokerage, stamp duty, legal', cls: 'cell-deduction' });
+      }
+      rows.push({
+        label: res.grossGain < 0 ? 'Gross Capital Loss' : 'Gross Capital Gain',
+        val: formatCurrency(res.grossGain),
+        note: res.grossGain < 0 ? 'No tax payable' : res.holdingRuleLabel,
+        rowCls: 'row-subtotal'
+      });
+      if (p.assetClass === 'equity' && res.termType === 'ltcg') {
+        rows.push({
+          label: 'Less: Annual Equity LTCG Exemption',
+          val: formatDeductionRow(res.exemptOrIndexValue),
+          note: 'Sec 112A · ₹1,25,000/FY aggregate limit',
+          cls: 'cell-deduction'
+        });
+      }
+      rows.push(
+        { label: 'Net Taxable Capital Gain', val: formatCurrency(t.taxableGain), note: 'Floored at ₹0' },
+        { label: `Base Tax (${(res.baseRate * 100).toFixed(1).replace(/\.0$/, '')}%)`, val: formatCurrency(t.baseTax), note: res.sectionRef },
+        { label: `Surcharge (${Math.round(t.surchargeRate * 100)}%)`, val: formatCurrency(t.surcharge), note: p.assetClass === 'equity' || res.termType === 'ltcg' ? 'Capped at 15% for Equity & LTCG' : 'Based on total income bracket' },
+        { label: 'Health & Education Cess (4%)', val: formatCurrency(t.cess), note: '4% on (Base Tax + Surcharge)' },
+        { label: 'Total Tax Payable', val: formatCurrency(t.totalTax), note: `Effective ${formatPct(res.effectiveRateOfGain)} of gain`, rowCls: 'row-total', valCls: 'cell-winner' },
+        { label: 'Net Post-Tax Proceeds', val: formatCurrency(res.netProceeds), note: 'Sale − Expenses − Tax' },
+        { label: 'Net Profit / (Loss) After Tax', val: formatCurrency(res.netProfitAfterTax), note: 'After all costs & taxes' }
+      );
+
+      let html = `<table><thead><tr><th>Line Item</th><th>Amount</th><th class="col-left">Rule / Note</th></tr></thead><tbody>`;
+      rows.forEach(r => {
+        const trCls = r.rowCls ? ` class="${r.rowCls}"` : '';
+        const tdCls = r.valCls ? ` class="${r.valCls}"` : (r.cls && r.val !== '₹0' ? ` class="${r.cls}"` : '');
+        html += `<tr${trCls}><td>${r.label}</td><td${tdCls}>${r.val}</td><td class="cell-note">${r.note}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    function renderReferenceTable(activeAsset) {
+      const refRows = [
+        { key: 'equity', asset: 'Listed Equity / Equity MF (STT paid)', threshold: '> 12 months', stcg: '20%', ltcg: '12.5% above ₹1.25L/FY', idx: 'No' },
+        { key: 'debt-mf', asset: 'Debt MF (post-Apr 2023, Sec 50AA)', threshold: 'Any period', stcg: 'Slab rate', ltcg: 'Not applicable (STCG)', idx: 'No' },
+        { key: 'gold', asset: 'Gold / Gold ETF / Silver / Unlisted', threshold: '> 24 months', stcg: 'Slab rate', ltcg: '12.5%', idx: 'No' },
+        { key: 'property', asset: 'Real Estate (before 23 Jul 2024)', threshold: '> 24 months', stcg: 'Slab rate', ltcg: 'Lower of 12.5% or 20%*', idx: 'Optional (20%)' },
+        { key: 'property', asset: 'Real Estate (on/after 23 Jul 2024)', threshold: '> 24 months', stcg: 'Slab rate', ltcg: '12.5%', idx: 'No' },
+        { key: 'crypto', asset: 'Crypto / VDA (Sec 115BBH)', threshold: 'Any period', stcg: 'Flat 30%', ltcg: 'Flat 30%', idx: 'No (no exp. ded.)' }
+      ];
+
+      let html = `<table><thead><tr><th class="col-left">Asset Class</th><th class="col-left">LTCG Threshold</th><th class="col-left">STCG Rate</th><th class="col-left">LTCG Rate</th><th class="col-left">Indexation</th></tr></thead><tbody>`;
+      refRows.forEach(r => {
+        const isActive = r.key === activeAsset && !(
+          r.key === 'property' && (
+            (acquisitionEra === 'before' && r.asset.includes('on/after')) ||
+            (acquisitionEra === 'after' && r.asset.includes('before'))
+          )
+        );
+        const trCls = isActive ? ' class="row-active-asset"' : '';
+        const pill = isActive ? '<span class="active-pill">Selected</span>' : '';
+        html += `<tr${trCls}><td class="col-left">${r.asset}${pill}</td><td class="col-left">${r.threshold}</td><td class="col-left">${r.stcg}</td><td class="col-left">${r.ltcg}</td><td class="col-left">${r.idx}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('referenceTableWrap').innerHTML = html;
+    }
+
+    function renderCIIGrid(res) {
+      const grid = document.getElementById('ciiGrid');
+      const isProp = res.params.assetClass === 'property';
+      const buyFY = isProp ? res.params.buyFY : null;
+      const saleFY = isProp ? res.params.saleFY : '2026-27';
+      const impFY = isProp && res.params.effectiveImprovement > 0 ? res.params.improvementFY : null;
+
+      grid.innerHTML = FY_LIST.map(fy => {
+        let cls = 'cii-item';
+        if (fy === saleFY) cls += ' cii-sale';
+        else if (fy === buyFY) cls += ' cii-buy';
+        else if (fy === impFY) cls += ' cii-imp';
+        return `<div class="${cls}"><span>${fy}</span><strong>${CII_TABLE[fy]}</strong></div>`;
+      }).join('');
+
+      if (isProp) {
+        const buyCII = CII_TABLE[res.params.buyFY] || 167;
+        const saleCII = CII_TABLE[res.params.saleFY] || 384;
+        const ratio = fyStartYear(res.params.buyFY) > fyStartYear(res.params.saleFY) ? 1 : saleCII / buyCII;
+        document.getElementById('ciiRatioBadge').textContent = `CII Ratio: ${saleCII} / ${buyCII} = ${ratio.toFixed(4)}x`;
+        document.getElementById('buyFYHint').textContent = `CII ${res.params.buyFY} = ${buyCII} (pre-2001 uses 2001–02 = 100).`;
+        document.getElementById('saleFYHint').textContent = `CII ${res.params.saleFY} = ${saleCII}.`;
+        document.getElementById('improvementFYHint').textContent = `CII ${res.params.improvementFY} = ${CII_TABLE[res.params.improvementFY] || 0}.`;
+      }
+    }
+
+    function renderProceedsChart(res) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('proceedsChart').getContext('2d');
+      const p = res.params;
+
+      let labels, values, colors;
+      if (p.salePrice <= 0 && p.totalCost <= 0) {
+        labels = ['No Data'];
+        values = [1];
+        colors = [palette.cessColor];
+        document.getElementById('doughnutSub').textContent = 'Enter transaction values to visualize proceeds breakdown';
+      } else if (res.grossGain <= 0) {
+        const lossAmt = Math.abs(res.grossGain);
+        labels = ['Sale Proceeds Recovered', 'Capital Loss'];
+        values = [Math.max(0, p.salePrice - p.effectiveExpenses), Math.round(lossAmt)];
+        colors = [palette.costColor, palette.taxColor];
+        document.getElementById('doughnutSub').textContent = 'Capital loss scenario: ₹0 tax payable';
+      } else {
+        const costPlusExp = Math.round(p.totalCost + p.effectiveExpenses);
+        const taxAmt = Math.round(res.appliedTax.totalTax);
+        const netGain = Math.max(0, Math.round(res.grossGain - res.appliedTax.totalTax));
+        const costLabel = p.assetClass === 'crypto' ? 'Cost of Acquisition' : 'Cost + Expenses';
+        labels = [costLabel, 'Net Gain Kept', 'Tax Payable'];
+        values = [costPlusExp, netGain, taxAmt];
+        colors = [palette.costColor, palette.newColor, palette.taxColor];
+        document.getElementById('doughnutSub').textContent = `Split of ${formatCurrency(p.salePrice)} gross sale consideration`;
+      }
+
+      if (proceedsChart) proceedsChart.destroy();
+
+      proceedsChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: colors,
+            borderColor: palette.cardBg,
+            borderWidth: 2,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  const raw = Number(context.raw) || 0;
+                  const sum = context.dataset.data.reduce((a, b) => a + (Number(b) || 0), 0);
+                  const pct = sum > 0 ? (raw / sum) * 100 : 0;
+                  return `${context.label}: ${formatCurrency(raw)} (${pct.toFixed(1)}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderComparisonChart(res) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('comparisonChart').getContext('2d');
+      const cb = res.comparisonBars;
+      document.getElementById('barChartTitle').textContent = cb.title;
+      document.getElementById('barChartSub').textContent = cb.subtitle;
+
+      const labels = cb.items.map(i => i.label);
+      const baseData = cb.items.map(i => Math.round(i.tax.baseTax));
+      const surData = cb.items.map(i => Math.round(i.tax.surcharge));
+      const cessData = cb.items.map(i => Math.round(i.tax.cess));
+
+      if (comparisonChart) comparisonChart.destroy();
+
+      comparisonChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Base Tax',
+              data: baseData,
+              backgroundColor: [palette.oldColor, palette.newColor],
+              borderRadius: 0,
+              maxBarThickness: 78
+            },
+            {
+              label: 'Surcharge',
+              data: surData,
+              backgroundColor: palette.surchargeColor,
+              borderRadius: 0,
+              maxBarThickness: 78
+            },
+            {
+              label: 'Health & Ed. Cess (4%)',
+              data: cessData,
+              backgroundColor: palette.cessColor,
+              borderRadius: { topLeft: 4, topRight: 4 },
+              maxBarThickness: 78
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw)}`,
+                footer: (items) => {
+                  const total = items.reduce((sum, item) => sum + (Number(item.raw) || 0), 0);
+                  return `Total Tax: ${formatCurrency(total)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              ticks: {
+                color: palette.textSecondary,
+                font: { family: 'Work Sans', size: 12, weight: '500' }
+              },
+              grid: { display: false }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChartColors() {
+      const palette = getThemePalette();
+
+      if (proceedsChart) {
+        const labelCount = proceedsChart.data.labels.length;
+        if (labelCount === 3) {
+          proceedsChart.data.datasets[0].backgroundColor = [palette.costColor, palette.newColor, palette.taxColor];
+        } else if (labelCount === 2) {
+          proceedsChart.data.datasets[0].backgroundColor = [palette.costColor, palette.taxColor];
+        } else {
+          proceedsChart.data.datasets[0].backgroundColor = [palette.cessColor];
+        }
+        proceedsChart.data.datasets[0].borderColor = palette.cardBg;
+        proceedsChart.options.plugins.legend.labels.color = palette.textSecondary;
+        proceedsChart.update();
+      }
+
+      if (comparisonChart) {
+        comparisonChart.data.datasets[0].backgroundColor = [palette.oldColor, palette.newColor];
+        comparisonChart.data.datasets[1].backgroundColor = palette.surchargeColor;
+        comparisonChart.data.datasets[2].backgroundColor = palette.cessColor;
+        comparisonChart.options.scales.x.ticks.color = palette.textSecondary;
+        comparisonChart.options.scales.y.ticks.color = palette.textMuted;
+        comparisonChart.options.scales.y.grid.color = palette.grid;
+        comparisonChart.options.plugins.legend.labels.color = palette.textSecondary;
+        comparisonChart.update();
+      }
+    }
+
+    function getParams() {
+      return {
+        assetClass,
+        purchasePrice: parseNonNegative('purchasePrice', DEFAULTS.purchasePrice),
+        salePrice: parseNonNegative('salePrice', DEFAULTS.salePrice),
+        transferExpenses: parseNonNegative('transferExpenses', DEFAULTS.transferExpenses),
+        holdingMonths: Math.max(1, parseNonNegative('holdingMonths', DEFAULTS.holdingMonths)),
+        acquisitionEra,
+        buyFY: document.getElementById('buyFY').value || DEFAULTS.buyFY,
+        saleFY: document.getElementById('saleFY').value || DEFAULTS.saleFY,
+        improvementCost: parseNonNegative('improvementCost', DEFAULTS.improvementCost),
+        improvementFY: document.getElementById('improvementFY').value || DEFAULTS.improvementFY,
+        equityExemption: Math.min(EQUITY_LTCG_EXEMPTION_MAX, parseNonNegative('equityExemption', DEFAULTS.equityExemption)),
+        slabRate: Number(document.getElementById('slabRate').value) || 0,
+        surchargeRate: Number(document.getElementById('surchargeRate').value) || 0
+      };
+    }
+
+    function calculate() {
+      const res = computeCapitalGains(getParams());
+      renderStatus(res);
+      renderKPIs(res);
+      renderComparisonTable(res);
+      renderProceedsChart(res);
+      renderComparisonChart(res);
+      renderReferenceTable(res.params.assetClass);
+      renderCIIGrid(res);
+    }
+
+    function resetDefaults() {
+      assetClass = DEFAULTS.assetClass;
+      acquisitionEra = DEFAULTS.acquisitionEra;
+      setActiveSegment('assetClassGroup', assetClass);
+      setActiveSegment('acqEraGroup', acquisitionEra);
+      populateFYSelects(acquisitionEra);
+      document.getElementById('buyFY').value = DEFAULTS.buyFY;
+      document.getElementById('saleFY').value = DEFAULTS.saleFY;
+      document.getElementById('improvementFY').value = DEFAULTS.improvementFY;
+      document.getElementById('slabRate').value = String(DEFAULTS.slabRate);
+      document.getElementById('surchargeRate').value = String(DEFAULTS.surchargeRate);
+      setFieldValue('purchasePrice', DEFAULTS.purchasePrice, true);
+      setFieldValue('salePrice', DEFAULTS.salePrice, true);
+      setFieldValue('transferExpenses', DEFAULTS.transferExpenses, true);
+      setFieldValue('holdingMonths', DEFAULTS.holdingMonths, true);
+      setFieldValue('improvementCost', DEFAULTS.improvementCost, true);
+      setFieldValue('equityExemption', DEFAULTS.equityExemption, true);
+      syncAssetUI();
+      calculate();
+    }
+
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+    document.getElementById('resetBtn').addEventListener('click', resetDefaults);
+
+    populateFYSelects(acquisitionEra);
+    syncAssetUI();
+    calculate();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (proceedsChart) proceedsChart.update('none');
+        if (comparisonChart) comparisonChart.update('none');
+      });
+    }
+  </script>
+</body>
+</html>
