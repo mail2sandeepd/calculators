@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Term Life Insurance Cover Calculator · SD Wealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin></script>
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --bg-input: rgba(255, 255, 255, 0.05);
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --text-primary: #F9FAFB;
+      --text-secondary: #D1D5DB;
+      --text-muted: #9CA3AF;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-light: rgba(255, 255, 255, 0.06);
+      --accent: #10B981;
+      --accent-dark: #047857;
+      --accent-glow: rgba(16, 185, 129, 0.3);
+      --accent-secondary: #06D6A0;
+      --neutral: #9CA3AF;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --body-gradient: radial-gradient(ellipse at 20% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+      --pv-color: #10B981;
+      --home-loan-color: #F59E0B;
+      --other-loan-color: #FB923C;
+      --goals-color: #06B6D4;
+      --buffer-color: #818CF8;
+      --existing-cover-color: #94A3B8;
+      --liquid-color: #38BDF8;
+      --gap-color: #F43F5E;
+      --practical-color: #34D399;
+      --total-line-color: #F9FAFB;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #FCD34D;
+      --danger-bg: rgba(244, 63, 94, 0.12);
+      --danger-border: rgba(244, 63, 94, 0.45);
+      --danger-text: #FDA4AF;
+      --milestone-bg: rgba(16, 185, 129, 0.12);
+      --milestone-border: rgba(16, 185, 129, 0.4);
+      --milestone-row-bg: rgba(16, 185, 129, 0.07);
+    }
+
+    body.light {
+      --bg-primary: #ffffff;
+      --bg-secondary: #F9FAFB;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-input: rgba(0, 0, 0, 0.04);
+      --bg-hover: rgba(17, 24, 39, 0.04);
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --border: rgba(17, 24, 39, 0.1);
+      --border-light: rgba(17, 24, 39, 0.06);
+      --accent: #064E3B;
+      --accent-dark: #047857;
+      --accent-glow: rgba(6, 78, 59, 0.15);
+      --accent-secondary: #10B981;
+      --chart-grid: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --body-gradient: none;
+      --pv-color: #064E3B;
+      --home-loan-color: #B45309;
+      --other-loan-color: #C2410C;
+      --goals-color: #0E7490;
+      --buffer-color: #4F46E5;
+      --existing-cover-color: #64748B;
+      --liquid-color: #0369A1;
+      --gap-color: #BE123C;
+      --practical-color: #059669;
+      --total-line-color: #111827;
+      --warn-bg: rgba(217, 119, 6, 0.09);
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400E;
+      --danger-bg: rgba(190, 18, 60, 0.08);
+      --danger-border: rgba(190, 18, 60, 0.4);
+      --danger-text: #9F1239;
+      --milestone-bg: rgba(6, 78, 59, 0.08);
+      --milestone-border: rgba(6, 78, 59, 0.3);
+      --milestone-row-bg: rgba(6, 78, 59, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      background-image: var(--body-gradient);
+      color: var(--text-primary);
+      font-family: 'Work Sans', sans-serif;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .logo-link { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; flex: 1 1 auto; min-width: 0; }
+    .icon-square { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--accent); border-radius: 12px; color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 15px var(--accent-glow); transition: all 0.3s; }
+    .icon-square svg { width: 24px; height: 24px; }
+    .logo-link:hover .icon-square { background: var(--accent); color: #fff; box-shadow: 0 0 20px var(--accent-glow); }
+    .wordmark { font-weight: 600; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-actions, .action-left, .action-right { display: flex; align-items: center; gap: 12px; }
+    .header-actions { flex-shrink: 0; }
+    .home-btn, .theme-toggle, .hamburger-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; text-decoration: none; transition: all 0.3s; }
+    .home-btn svg, .theme-toggle svg, .hamburger-btn svg { width: 20px; height: 20px; }
+    .home-btn:hover, .theme-toggle:hover, .hamburger-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .hamburger-btn { display: none; }
+
+    .layout { max-width: 1440px; margin: 0 auto; padding: 24px 32px; display: flex; gap: 32px; align-items: flex-start; }
+    #shared-sidebar { flex: 0 0 240px; position: sticky; top: 90px; align-self: flex-start; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-link { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+    .sidebar-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link.active { border-color: var(--accent); color: #fff; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link .sidebar-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent); }
+    .sidebar-link .sidebar-icon svg { width: 16px; height: 16px; }
+    .sidebar-link.active .sidebar-icon { color: #fff; }
+    .sidebar-home { font-weight: 600; text-align: center; }
+
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 30; }
+    .drawer-overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; left: -80%; width: 80%; max-width: 300px; height: 100vh; padding: 24px; overflow-y: auto; background: var(--bg-primary); border-right: 1px solid var(--border); z-index: 40; transition: left 0.3s ease; }
+    .drawer.open { left: 0; }
+    .drawer-close { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+    .drawer-close svg { width: 18px; height: 18px; }
+    .drawer .sidebar-link { margin-bottom: 8px; }
+
+    .main-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+    .card { border: 1px solid var(--border); border-radius: 16px; padding: 28px; background: var(--bg-card); backdrop-filter: blur(16px); box-shadow: var(--shadow-card); transition: background 0.3s, border-color 0.3s; }
+    .card h2 { font: 700 28px 'Cormorant Garamond', serif; margin-bottom: 6px; color: var(--text-primary); }
+    .card-description { color: var(--text-secondary); font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
+    .rule-note { margin: 0 0 24px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg-hover); color: var(--text-secondary); font-size: 12.5px; line-height: 1.55; }
+    .rule-note strong { color: var(--text-primary); }
+
+    .input-section-title {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-light);
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .input-section-title:first-child { margin-top: 0; }
+    .section-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font: 500 10.5px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      color: var(--accent);
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+    }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 16px 20px; }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    .field label { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .label-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font: 500 10.5px 'IBM Plex Mono', monospace;
+      color: var(--accent);
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+    }
+
+    .field-slider-row input[type="number"],
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font: 500 14px 'IBM Plex Mono', monospace;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field select {
+      font-family: 'Work Sans', sans-serif;
+      font-size: 13.5px;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 36px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 13px) calc(50% - 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    .field select option {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    .field-slider-row input[type="number"]:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .slider-value { min-height: 16px; color: var(--text-muted); font: 500 12px 'IBM Plex Mono', monospace; }
+    .field-hint { color: var(--text-muted); font-size: 11px; line-height: 1.4; }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+    .btn { padding: 11px 20px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font: 600 13.5px 'Work Sans', sans-serif; letter-spacing: 0.02em; cursor: pointer; transition: all 0.25s; }
+    .btn:hover { background: var(--accent-dark); box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-outline { background: transparent; color: var(--accent); }
+    .btn-outline:hover { background: var(--accent); color: #fff; }
+    .btn-sm { padding: 8px 14px; font-size: 12.5px; }
+
+    .status {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent-glow);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .status strong { color: var(--accent); }
+    .status.status-warning {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+    .status.status-warning strong { color: var(--warn-text); }
+    .status.status-danger {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+    .status.status-danger strong { color: var(--danger-text); }
+    .status-note { margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .result-item {
+      padding: 16px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .result-item.highlight { border-color: var(--accent); background: var(--accent-glow); }
+    .result-item.highlight-gap { border-color: var(--danger-border); background: var(--danger-bg); box-shadow: 0 0 14px rgba(244, 63, 94, 0.16); }
+    .result-label { color: var(--text-muted); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .result-value { color: var(--accent); font: 600 18px 'IBM Plex Mono', monospace; word-break: break-word; font-variant-numeric: tabular-nums; }
+    .result-value.value-gap { color: var(--gap-color); }
+    .result-value.value-offset { color: var(--liquid-color); }
+    .result-value.value-warn { color: var(--home-loan-color); }
+    .result-sub { color: var(--text-muted); font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; line-height: 1.35; }
+
+    .benchmark-strip-wrap { margin-top: 22px; }
+    .benchmark-strip-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .benchmark-strip-header h3 { font: 700 20px 'Cormorant Garamond', serif; color: var(--text-primary); }
+    .benchmark-strip-header span { font-size: 12px; color: var(--text-muted); }
+    .benchmark-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .benchmark-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--bg-input);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .benchmark-card.primary {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .benchmark-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .benchmark-card-title { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+    .benchmark-badge {
+      font: 500 9.5px 'IBM Plex Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .benchmark-card-value {
+      font: 600 15px 'IBM Plex Mono', monospace;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .benchmark-card-gap {
+      font: 500 11.5px 'IBM Plex Mono', monospace;
+      color: var(--gap-color);
+      font-variant-numeric: tabular-nums;
+    }
+    .benchmark-card-gap.covered { color: var(--accent); }
+    .benchmark-card-note { font-size: 11px; color: var(--text-muted); line-height: 1.35; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .chart-card h3 { font: 700 20px 'Cormorant Garamond', serif; margin-bottom: 4px; color: var(--text-primary); }
+    .chart-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.4; }
+    .chart-canvas-wrap { position: relative; height: 320px; width: 100%; }
+    .chart-canvas-wrap canvas { width: 100% !important; height: 100% !important; }
+
+    .table-container { margin-top: 28px; }
+    .table-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .table-header-row h3 { font: 700 22px 'Cormorant Garamond', serif; color: var(--text-primary); }
+    .table-header-sub { font-size: 12px; color: var(--text-muted); }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+    .table-wrap.scrollable { max-height: 400px; overflow-y: auto; }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      min-width: 640px;
+    }
+    .table-wrap thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-secondary);
+      z-index: 2;
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .table-wrap thead th:first-child,
+    .table-wrap tbody td:first-child,
+    .table-wrap thead th:last-child,
+    .table-wrap tbody td:last-child {
+      text-align: left;
+    }
+    .table-wrap tbody td {
+      text-align: right;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .table-wrap tbody td.col-notes {
+      white-space: normal;
+      font-family: 'Work Sans', sans-serif;
+      font-size: 12px;
+      color: var(--text-muted);
+      min-width: 220px;
+    }
+    .table-wrap tbody td.col-amount { color: var(--text-primary); font-weight: 500; }
+    .table-wrap tbody td.col-offset { color: var(--liquid-color); font-weight: 500; }
+    .table-wrap tbody td.col-gap { color: var(--gap-color); font-weight: 600; }
+    .table-wrap tbody td.col-ok { color: var(--accent); font-weight: 600; }
+    .table-wrap tbody tr:hover td { background: var(--bg-hover); }
+    .table-wrap tbody tr.section-row td {
+      background: var(--bg-secondary);
+      color: var(--accent);
+      font-family: 'Work Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+    }
+    .table-wrap tbody tr.subtotal-row td {
+      background: var(--milestone-row-bg);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .table-wrap tbody tr.final-row td {
+      background: var(--accent-glow);
+      color: var(--text-primary);
+      font-weight: 600;
+      border-top: 1px solid var(--accent);
+      border-bottom: none;
+    }
+    .table-wrap tbody tr.final-row.has-gap td {
+      background: var(--danger-bg);
+      border-top-color: var(--danger-border);
+    }
+
+    details.schedule-details {
+      margin-top: 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-input);
+      overflow: hidden;
+    }
+    details.schedule-details summary {
+      padding: 12px 16px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+      user-select: none;
+    }
+    details.schedule-details summary::-webkit-details-marker { display: none; }
+    details.schedule-details summary::after {
+      content: '+';
+      font: 500 18px 'IBM Plex Mono', monospace;
+      color: var(--accent);
+      line-height: 1;
+    }
+    details.schedule-details[open] summary::after { content: '−'; }
+    details.schedule-details .schedule-body { padding: 0 14px 14px; }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 1080px) {
+      .benchmark-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 980px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 16px; flex-direction: column; align-items: stretch; gap: 12px; }
+      .logo-link { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .action-left { order: 0; }
+      .action-right { order: 1; }
+      .hamburger-btn { display: flex; }
+      .layout { flex-direction: column; padding: 16px; gap: 16px; }
+      #shared-sidebar { display: none; }
+      .main-content { width: 100%; }
+      .card { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
+      .benchmark-strip { grid-template-columns: 1fr; }
+      .chart-canvas-wrap { height: 270px; }
+    }
+  </style>
+  <link rel="stylesheet" href="../shared-theme.css" />
+</head>
+<body>
+  <header class="header">
+    <a href="../index.html" class="logo-link">
+      <div class="icon-square">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v6c0 4.5-3.5 8.5-7 9.5-3.5-1-7-5-7-9.5V6l7-3z" /><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" /></svg>
+      </div>
+      <p class="wordmark">SD Wealth · Term Life Cover</p>
+      <span class="system-time" id="systemTime" aria-live="polite"></span>
+    </a>
+    <div class="header-actions">
+      <div class="action-left">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+      </div>
+      <div class="action-right">
+        <a href="../index.html" class="home-btn" aria-label="Home">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        </a>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open navigation menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <div class="drawer" id="mobileDrawer"></div>
+
+  <div class="layout">
+    <aside id="shared-sidebar" aria-label="Calculator navigation"></aside>
+    <main class="main-content">
+      <div class="card">
+        <h2>Term Life Insurance Cover Calculator</h2>
+        <p class="card-description">Estimate your family's exact protection requirement using the Needs-Based (DIME) method — combining inflation-adjusted living expenses, outstanding loans, future goals, and existing liquid offsets — benchmarked against 10×, 15×, and 20× Income (HLV) multiples.</p>
+        <div class="rule-note">
+          <strong>India Planning Note (FY 2026–27):</strong> Pure term insurance claim payouts received by nominees are generally <strong>tax-exempt</strong> (Sec 10(10D) / equivalent provisions under Income Tax Act, 2025). Premiums paid qualify for deduction up to ₹1,50,000/FY under the <strong>Old Tax Regime only</strong> (Sec 80C / Sec 123). Avoid relying solely on employer group term cover, as it ends when employment ends.
+        </div>
+
+        <div class="form-grid">
+          <div class="input-section-title">
+            <span>1 · Profile &amp; Income Horizon</span>
+            <span class="section-pill" id="horizonAgePill">Covers until age 52</span>
+          </div>
+
+          <div class="field">
+            <label for="currentAge">Current Age (Years)</label>
+            <div class="field-slider-row">
+              <input type="number" id="currentAge" value="32" min="18" max="65" step="1" />
+              <span class="slider-value" id="currentAgeValue">32 yrs</span>
+              <input type="range" id="currentAgeRange" min="18" max="65" value="32" step="1" aria-label="Current age slider" />
+            </div>
+            <span class="field-hint">Policy term should typically run through dependents' independence or retirement.</span>
+          </div>
+
+          <div class="field">
+            <label for="supportYears">Years of Family Support</label>
+            <div class="field-slider-row">
+              <input type="number" id="supportYears" value="20" min="1" max="45" step="1" />
+              <span class="slider-value" id="supportYearsValue">20 yrs</span>
+              <input type="range" id="supportYearsRange" min="1" max="45" value="20" step="1" aria-label="Years of family support slider" />
+            </div>
+            <span class="field-hint">Income replacement horizon (e.g., until youngest child is independent or age 60).</span>
+          </div>
+
+          <div class="field">
+            <label for="annualIncome">Annual Post-Tax Income (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="annualIncome" value="1800000" min="0" max="50000000" step="50000" />
+              <span class="slider-value" id="annualIncomeValue">18.00 Lakh / yr</span>
+              <input type="range" id="annualIncomeRange" min="0" max="10000000" value="1800000" step="50000" aria-label="Annual post-tax income slider" />
+            </div>
+            <span class="field-hint">Used for 10× / 15× / 20× Income (HLV) sanity-check benchmarks.</span>
+          </div>
+
+          <div class="field">
+            <label for="annualFamilyExpense">Annual Family Living Expenses (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="annualFamilyExpense" value="900000" min="0" max="20000000" step="25000" />
+              <span class="slider-value" id="annualFamilyExpenseValue">9.00 Lakh / yr (₹75,000/mo)</span>
+              <input type="range" id="annualFamilyExpenseRange" min="0" max="6000000" value="900000" step="25000" aria-label="Annual family living expenses slider" />
+            </div>
+            <span class="field-hint">Core household expenses excluding policyholder's own personal share.</span>
+          </div>
+
+          <div class="input-section-title">
+            <span>2 · Inflation &amp; Safe Post-Claim Return</span>
+            <span class="section-pill" id="realReturnPill">Real return: +0.94% p.a.</span>
+          </div>
+
+          <div class="field">
+            <label for="inflationRate">Expected Inflation (% p.a.)</label>
+            <div class="field-slider-row">
+              <input type="number" id="inflationRate" value="6.0" min="0.0" max="15.0" step="0.1" />
+              <span class="slider-value" id="inflationRateValue">6.0% p.a.</span>
+              <input type="range" id="inflationRateRange" min="0.0" max="12.0" value="6.0" step="0.1" aria-label="Expected inflation slider" />
+            </div>
+            <span class="field-hint">Long-term household inflation assumption in India (typically 5.5%–7%).</span>
+          </div>
+
+          <div class="field">
+            <label for="safeReturnRate">Safe Post-Claim Return (% p.a.)</label>
+            <div class="field-slider-row">
+              <input type="number" id="safeReturnRate" value="7.0" min="0.0" max="15.0" step="0.1" />
+              <span class="slider-value" id="safeReturnRateValue">7.0% p.a.</span>
+              <input type="range" id="safeReturnRateRange" min="0.0" max="12.0" value="7.0" step="0.1" aria-label="Safe post-claim return slider" />
+            </div>
+            <span class="field-hint">Conservative post-tax return on the claim corpus (FD / debt / balanced funds).</span>
+          </div>
+
+          <div class="input-section-title">
+            <span>3 · Outstanding Liabilities (₹)</span>
+          </div>
+
+          <div class="field">
+            <label for="homeLoan">Home Loan Outstanding (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="homeLoan" value="4000000" min="0" max="100000000" step="100000" />
+              <span class="slider-value" id="homeLoanValue">40.00 Lakh</span>
+              <input type="range" id="homeLoanRange" min="0" max="20000000" value="4000000" step="100000" aria-label="Home loan outstanding slider" />
+            </div>
+            <span class="field-hint">Include only uninsured balance (exclude loans already covered by loan-protection cover).</span>
+          </div>
+
+          <div class="field">
+            <label for="otherLoans">Other Loans / Credit Cards (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="otherLoans" value="500000" min="0" max="50000000" step="50000" />
+              <span class="slider-value" id="otherLoansValue">5.00 Lakh</span>
+              <input type="range" id="otherLoansRange" min="0" max="5000000" value="500000" step="50000" aria-label="Other loans and credit cards slider" />
+            </div>
+            <span class="field-hint">Car loan, personal loan, education loan, or revolving card debt.</span>
+          </div>
+
+          <div class="input-section-title">
+            <span>4 · Major Future Goals &amp; Buffer (Today's ₹)</span>
+          </div>
+
+          <div class="field">
+            <label for="childEdu">Child Education Goal (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="childEdu" value="2000000" min="0" max="50000000" step="100000" />
+              <span class="slider-value" id="childEduValue">20.00 Lakh</span>
+              <input type="range" id="childEduRange" min="0" max="10000000" value="2000000" step="100000" aria-label="Child education goal slider" />
+            </div>
+            <span class="field-hint">In today's cost (higher education / college reserve).</span>
+          </div>
+
+          <div class="field">
+            <label for="otherGoals">Child Marriage / Other Goals (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="otherGoals" value="1000000" min="0" max="50000000" step="100000" />
+              <span class="slider-value" id="otherGoalsValue">10.00 Lakh</span>
+              <input type="range" id="otherGoalsRange" min="0" max="10000000" value="1000000" step="100000" aria-label="Other future goals slider" />
+            </div>
+            <span class="field-hint">In today's cost (marriage, dependent parents' medical fund, etc.).</span>
+          </div>
+
+          <div class="field">
+            <label for="finalBuffer">Final / Emergency Expenses Buffer (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="finalBuffer" value="500000" min="0" max="20000000" step="50000" />
+              <span class="slider-value" id="finalBufferValue">5.00 Lakh</span>
+              <input type="range" id="finalBufferRange" min="0" max="2500000" value="500000" step="50000" aria-label="Final and emergency expenses buffer slider" />
+            </div>
+            <span class="field-hint">Immediate medical, final rites, legal/probate, and transition reserve.</span>
+          </div>
+
+          <div class="input-section-title">
+            <span>5 · Existing Offsets &amp; Policy Sizing</span>
+          </div>
+
+          <div class="field">
+            <label for="existingCover">Existing Life / Term Cover (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="existingCover" value="5000000" min="0" max="200000000" step="250000" />
+              <span class="slider-value" id="existingCoverValue">50.00 Lakh</span>
+              <input type="range" id="existingCoverRange" min="0" max="50000000" value="5000000" step="250000" aria-label="Existing life cover slider" />
+            </div>
+            <span class="field-hint">Active personal term/life policies (exclude temporary employer group cover if conservative).</span>
+          </div>
+
+          <div class="field">
+            <label for="liquidAssets">Liquid Financial Assets / PF / MF (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="liquidAssets" value="2500000" min="0" max="200000000" step="100000" />
+              <span class="slider-value" id="liquidAssetsValue">25.00 Lakh</span>
+              <input type="range" id="liquidAssetsRange" min="0" max="50000000" value="2500000" step="100000" aria-label="Liquid financial assets slider" />
+            </div>
+            <span class="field-hint"><strong>Exclude primary residence</strong> unless your family intends to sell it.</span>
+          </div>
+
+          <div class="field">
+            <label for="roundingStep">Practical Policy Rounding</label>
+            <select id="roundingStep" aria-label="Policy cover rounding increment">
+              <option value="2500000" selected>Round up to nearest ₹25 Lakh</option>
+              <option value="5000000">Round up to nearest ₹50 Lakh</option>
+              <option value="10000000">Round up to nearest ₹1 Crore</option>
+            </select>
+            <span class="field-hint">Insurers issue term policies in clean sum-assured bands (₹25 L / ₹50 L / ₹1 Cr).</span>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn" id="calculateBtn" type="button">Recalculate</button>
+          <button class="btn btn-outline" id="resetBtn" type="button">Reset Defaults</button>
+        </div>
+
+        <div class="status" id="statusMessage" role="status" aria-live="polite"></div>
+
+        <div class="results-grid">
+          <div class="result-item highlight-gap" id="kpiGapCard">
+            <div class="result-label">Additional Cover Needed</div>
+            <div class="result-value value-gap" id="kpiGap">₹0</div>
+            <div class="result-sub" id="kpiGapSub">net protection gap</div>
+          </div>
+          <div class="result-item highlight">
+            <div class="result-label">Practical Policy Size</div>
+            <div class="result-value" id="kpiPractical">₹0</div>
+            <div class="result-sub" id="kpiPracticalSub">rounded up to nearest ₹25 L</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Gross Family Need</div>
+            <div class="result-value value-warn" id="kpiGross">₹0</div>
+            <div class="result-sub" id="kpiGrossSub">total corpus required today</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Existing Cover &amp; Assets</div>
+            <div class="result-value value-offset" id="kpiOffsets">₹0</div>
+            <div class="result-sub" id="kpiOffsetsSub">available offsets</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">PV of Living Expenses</div>
+            <div class="result-value" id="kpiPV">₹0</div>
+            <div class="result-sub" id="kpiPVSub">for 20 yrs @ +0.94% real</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">15× Income Benchmark</div>
+            <div class="result-value" id="kpiHLV15">₹0</div>
+            <div class="result-sub" id="kpiHLV15Sub">HLV rule of thumb</div>
+          </div>
+        </div>
+
+        <div class="benchmark-strip-wrap">
+          <div class="benchmark-strip-header">
+            <h3>Needs-Based vs. Rule-of-Thumb Benchmarks (HLV)</h3>
+            <span>Gross target cover &amp; implied gap after existing life cover (excl. liquid assets for pure income multiples)</span>
+          </div>
+          <div class="benchmark-strip" id="benchmarkStrip"></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Cover Bridge Breakdown</h3>
+            <p class="chart-sub" id="bridgeChartSub">Gross family need vs. existing offsets and additional cover needed</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="bridgeChart" aria-label="Term insurance cover bridge stacked bar chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Post-Claim Corpus Sustainability</h3>
+            <p class="chart-sub" id="sustainChartSub">Clears liabilities &amp; goal reserves at claim, then sustains inflation-adjusted expenses to ₹0</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="sustainChart" aria-label="Post-claim corpus sustainability line chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header-row">
+            <div>
+              <h3>Needs-Based Breakdown</h3>
+              <p class="table-header-sub">Detailed DIME components, liquid offsets, and net additional term cover</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="exportCsvBtn" type="button">Export CSV</button>
+          </div>
+          <div class="table-wrap" id="breakdownTableWrap"></div>
+        </div>
+
+        <details class="schedule-details">
+          <summary>View Year-by-Year Post-Claim Drawdown Schedule (Today's ₹ &amp; Nominal ₹)</summary>
+          <div class="schedule-body">
+            <div class="table-wrap scrollable" id="drawdownTableWrap"></div>
+          </div>
+        </details>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">Estimates are for financial planning education only; confirm underwriting eligibility, policy riders (CI/AD), and tax treatment with a licensed advisor. · SD Wealth · Private Office</footer>
+
+  <script src="../shared-nav.js"></script>
+  <script>
+    document.querySelectorAll('input[type="number"]').forEach((input) => {
+      input.dataset.amountWordsReady = 'true';
+    });
+    injectSharedSidebar('terminsurance', '../');
+    injectMobileDrawer('terminsurance', '../');
+    initSharedClock();
+
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', () => toggleMobileDrawer());
+    if (drawerOverlay) drawerOverlay.addEventListener('click', () => toggleMobileDrawer(true));
+  </script>
+
+  <script>
+    const DEFAULTS = {
+      currentAge: 32,
+      supportYears: 20,
+      annualIncome: 1800000,
+      annualFamilyExpense: 900000,
+      inflationRate: 6.0,
+      safeReturnRate: 7.0,
+      homeLoan: 4000000,
+      otherLoans: 500000,
+      childEdu: 2000000,
+      otherGoals: 1000000,
+      finalBuffer: 500000,
+      existingCover: 5000000,
+      liquidAssets: 2500000,
+      roundingStep: 2500000
+    };
+
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    const savedTheme = localStorage.getItem('sd-wealth-theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      sunIcon.style.display = 'none';
+      moonIcon.style.display = 'block';
+    }
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      localStorage.setItem('sd-wealth-theme', isLight ? 'light' : 'dark');
+      sunIcon.style.display = isLight ? 'none' : 'block';
+      moonIcon.style.display = isLight ? 'block' : 'none';
+      updateChartColors();
+    });
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function getThemePalette() {
+      const isLight = document.body.classList.contains('light');
+      return {
+        pv: getCSSVar('--pv-color') || (isLight ? '#064E3B' : '#10B981'),
+        homeLoan: getCSSVar('--home-loan-color') || (isLight ? '#B45309' : '#F59E0B'),
+        otherLoan: getCSSVar('--other-loan-color') || (isLight ? '#C2410C' : '#FB923C'),
+        goals: getCSSVar('--goals-color') || (isLight ? '#0E7490' : '#06B6D4'),
+        buffer: getCSSVar('--buffer-color') || (isLight ? '#4F46E5' : '#818CF8'),
+        existingCover: getCSSVar('--existing-cover-color') || (isLight ? '#64748B' : '#94A3B8'),
+        liquid: getCSSVar('--liquid-color') || (isLight ? '#0369A1' : '#38BDF8'),
+        gap: getCSSVar('--gap-color') || (isLight ? '#BE123C' : '#F43F5E'),
+        practical: getCSSVar('--practical-color') || (isLight ? '#059669' : '#34D399'),
+        totalLine: getCSSVar('--total-line-color') || (isLight ? '#111827' : '#F9FAFB'),
+        accentFill: isLight ? 'rgba(6, 78, 59, 0.12)' : 'rgba(16, 185, 129, 0.16)',
+        textMuted: getCSSVar('--text-muted') || (isLight ? '#6B7280' : '#9CA3AF'),
+        textSecondary: getCSSVar('--text-secondary') || (isLight ? '#4B5563' : '#D1D5DB'),
+        grid: getCSSVar('--chart-grid') || (isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)'),
+        cardBg: isLight ? '#FFFFFF' : '#111827'
+      };
+    }
+
+    function formatIndianCompact(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return (amount / 10000000).toFixed(2) + ' Crore';
+      if (abs >= 100000) return (amount / 100000).toFixed(2) + ' Lakh';
+      if (abs >= 1000) return (amount / 1000).toFixed(1) + ' Thousand';
+      return Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatIndianShort(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '₹0';
+      const sign = amount < 0 ? '-' : '';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return sign + '₹' + (abs / 10000000).toFixed(2) + ' Cr';
+      if (abs >= 100000) return sign + '₹' + (abs / 100000).toFixed(2) + ' L';
+      if (abs >= 1000) return sign + '₹' + (abs / 1000).toFixed(1) + ' K';
+      return sign + '₹' + Math.round(abs).toLocaleString('en-IN');
+    }
+
+    function formatCurrency(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '₹0';
+      const sign = num < 0 ? '-' : '';
+      return sign + '₹' + Math.round(Math.abs(num)).toLocaleString('en-IN');
+    }
+
+    function formatRoundingLabel(step) {
+      if (step >= 10000000) return '₹1 Cr';
+      if (step >= 5000000) return '₹50 L';
+      return '₹25 L';
+    }
+
+    function parseNonNegative(id, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const raw = el.value.trim();
+      if (raw === '') return 0;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.max(0, num);
+    }
+
+    function updateSliderProgress(rangeInput) {
+      const min = Number(rangeInput.min) || 0;
+      const max = Number(rangeInput.max) || 100;
+      const val = Number(rangeInput.value);
+      const clamped = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
+      const pct = max > min ? ((clamped - min) / (max - min)) * 100 : 0;
+      rangeInput.style.setProperty('--slider-progress', pct.toFixed(2) + '%');
+    }
+
+    /**
+     * Exact Needs-Based (DIME) Term Cover computation.
+     * Living expenses are modeled as an annuity due (drawn at start of each year)
+     * discounted at the exact Fisher real rate: rReal = (1 + safeReturn)/(1 + infl) - 1.
+     */
+    function computeTermCover(params) {
+      const age = Math.max(18, Math.round(params.currentAge));
+      const supportYears = Math.max(1, Math.round(params.supportYears));
+      const annualIncome = Math.max(0, params.annualIncome);
+      const annualFamilyExpense = Math.max(0, params.annualFamilyExpense);
+      const infl = Math.max(0, params.inflationRate) / 100;
+      const safeReturn = Math.max(0, params.safeReturnRate) / 100;
+      const homeLoan = Math.max(0, params.homeLoan);
+      const otherLoans = Math.max(0, params.otherLoans);
+      const childEdu = Math.max(0, params.childEdu);
+      const otherGoals = Math.max(0, params.otherGoals);
+      const finalBuffer = Math.max(0, params.finalBuffer);
+      const existingCover = Math.max(0, params.existingCover);
+      const liquidAssets = Math.max(0, params.liquidAssets);
+      const roundingStep = Math.max(1, params.roundingStep || 2500000);
+
+      const rReal = (1 + safeReturn) / (1 + infl) - 1;
+      let pvExpenses = 0;
+      if (annualFamilyExpense > 0) {
+        if (Math.abs(rReal) < 1e-9) {
+          pvExpenses = annualFamilyExpense * supportYears;
+        } else {
+          pvExpenses = annualFamilyExpense * ((1 - Math.pow(1 + rReal, -supportYears)) / rReal) * (1 + rReal);
+        }
+      }
+
+      const futureGoals = childEdu + otherGoals;
+      const totalLiabilities = homeLoan + otherLoans;
+      const lumpSumNeed = totalLiabilities + futureGoals + finalBuffer;
+      const grossNeed = pvExpenses + lumpSumNeed;
+      const totalOffsets = existingCover + liquidAssets;
+      const netCoverNeeded = Math.max(0, grossNeed - totalOffsets);
+      const surplus = Math.max(0, totalOffsets - grossNeed);
+      const practicalCover = netCoverNeeded > 0
+        ? Math.ceil(netCoverNeeded / roundingStep) * roundingStep
+        : 0;
+      const totalAfterPractical = totalOffsets + practicalCover;
+      const roundingCushion = Math.max(0, totalAfterPractical - grossNeed);
+
+      // Build post-claim corpus sustainability trajectory in Today's ₹ (real terms)
+      // plus nominal withdrawal figures for full transparency.
+      const fundedStartTotal = Math.max(grossNeed, totalOffsets);
+      const practicalStartTotal = Math.max(grossNeed, totalAfterPractical);
+
+      let balFundedReal = Math.max(0, pvExpenses + surplus);
+      let balExistingReal = Math.max(0, totalOffsets - lumpSumNeed);
+      let balPracticalReal = Math.max(0, pvExpenses + roundingCushion);
+      let existingDepletedYear = balExistingReal <= 0 ? 0 : null;
+
+      const labels = ['Y0 (Claim)', 'Y0 (Cleared)'];
+      const fundedSeries = [fundedStartTotal, balFundedReal];
+      const existingSeries = [totalOffsets, balExistingReal];
+      const practicalSeries = [practicalStartTotal, balPracticalReal];
+      const drawdownRows = [];
+
+      for (let y = 1; y <= supportYears; y++) {
+        const inflationFactor = Math.pow(1 + infl, y - 1);
+        const startReal = balFundedReal;
+        const drawReal = annualFamilyExpense;
+        const drawNominal = drawReal * inflationFactor;
+        const interestReal = (startReal - drawReal) * rReal;
+        const endRealRaw = Math.max(0, (startReal - drawReal) * (1 + rReal));
+        // Guard exact 0 when no surplus remains at end of support horizon
+        const cleanEndReal = (surplus === 0 && y === supportYears && Math.abs(endRealRaw) < 1e-4) ? 0 : endRealRaw;
+        const endNominal = cleanEndReal * Math.pow(1 + infl, y);
+
+        // Existing assets only (no new cover)
+        const exAfterDraw = balExistingReal - drawReal;
+        const exEnd = exAfterDraw > 0 ? exAfterDraw * (1 + rReal) : 0;
+        if (existingDepletedYear === null && exEnd <= 0.5) {
+          existingDepletedYear = y;
+        }
+
+        // Practical rounded policy trajectory
+        const prEnd = Math.max(0, (balPracticalReal - drawReal) * (1 + rReal));
+
+        balFundedReal = cleanEndReal;
+        balExistingReal = exEnd;
+        balPracticalReal = prEnd;
+
+        labels.push(`Y${y}`);
+        fundedSeries.push(balFundedReal);
+        existingSeries.push(balExistingReal);
+        practicalSeries.push(balPracticalReal);
+
+        drawdownRows.push({
+          year: y,
+          age: age + y,
+          startReal,
+          drawReal,
+          drawNominal,
+          interestReal,
+          endReal: balFundedReal,
+          endNominal,
+          existingEndReal: balExistingReal
+        });
+      }
+
+      const hlv10 = annualIncome * 10;
+      const hlv15 = annualIncome * 15;
+      const hlv20 = annualIncome * 20;
+
+      const benchmarks = [
+        {
+          id: 'needs',
+          title: 'Needs-Based (DIME)',
+          badge: 'Primary',
+          targetGross: grossNeed,
+          gap: netCoverNeeded,
+          note: `Includes ${formatIndianShort(liquidAssets)} liquid offsets`
+        },
+        {
+          id: 'hlv10',
+          title: '10× Annual Income',
+          badge: 'Floor',
+          targetGross: hlv10,
+          gap: Math.max(0, hlv10 - existingCover),
+          note: 'vs. existing life cover only'
+        },
+        {
+          id: 'hlv15',
+          title: '15× Annual Income',
+          badge: 'Standard',
+          targetGross: hlv15,
+          gap: Math.max(0, hlv15 - existingCover),
+          note: 'vs. existing life cover only'
+        },
+        {
+          id: 'hlv20',
+          title: '20× Annual Income',
+          badge: 'Conservative',
+          targetGross: hlv20,
+          gap: Math.max(0, hlv20 - existingCover),
+          note: 'vs. existing life cover only'
+        }
+      ];
+
+      return {
+        age,
+        supportYears,
+        endSupportAge: age + supportYears,
+        annualIncome,
+        annualFamilyExpense,
+        infl,
+        safeReturn,
+        rReal,
+        pvExpenses,
+        homeLoan,
+        otherLoans,
+        totalLiabilities,
+        childEdu,
+        otherGoals,
+        futureGoals,
+        finalBuffer,
+        lumpSumNeed,
+        grossNeed,
+        existingCover,
+        liquidAssets,
+        totalOffsets,
+        netCoverNeeded,
+        surplus,
+        roundingStep,
+        practicalCover,
+        totalAfterPractical,
+        roundingCushion,
+        existingDepletedYear,
+        hlv10,
+        hlv15,
+        hlv20,
+        benchmarks,
+        sustainability: {
+          labels,
+          fundedSeries,
+          existingSeries,
+          practicalSeries,
+          drawdownRows
+        }
+      };
+    }
+
+    const INPUT_SPECS = [
+      { id: 'currentAge', fmt: (v) => `${Math.round(v)} yrs` },
+      { id: 'supportYears', fmt: (v) => `${Math.round(v)} yrs` },
+      { id: 'annualIncome', fmt: (v) => v === 0 ? '₹0 / yr' : `${formatIndianCompact(v)} / yr` },
+      { id: 'annualFamilyExpense', fmt: (v) => v === 0 ? '₹0 / yr' : `${formatIndianCompact(v)} / yr (${formatIndianShort(v / 12)}/mo)` },
+      { id: 'inflationRate', fmt: (v) => `${Number(v).toFixed(1)}% p.a.` },
+      { id: 'safeReturnRate', fmt: (v) => `${Number(v).toFixed(1)}% p.a.` },
+      { id: 'homeLoan', fmt: (v) => v === 0 ? '₹0' : formatIndianCompact(v) },
+      { id: 'otherLoans', fmt: (v) => v === 0 ? '₹0' : formatIndianCompact(v) },
+      { id: 'childEdu', fmt: (v) => v === 0 ? '₹0' : formatIndianCompact(v) },
+      { id: 'otherGoals', fmt: (v) => v === 0 ? '₹0' : formatIndianCompact(v) },
+      { id: 'finalBuffer', fmt: (v) => v === 0 ? '₹0' : formatIndianCompact(v) },
+      { id: 'existingCover', fmt: (v) => v === 0 ? '₹0' : formatIndianCompact(v) },
+      { id: 'liquidAssets', fmt: (v) => v === 0 ? '₹0' : formatIndianCompact(v) }
+    ];
+
+    const roundingStepEl = document.getElementById('roundingStep');
+    let bridgeChart = null;
+    let sustainChart = null;
+    let lastResult = null;
+
+    function bindInputPair(spec) {
+      const numEl = document.getElementById(spec.id);
+      const rangeEl = document.getElementById(spec.id + 'Range');
+      const labelEl = document.getElementById(spec.id + 'Value');
+      if (!numEl || !rangeEl || !labelEl) return;
+
+      const syncFromNumber = () => {
+        const raw = numEl.value.trim();
+        const num = raw === '' ? 0 : Number(raw);
+        if (!Number.isFinite(num)) return;
+        const rMin = Number(rangeEl.min);
+        const rMax = Number(rangeEl.max);
+        rangeEl.value = String(Math.min(rMax, Math.max(rMin, num)));
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = spec.fmt(Math.max(0, num));
+        calculate();
+      };
+
+      const syncFromRange = () => {
+        numEl.value = rangeEl.value;
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = spec.fmt(Number(rangeEl.value));
+        calculate();
+      };
+
+      numEl.addEventListener('input', syncFromNumber);
+      rangeEl.addEventListener('input', syncFromRange);
+      updateSliderProgress(rangeEl);
+      labelEl.textContent = spec.fmt(Number(numEl.value));
+    }
+
+    INPUT_SPECS.forEach(bindInputPair);
+    roundingStepEl.addEventListener('change', calculate);
+
+    function renderBridgeChart(res) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('bridgeChart').getContext('2d');
+      const labels = ['Gross Family Need', 'Offsets & Cover'];
+
+      const datasets = [
+        {
+          label: 'Living Expenses (PV)',
+          data: [Math.round(res.pvExpenses), 0],
+          backgroundColor: palette.pv,
+          stack: 'need-bridge',
+          maxBarThickness: 120
+        },
+        {
+          label: 'Home Loan',
+          data: [Math.round(res.homeLoan), 0],
+          backgroundColor: palette.homeLoan,
+          stack: 'need-bridge',
+          maxBarThickness: 120
+        },
+        {
+          label: 'Other Loans',
+          data: [Math.round(res.otherLoans), 0],
+          backgroundColor: palette.otherLoan,
+          stack: 'need-bridge',
+          maxBarThickness: 120
+        },
+        {
+          label: 'Future Goals',
+          data: [Math.round(res.futureGoals), 0],
+          backgroundColor: palette.goals,
+          stack: 'need-bridge',
+          maxBarThickness: 120
+        },
+        {
+          label: 'Final / Emergency Buffer',
+          data: [Math.round(res.finalBuffer), 0],
+          backgroundColor: palette.buffer,
+          stack: 'need-bridge',
+          maxBarThickness: 120
+        },
+        {
+          label: 'Existing Life Cover',
+          data: [0, Math.round(res.existingCover)],
+          backgroundColor: palette.existingCover,
+          stack: 'need-bridge',
+          maxBarThickness: 120
+        },
+        {
+          label: 'Liquid Assets / PF / MF',
+          data: [0, Math.round(res.liquidAssets)],
+          backgroundColor: palette.liquid,
+          stack: 'need-bridge',
+          maxBarThickness: 120
+        },
+        {
+          label: 'Additional Cover Needed',
+          data: [0, Math.round(res.netCoverNeeded)],
+          backgroundColor: palette.gap,
+          stack: 'need-bridge',
+          maxBarThickness: 120
+        }
+      ];
+
+      if (bridgeChart) bridgeChart.destroy();
+
+      bridgeChart = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 10,
+                boxWidth: 11,
+                boxHeight: 11,
+                font: { family: 'Work Sans', size: 11 }
+              }
+            },
+            tooltip: {
+              filter: (item) => Number(item.raw) > 0,
+              callbacks: {
+                title: (items) => items.length ? items[0].label : '',
+                label: (context) => {
+                  const val = Number(context.raw) || 0;
+                  const denom = context.dataIndex === 0 ? res.grossNeed : Math.max(res.grossNeed, res.totalOffsets);
+                  const pct = denom > 0 ? (val / denom) * 100 : 0;
+                  return `${context.dataset.label}: ${formatCurrency(val)} (${pct.toFixed(1)}%)`;
+                },
+                footer: (items) => {
+                  if (!items.length) return '';
+                  const idx = items[0].dataIndex;
+                  if (idx === 0) return `Total Gross Need: ${formatCurrency(res.grossNeed)}`;
+                  const total = res.totalOffsets + res.netCoverNeeded;
+                  return res.surplus > 0
+                    ? `Total Offsets: ${formatCurrency(total)} (Surplus ${formatCurrency(res.surplus)})`
+                    : `Total Funded: ${formatCurrency(total)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              ticks: {
+                color: palette.textSecondary,
+                font: { family: 'Work Sans', size: 12, weight: '500' }
+              },
+              grid: { display: false }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    function renderSustainChart(res) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('sustainChart').getContext('2d');
+      const s = res.sustainability;
+
+      const datasets = [
+        {
+          label: 'Funded Corpus (Needs-Based)',
+          data: s.fundedSeries.map((v) => Math.round(v)),
+          borderColor: palette.pv,
+          backgroundColor: palette.accentFill,
+          borderWidth: 2.5,
+          tension: 0.18,
+          fill: true,
+          pointRadius: 2.5,
+          pointHoverRadius: 5,
+          stack: 'funded-corpus'
+        },
+        {
+          label: 'Existing Cover & Assets Only',
+          data: s.existingSeries.map((v) => Math.round(v)),
+          borderColor: palette.gap,
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          borderDash: [5, 4],
+          tension: 0.18,
+          fill: false,
+          pointRadius: 2,
+          pointHoverRadius: 4,
+          stack: 'existing-corpus'
+        }
+      ];
+
+      if (res.practicalCover > res.netCoverNeeded) {
+        datasets.push({
+          label: 'With Rounded Policy Size',
+          data: s.practicalSeries.map((v) => Math.round(v)),
+          borderColor: palette.practical,
+          backgroundColor: 'transparent',
+          borderWidth: 1.75,
+          borderDash: [2, 3],
+          tension: 0.18,
+          fill: false,
+          pointRadius: 1.5,
+          pointHoverRadius: 4,
+          stack: 'practical-corpus'
+        });
+      }
+
+      if (sustainChart) sustainChart.destroy();
+
+      sustainChart = new Chart(ctx, {
+        type: 'line',
+        data: { labels: s.labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 12,
+                boxWidth: 14,
+                boxHeight: 10,
+                font: { family: 'Work Sans', size: 11.5 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  if (!items.length) return '';
+                  const i = items[0].dataIndex;
+                  if (i === 0) return 'At Claim (Before Clearing Liabilities)';
+                  if (i === 1) return `After Clearing ${formatIndianShort(res.lumpSumNeed)} (Loans, Goals & Buffer)`;
+                  const row = s.drawdownRows[i - 2];
+                  return row ? `End of Year ${row.year} (Age ${row.age})` : items[0].label;
+                },
+                label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw)}`,
+                afterBody: (items) => {
+                  if (!items.length) return [];
+                  const i = items[0].dataIndex;
+                  if (i < 2) return [];
+                  const row = s.drawdownRows[i - 2];
+                  if (!row) return [];
+                  return [
+                    `Nominal annual draw: ${formatCurrency(row.drawNominal)}`,
+                    `Today's ₹ draw: ${formatCurrency(row.drawReal)}`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: false,
+              ticks: {
+                color: palette.textMuted,
+                maxRotation: 45,
+                autoSkip: true,
+                maxTicksLimit: 16,
+                font: { family: 'IBM Plex Mono', size: 11 }
+              },
+              grid: { display: false }
+            },
+            y: {
+              stacked: false,
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChartColors() {
+      const palette = getThemePalette();
+      if (bridgeChart && lastResult) {
+        const colors = [
+          palette.pv,
+          palette.homeLoan,
+          palette.otherLoan,
+          palette.goals,
+          palette.buffer,
+          palette.existingCover,
+          palette.liquid,
+          palette.gap
+        ];
+        bridgeChart.data.datasets.forEach((ds, i) => {
+          ds.backgroundColor = colors[i];
+        });
+        bridgeChart.options.scales.x.ticks.color = palette.textSecondary;
+        bridgeChart.options.scales.y.ticks.color = palette.textMuted;
+        bridgeChart.options.scales.y.grid.color = palette.grid;
+        bridgeChart.options.plugins.legend.labels.color = palette.textSecondary;
+        bridgeChart.update();
+      }
+      if (sustainChart && lastResult) {
+        sustainChart.data.datasets[0].borderColor = palette.pv;
+        sustainChart.data.datasets[0].backgroundColor = palette.accentFill;
+        if (sustainChart.data.datasets[1]) {
+          sustainChart.data.datasets[1].borderColor = palette.gap;
+        }
+        if (sustainChart.data.datasets[2]) {
+          sustainChart.data.datasets[2].borderColor = palette.practical;
+        }
+        sustainChart.options.scales.x.ticks.color = palette.textMuted;
+        sustainChart.options.scales.y.ticks.color = palette.textMuted;
+        sustainChart.options.scales.y.grid.color = palette.grid;
+        sustainChart.options.plugins.legend.labels.color = palette.textSecondary;
+        sustainChart.update();
+      }
+    }
+
+    function renderStatus(res) {
+      const el = document.getElementById('statusMessage');
+      el.className = 'status';
+      const roundLabel = formatRoundingLabel(res.roundingStep);
+      const notes = [];
+      let primaryHtml = '';
+
+      if (res.grossNeed <= 0) {
+        el.classList.add('status-warning');
+        primaryHtml = `<strong>No family protection need entered.</strong> Enter annual living expenses, liabilities, or future goals to estimate required term life cover.`;
+      } else if (res.netCoverNeeded <= 0) {
+        primaryHtml = `<strong>Adequately Covered!</strong> Your existing life cover and liquid assets (${formatCurrency(res.totalOffsets)}) exceed your gross family need (${formatCurrency(res.grossNeed)}) by <strong>${formatCurrency(res.surplus)}</strong>. No additional term cover is required right now.`;
+      } else {
+        el.classList.add('status-danger');
+        primaryHtml = `<strong>Additional Term Cover Needed: ${formatCurrency(res.netCoverNeeded)}</strong> (${formatIndianShort(res.netCoverNeeded)}). Practical policy size rounded up to the nearest ${roundLabel}: <strong>${formatCurrency(res.practicalCover)}</strong> (${formatIndianShort(res.practicalCover)}) for a <strong>${res.supportYears}-year term</strong> (until age ${res.endSupportAge}).`;
+      }
+
+      if (res.netCoverNeeded > 0 && res.existingDepletedYear !== null) {
+        notes.push(`Without new cover, existing assets would ${res.existingDepletedYear === 0 ? 'fall short of clearing immediate liabilities and future goals at claim' : `be exhausted around <strong>Year ${res.existingDepletedYear}</strong> (age ${res.age + res.existingDepletedYear})`}.`);
+      }
+
+      if (res.rReal < 0) {
+        notes.push(`Real post-claim return is negative (<strong>${(res.rReal * 100).toFixed(2)}% p.a.</strong>) because inflation exceeds safe return — your required PV corpus is higher than ${res.supportYears}× today's annual expenses.`);
+      } else if (Math.abs(res.rReal) < 1e-6) {
+        notes.push(`Real post-claim return is <strong>0.00% p.a.</strong> (return matches inflation), so PV of living expenses equals exactly ${res.supportYears} × annual family expenses.`);
+      }
+
+      notes.push(`<strong>Tax Status (FY 2026–27):</strong> Pure term claim payouts are tax-exempt (Sec 10(10D) / equivalent). Premiums qualify for deduction under the <strong>Old Tax Regime only</strong> (Sec 80C / Sec 123, up to ₹1.5 L/FY).`);
+
+      el.innerHTML = primaryHtml + notes.map((n) => `<div class="status-note">• ${n}</div>`).join('');
+    }
+
+    function renderKPIs(res) {
+      const roundLabel = formatRoundingLabel(res.roundingStep);
+      const gapCard = document.getElementById('kpiGapCard');
+      const gapEl = document.getElementById('kpiGap');
+
+      if (res.netCoverNeeded > 0) {
+        gapCard.className = 'result-item highlight-gap';
+        gapEl.className = 'result-value value-gap';
+        gapEl.textContent = formatCurrency(res.netCoverNeeded);
+        document.getElementById('kpiGapSub').textContent = `${formatIndianShort(res.netCoverNeeded)} net shortfall`;
+      } else {
+        gapCard.className = 'result-item highlight';
+        gapEl.className = 'result-value';
+        gapEl.textContent = '₹0 (Covered)';
+        document.getElementById('kpiGapSub').textContent = res.surplus > 0
+          ? `${formatIndianShort(res.surplus)} surplus`
+          : 'exact break-even';
+      }
+
+      document.getElementById('kpiPractical').textContent = res.practicalCover > 0
+        ? formatCurrency(res.practicalCover)
+        : '₹0';
+      document.getElementById('kpiPracticalSub').textContent = res.practicalCover > 0
+        ? `${formatIndianShort(res.practicalCover)} · nearest ${roundLabel}`
+        : 'no new policy needed';
+
+      document.getElementById('kpiGross').textContent = formatCurrency(res.grossNeed);
+      document.getElementById('kpiGrossSub').textContent = `${formatIndianShort(res.grossNeed)} total need today`;
+
+      document.getElementById('kpiOffsets').textContent = formatCurrency(res.totalOffsets);
+      const offsetPct = res.grossNeed > 0 ? Math.min(999, (res.totalOffsets / res.grossNeed) * 100) : 0;
+      document.getElementById('kpiOffsetsSub').textContent = res.grossNeed > 0
+        ? `funds ${offsetPct.toFixed(1)}% of gross need`
+        : 'cover + liquid assets';
+
+      document.getElementById('kpiPV').textContent = formatCurrency(res.pvExpenses);
+      document.getElementById('kpiPVSub').textContent = `${res.supportYears} yrs @ ${res.rReal >= 0 ? '+' : ''}${(res.rReal * 100).toFixed(2)}% real`;
+
+      document.getElementById('kpiHLV15').textContent = formatCurrency(res.hlv15);
+      const hlv15Gap = Math.max(0, res.hlv15 - res.existingCover);
+      document.getElementById('kpiHLV15Sub').textContent = res.annualIncome > 0
+        ? (hlv15Gap > 0 ? `gap ${formatIndianShort(hlv15Gap)} vs. cover` : 'met by existing cover')
+        : 'enter annual income';
+
+      document.getElementById('horizonAgePill').textContent = `Covers until age ${res.endSupportAge}`;
+      document.getElementById('realReturnPill').textContent = `Real return: ${res.rReal >= 0 ? '+' : ''}${(res.rReal * 100).toFixed(2)}% p.a.`;
+      document.getElementById('bridgeChartSub').textContent = `Gross need ${formatIndianCompact(res.grossNeed)} vs. offsets ${formatIndianCompact(res.totalOffsets)}`;
+      document.getElementById('sustainChartSub').textContent = `Today's ₹ view · Clears ${formatIndianShort(res.lumpSumNeed)} at claim & sustains ${formatIndianShort(res.annualFamilyExpense)}/yr to ₹0 at Year ${res.supportYears}`;
+    }
+
+    function renderBenchmarks(res) {
+      const strip = document.getElementById('benchmarkStrip');
+      strip.innerHTML = res.benchmarks.map((b) => {
+        const isPrimary = b.id === 'needs';
+        const isCovered = b.gap <= 0;
+        const gapText = isCovered
+          ? 'Covered (₹0 gap)'
+          : `Gap: ${formatCurrency(b.gap)}`;
+        return `
+          <div class="benchmark-card${isPrimary ? ' primary' : ''}">
+            <div class="benchmark-card-top">
+              <span class="benchmark-card-title">${b.title}</span>
+              <span class="benchmark-badge">${b.badge}</span>
+            </div>
+            <div class="benchmark-card-value">${formatCurrency(b.targetGross)}</div>
+            <div class="benchmark-card-gap${isCovered ? ' covered' : ''}">${gapText}</div>
+            <div class="benchmark-card-note">${b.note}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderBreakdownTable(res) {
+      const wrap = document.getElementById('breakdownTableWrap');
+      const pctOfGross = (val) => res.grossNeed > 0 ? `${((val / res.grossNeed) * 100).toFixed(1)}%` : '0.0%';
+      const pctOfOffset = (val) => res.totalOffsets > 0 ? `${((val / res.totalOffsets) * 100).toFixed(1)}% of offsets` : '0.0%';
+
+      const rowsHtml = `
+        <table>
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Amount</th>
+              <th>Share of Need / Offset</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="section-row"><td colspan="4">Family Protection Needs (DIME)</td></tr>
+            <tr>
+              <td>PV of Living Expenses</td>
+              <td class="col-amount">${formatCurrency(res.pvExpenses)}</td>
+              <td>${pctOfGross(res.pvExpenses)}</td>
+              <td class="col-notes">${formatCurrency(res.annualFamilyExpense)}/yr for ${res.supportYears} yrs (annuity due) at ${res.rReal >= 0 ? '+' : ''}${(res.rReal * 100).toFixed(2)}% real return</td>
+            </tr>
+            <tr>
+              <td>Home Loan Outstanding</td>
+              <td class="col-amount">${formatCurrency(res.homeLoan)}</td>
+              <td>${pctOfGross(res.homeLoan)}</td>
+              <td class="col-notes">Debt cleared immediately so family keeps debt-free home</td>
+            </tr>
+            <tr>
+              <td>Other Loans / Credit Cards</td>
+              <td class="col-amount">${formatCurrency(res.otherLoans)}</td>
+              <td>${pctOfGross(res.otherLoans)}</td>
+              <td class="col-notes">High-interest consumer, auto, or personal debt cleared on Day 0</td>
+            </tr>
+            <tr>
+              <td>Child Education Goal</td>
+              <td class="col-amount">${formatCurrency(res.childEdu)}</td>
+              <td>${pctOfGross(res.childEdu)}</td>
+              <td class="col-notes">Reserved in today's purchasing power for college / higher studies</td>
+            </tr>
+            <tr>
+              <td>Child Marriage / Other Goals</td>
+              <td class="col-amount">${formatCurrency(res.otherGoals)}</td>
+              <td>${pctOfGross(res.otherGoals)}</td>
+              <td class="col-notes">Other major dependent milestones in today's ₹</td>
+            </tr>
+            <tr>
+              <td>Final / Emergency Buffer</td>
+              <td class="col-amount">${formatCurrency(res.finalBuffer)}</td>
+              <td>${pctOfGross(res.finalBuffer)}</td>
+              <td class="col-notes">Immediate medical, final rites, probate &amp; transition reserve</td>
+            </tr>
+            <tr class="subtotal-row">
+              <td>Gross Family Need</td>
+              <td class="col-amount">${formatCurrency(res.grossNeed)}</td>
+              <td>100.0%</td>
+              <td class="col-notes">Total corpus required today to secure all liabilities, goals &amp; income</td>
+            </tr>
+            <tr class="section-row"><td colspan="4">Existing Offsets</td></tr>
+            <tr>
+              <td>Existing Life / Term Cover</td>
+              <td class="col-offset">-${formatCurrency(res.existingCover)}</td>
+              <td>${pctOfOffset(res.existingCover)} (${pctOfGross(res.existingCover)} of need)</td>
+              <td class="col-notes">Active personal policies expected to pay out to nominees</td>
+            </tr>
+            <tr>
+              <td>Liquid Financial Assets / PF / MF</td>
+              <td class="col-offset">-${formatCurrency(res.liquidAssets)}</td>
+              <td>${pctOfOffset(res.liquidAssets)} (${pctOfGross(res.liquidAssets)} of need)</td>
+              <td class="col-notes">Investments &amp; deposits (excludes primary residence)</td>
+            </tr>
+            <tr class="subtotal-row">
+              <td>Total Offsets</td>
+              <td class="col-offset">-${formatCurrency(res.totalOffsets)}</td>
+              <td>${pctOfGross(res.totalOffsets)} of need</td>
+              <td class="col-notes">Already funded before buying any additional term cover</td>
+            </tr>
+            <tr class="final-row${res.netCoverNeeded > 0 ? ' has-gap' : ''}">
+              <td>${res.netCoverNeeded > 0 ? 'Additional Cover Needed (Net)' : 'Net Surplus (Fully Covered)'}</td>
+              <td class="${res.netCoverNeeded > 0 ? 'col-gap' : 'col-ok'}">${res.netCoverNeeded > 0 ? formatCurrency(res.netCoverNeeded) : formatCurrency(res.surplus)}</td>
+              <td>${res.netCoverNeeded > 0 ? `${pctOfGross(res.netCoverNeeded)} shortfall` : '100%+ covered'}</td>
+              <td class="col-notes">${res.practicalCover > 0 ? `Practical policy size rounded up: ${formatCurrency(res.practicalCover)} (nearest ${formatRoundingLabel(res.roundingStep)})` : 'Existing cover & liquid assets meet your full requirement'}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+      wrap.innerHTML = rowsHtml;
+    }
+
+    function renderDrawdownTable(res) {
+      const wrap = document.getElementById('drawdownTableWrap');
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Year (Age)</th>
+              <th>Opening (Today's ₹)</th>
+              <th>Draw (Today's ₹)</th>
+              <th>Draw (Nominal ₹)</th>
+              <th>Real Return</th>
+              <th>Ending (Today's ₹)</th>
+              <th>Existing Only</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="subtotal-row">
+              <td>Y0 · Cleared</td>
+              <td>${formatCurrency(res.grossNeed)}</td>
+              <td>${formatCurrency(res.lumpSumNeed)}</td>
+              <td>${formatCurrency(res.lumpSumNeed)}</td>
+              <td>—</td>
+              <td>${formatCurrency(res.pvExpenses + res.surplus)}</td>
+              <td>${formatCurrency(Math.max(0, res.totalOffsets - res.lumpSumNeed))}</td>
+            </tr>
+      `;
+      res.sustainability.drawdownRows.forEach((r) => {
+        const isLast = r.year === res.supportYears;
+        html += `
+          <tr${isLast ? ' class="subtotal-row"' : ''}>
+            <td>Y${r.year} (${r.age})</td>
+            <td>${formatCurrency(r.startReal)}</td>
+            <td>${formatCurrency(r.drawReal)}</td>
+            <td>${formatCurrency(r.drawNominal)}</td>
+            <td>${formatCurrency(r.interestReal)}</td>
+            <td class="col-amount">${formatCurrency(r.endReal)}</td>
+            <td class="${r.existingEndReal <= 0.5 ? 'col-gap' : ''}">${formatCurrency(r.existingEndReal)}</td>
+          </tr>
+        `;
+      });
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    function exportCSV() {
+      if (!lastResult) return;
+      const res = lastResult;
+      const rows = [
+        ['Category', 'Component', 'Amount (INR)', 'Share of Gross Need (%)'],
+        ['Need', 'PV of Living Expenses', Math.round(res.pvExpenses), res.grossNeed > 0 ? ((res.pvExpenses / res.grossNeed) * 100).toFixed(2) : '0.00'],
+        ['Need', 'Home Loan Outstanding', Math.round(res.homeLoan), res.grossNeed > 0 ? ((res.homeLoan / res.grossNeed) * 100).toFixed(2) : '0.00'],
+        ['Need', 'Other Loans / Credit Cards', Math.round(res.otherLoans), res.grossNeed > 0 ? ((res.otherLoans / res.grossNeed) * 100).toFixed(2) : '0.00'],
+        ['Need', 'Child Education Goal', Math.round(res.childEdu), res.grossNeed > 0 ? ((res.childEdu / res.grossNeed) * 100).toFixed(2) : '0.00'],
+        ['Need', 'Child Marriage / Other Goals', Math.round(res.otherGoals), res.grossNeed > 0 ? ((res.otherGoals / res.grossNeed) * 100).toFixed(2) : '0.00'],
+        ['Need', 'Final / Emergency Buffer', Math.round(res.finalBuffer), res.grossNeed > 0 ? ((res.finalBuffer / res.grossNeed) * 100).toFixed(2) : '0.00'],
+        ['Summary', 'Gross Family Need', Math.round(res.grossNeed), '100.00'],
+        ['Offset', 'Existing Life / Term Cover', Math.round(res.existingCover), res.grossNeed > 0 ? ((res.existingCover / res.grossNeed) * 100).toFixed(2) : '0.00'],
+        ['Offset', 'Liquid Financial Assets', Math.round(res.liquidAssets), res.grossNeed > 0 ? ((res.liquidAssets / res.grossNeed) * 100).toFixed(2) : '0.00'],
+        ['Summary', 'Total Offsets', Math.round(res.totalOffsets), res.grossNeed > 0 ? ((res.totalOffsets / res.grossNeed) * 100).toFixed(2) : '0.00'],
+        ['Result', 'Additional Cover Needed', Math.round(res.netCoverNeeded), res.grossNeed > 0 ? ((res.netCoverNeeded / res.grossNeed) * 100).toFixed(2) : '0.00'],
+        ['Result', 'Practical Policy Size', Math.round(res.practicalCover), ''],
+        ['Benchmark', '10x Annual Income', Math.round(res.hlv10), ''],
+        ['Benchmark', '15x Annual Income', Math.round(res.hlv15), ''],
+        ['Benchmark', '20x Annual Income', Math.round(res.hlv20), '']
+      ];
+
+      const csv = rows.map((r) => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'sd-wealth-term-insurance-cover.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function calculate() {
+      const params = {
+        currentAge: parseNonNegative('currentAge', DEFAULTS.currentAge),
+        supportYears: Math.max(1, parseNonNegative('supportYears', DEFAULTS.supportYears)),
+        annualIncome: parseNonNegative('annualIncome', DEFAULTS.annualIncome),
+        annualFamilyExpense: parseNonNegative('annualFamilyExpense', DEFAULTS.annualFamilyExpense),
+        inflationRate: parseNonNegative('inflationRate', DEFAULTS.inflationRate),
+        safeReturnRate: parseNonNegative('safeReturnRate', DEFAULTS.safeReturnRate),
+        homeLoan: parseNonNegative('homeLoan', DEFAULTS.homeLoan),
+        otherLoans: parseNonNegative('otherLoans', DEFAULTS.otherLoans),
+        childEdu: parseNonNegative('childEdu', DEFAULTS.childEdu),
+        otherGoals: parseNonNegative('otherGoals', DEFAULTS.otherGoals),
+        finalBuffer: parseNonNegative('finalBuffer', DEFAULTS.finalBuffer),
+        existingCover: parseNonNegative('existingCover', DEFAULTS.existingCover),
+        liquidAssets: parseNonNegative('liquidAssets', DEFAULTS.liquidAssets),
+        roundingStep: Number(roundingStepEl.value) || DEFAULTS.roundingStep
+      };
+
+      const res = computeTermCover(params);
+      lastResult = res;
+
+      renderKPIs(res);
+      renderStatus(res);
+      renderBenchmarks(res);
+      renderBridgeChart(res);
+      renderSustainChart(res);
+      renderBreakdownTable(res);
+      renderDrawdownTable(res);
+    }
+
+    function resetDefaults() {
+      INPUT_SPECS.forEach((spec) => {
+        const val = DEFAULTS[spec.id];
+        const numEl = document.getElementById(spec.id);
+        const rangeEl = document.getElementById(spec.id + 'Range');
+        const labelEl = document.getElementById(spec.id + 'Value');
+        if (numEl) numEl.value = String(val);
+        if (rangeEl) {
+          const rMin = Number(rangeEl.min);
+          const rMax = Number(rangeEl.max);
+          rangeEl.value = String(Math.min(rMax, Math.max(rMin, val)));
+          updateSliderProgress(rangeEl);
+        }
+        if (labelEl) labelEl.textContent = spec.fmt(val);
+      });
+      roundingStepEl.value = String(DEFAULTS.roundingStep);
+      calculate();
+    }
+
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+    document.getElementById('resetBtn').addEventListener('click', resetDefaults);
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+
+    calculate();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (bridgeChart) bridgeChart.update('none');
+        if (sustainChart) sustainChart.update('none');
+      });
+    }
+  </script>
+</body>
+</html>

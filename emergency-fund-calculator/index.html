@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emergency Fund Calculator · SD Wealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin></script>
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --bg-input: rgba(255, 255, 255, 0.05);
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --text-primary: #F9FAFB;
+      --text-secondary: #D1D5DB;
+      --text-muted: #9CA3AF;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-light: rgba(255, 255, 255, 0.06);
+      --accent: #10B981;
+      --accent-dark: #047857;
+      --accent-glow: rgba(16, 185, 129, 0.3);
+      --accent-secondary: #06D6A0;
+      --neutral: #9CA3AF;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --body-gradient: radial-gradient(ellipse at 20% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+      --tier1-color: #10B981;
+      --tier2-color: #06B6D4;
+      --tier3-color: #F59E0B;
+      --balance-line-color: #10B981;
+      --balance-fill-color: rgba(16, 185, 129, 0.16);
+      --target-line-color: #F9FAFB;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #FCD34D;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.45);
+      --danger-text: #FCA5A5;
+      --milestone-bg: rgba(16, 185, 129, 0.12);
+      --milestone-border: rgba(16, 185, 129, 0.4);
+      --milestone-row-bg: rgba(16, 185, 129, 0.07);
+    }
+
+    body.light {
+      --bg-primary: #ffffff;
+      --bg-secondary: #F9FAFB;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-input: rgba(0, 0, 0, 0.04);
+      --bg-hover: rgba(17, 24, 39, 0.04);
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --border: rgba(17, 24, 39, 0.1);
+      --border-light: rgba(17, 24, 39, 0.06);
+      --accent: #064E3B;
+      --accent-dark: #047857;
+      --accent-glow: rgba(6, 78, 59, 0.15);
+      --accent-secondary: #10B981;
+      --chart-grid: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --body-gradient: none;
+      --tier1-color: #064E3B;
+      --tier2-color: #0D9488;
+      --tier3-color: #D97706;
+      --balance-line-color: #064E3B;
+      --balance-fill-color: rgba(6, 78, 59, 0.12);
+      --target-line-color: #111827;
+      --warn-bg: rgba(217, 119, 6, 0.09);
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400E;
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.4);
+      --danger-text: #991B1B;
+      --milestone-bg: rgba(6, 78, 59, 0.08);
+      --milestone-border: rgba(6, 78, 59, 0.3);
+      --milestone-row-bg: rgba(6, 78, 59, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      background-image: var(--body-gradient);
+      color: var(--text-primary);
+      font-family: 'Work Sans', sans-serif;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .logo-link { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; flex: 1 1 auto; min-width: 0; }
+    .icon-square { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--accent); border-radius: 12px; color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 15px var(--accent-glow); transition: all 0.3s; }
+    .icon-square svg { width: 24px; height: 24px; }
+    .logo-link:hover .icon-square { background: var(--accent); color: #fff; box-shadow: 0 0 20px var(--accent-glow); }
+    .wordmark { font-weight: 600; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-actions, .action-left, .action-right { display: flex; align-items: center; gap: 12px; }
+    .header-actions { flex-shrink: 0; }
+    .home-btn, .theme-toggle, .hamburger-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; text-decoration: none; transition: all 0.3s; }
+    .home-btn svg, .theme-toggle svg, .hamburger-btn svg { width: 20px; height: 20px; }
+    .home-btn:hover, .theme-toggle:hover, .hamburger-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .hamburger-btn { display: none; }
+
+    .layout { max-width: 1440px; margin: 0 auto; padding: 24px 32px; display: flex; gap: 32px; align-items: flex-start; }
+    #shared-sidebar { flex: 0 0 240px; position: sticky; top: 90px; align-self: flex-start; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-link { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+    .sidebar-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link.active { border-color: var(--accent); color: #fff; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link .sidebar-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent); }
+    .sidebar-link .sidebar-icon svg { width: 16px; height: 16px; }
+    .sidebar-link.active .sidebar-icon { color: #fff; }
+    .sidebar-home { font-weight: 600; text-align: center; }
+
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 30; }
+    .drawer-overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; left: -80%; width: 80%; max-width: 300px; height: 100vh; padding: 24px; overflow-y: auto; background: var(--bg-primary); border-right: 1px solid var(--border); z-index: 40; transition: left 0.3s ease; }
+    .drawer.open { left: 0; }
+    .drawer-close { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+    .drawer-close svg { width: 18px; height: 18px; }
+    .drawer .sidebar-link { margin-bottom: 8px; }
+
+    .main-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+    .card { border: 1px solid var(--border); border-radius: 16px; padding: 28px; background: var(--bg-card); backdrop-filter: blur(16px); box-shadow: var(--shadow-card); transition: background 0.3s, border-color 0.3s; }
+    .card h2 { font: 700 28px 'Cormorant Garamond', serif; margin-bottom: 6px; color: var(--text-primary); }
+    .card-description { color: var(--text-secondary); font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
+    .rule-note { margin: 0 0 24px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg-hover); color: var(--text-secondary); font-size: 12.5px; line-height: 1.55; }
+    .rule-note strong { color: var(--text-primary); }
+
+    .input-section-title {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-light);
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .input-section-title:first-child { margin-top: 0; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 16px 20px; }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    .field[hidden] { display: none; }
+    .field label { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .label-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font: 500 10.5px 'IBM Plex Mono', monospace;
+      color: var(--accent);
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+      text-transform: none;
+      letter-spacing: 0.01em;
+    }
+    .label-pill.warn {
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+
+    .field-slider-row input[type=number],
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font: 500 14px 'IBM Plex Mono', monospace;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field select {
+      font-family: 'Work Sans', sans-serif;
+      font-size: 13.5px;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 36px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 13px) calc(50% - 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    .field select option {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    .field-slider-row input[type=number]:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .slider-value { min-height: 16px; color: var(--text-muted); font: 500 12px 'IBM Plex Mono', monospace; }
+    .field-hint { color: var(--text-muted); font-size: 11px; line-height: 1.4; }
+    .profile-formula {
+      grid-column: 1 / -1;
+      padding: 9px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font: 500 12px 'IBM Plex Mono', monospace;
+      line-height: 1.45;
+    }
+    .profile-formula strong { color: var(--accent); }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+    .btn { padding: 11px 20px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font: 600 13.5px 'Work Sans', sans-serif; letter-spacing: 0.02em; cursor: pointer; transition: all 0.25s; }
+    .btn:hover { background: var(--accent-dark); box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-outline { background: transparent; color: var(--accent); }
+    .btn-outline:hover { background: var(--accent); color: #fff; }
+    .btn-sm { padding: 8px 14px; font-size: 12.5px; }
+
+    .status {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent-glow);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .status strong { color: var(--accent); }
+    .status.status-warning {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--text-primary);
+    }
+    .status.status-warning strong { color: var(--warn-text); }
+    .status-note { margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
+    .funded-bar-wrap {
+      margin-top: 12px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-light);
+      overflow: hidden;
+    }
+    .funded-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+      transition: width 0.35s ease;
+    }
+    .status.status-warning .funded-bar-fill {
+      background: linear-gradient(90deg, var(--tier3-color), var(--accent));
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .result-item {
+      padding: 16px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .result-item.highlight { border-color: var(--accent); background: var(--accent-glow); }
+    .result-label { color: var(--text-muted); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .result-value { color: var(--accent); font: 600 18px 'IBM Plex Mono', monospace; word-break: break-word; font-variant-numeric: tabular-nums; }
+    .result-value.value-tier2 { color: var(--tier2-color); }
+    .result-value.value-warn { color: var(--warn-text); }
+    .result-value.value-danger { color: var(--danger-text); }
+    .result-sub { color: var(--text-muted); font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; line-height: 1.35; }
+
+    .ladder-strip-wrap { margin-top: 24px; }
+    .ladder-strip-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .ladder-strip-header h3 { font: 700 20px 'Cormorant Garamond', serif; color: var(--text-primary); }
+    .ladder-strip-header span { font-size: 12px; color: var(--text-muted); }
+    .ladder-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .ladder-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--tier1-color);
+      border-radius: 10px;
+      padding: 14px 15px;
+      background: var(--bg-input);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ladder-card.tier-2 { border-top-color: var(--tier2-color); }
+    .ladder-card.tier-3 { border-top-color: var(--tier3-color); }
+    .ladder-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ladder-card-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .tier-badge {
+      font: 500 10.5px 'IBM Plex Mono', monospace;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .ladder-card.tier-2 .tier-badge { color: var(--tier2-color); border-color: rgba(6, 182, 212, 0.4); background: rgba(6, 182, 212, 0.12); }
+    .ladder-card.tier-3 .tier-badge { color: var(--tier3-color); border-color: var(--warn-border); background: var(--warn-bg); }
+    .ladder-card-value { font: 600 18px 'IBM Plex Mono', monospace; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+    .ladder-card-meta { font-size: 11.5px; color: var(--text-secondary); line-height: 1.4; }
+    .ladder-card-fill {
+      margin-top: 2px;
+      font: 500 11px 'IBM Plex Mono', monospace;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ladder-mini-bar {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border-light);
+      overflow: hidden;
+    }
+    .ladder-mini-bar > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--tier1-color);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .ladder-card.tier-2 .ladder-mini-bar > span { background: var(--tier2-color); }
+    .ladder-card.tier-3 .ladder-mini-bar > span { background: var(--tier3-color); }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .chart-card h3 { font: 700 20px 'Cormorant Garamond', serif; margin-bottom: 4px; color: var(--text-primary); }
+    .chart-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+    .chart-canvas-wrap { position: relative; height: 310px; width: 100%; }
+    .chart-canvas-wrap canvas { width: 100% !important; height: 100% !important; }
+
+    .table-container { margin-top: 28px; }
+    .table-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .table-header-row h3 { font: 700 22px 'Cormorant Garamond', serif; color: var(--text-primary); }
+    .table-header-sub { font-size: 12px; color: var(--text-muted); }
+    .table-wrap {
+      max-height: 440px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+    .table-wrap.table-auto-height { max-height: none; }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      min-width: 680px;
+    }
+    .table-wrap thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-secondary);
+      z-index: 2;
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .table-wrap thead th:first-child,
+    .table-wrap tbody td:first-child,
+    .table-wrap tfoot td:first-child,
+    .table-wrap thead th:last-child,
+    .table-wrap tbody td:last-child,
+    .table-wrap tfoot td:last-child {
+      text-align: left;
+    }
+    .table-wrap tbody td,
+    .table-wrap tfoot td {
+      text-align: right;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .table-wrap tfoot td {
+      border-top: 1px solid var(--border);
+      border-bottom: none;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .table-wrap tbody td.col-yield { color: var(--accent); font-weight: 500; }
+    .table-wrap tbody td.col-total { color: var(--text-primary); font-weight: 600; }
+    .table-wrap tbody tr:hover td { background: var(--bg-hover); }
+    .table-wrap tbody tr.milestone-row td { background: var(--milestone-row-bg); }
+    .table-wrap tbody td.wrap-cell { white-space: normal; min-width: 190px; font-family: 'Work Sans', sans-serif; font-size: 12px; }
+    .milestone-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font: 500 10px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.03em;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: var(--bg-input);
+    }
+    .milestone-pill.accent { border-color: var(--milestone-border); background: var(--milestone-bg); color: var(--accent); }
+    .milestone-pill.solid { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .milestone-pill.warn { border-color: var(--warn-border); background: var(--warn-bg); color: var(--warn-text); }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 1080px) {
+      .ladder-strip { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 980px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 16px; flex-direction: column; align-items: stretch; gap: 12px; }
+      .logo-link { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .action-left { order: 0; }
+      .action-right { order: 1; }
+      .hamburger-btn { display: flex; }
+      .layout { flex-direction: column; padding: 16px; gap: 16px; }
+      #shared-sidebar { display: none; }
+      .main-content { width: 100%; }
+      .card { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
+      .ladder-strip { grid-template-columns: 1fr; }
+      .chart-canvas-wrap { height: 260px; }
+    }
+  </style>
+  <link rel="stylesheet" href="../shared-theme.css" />
+</head>
+<body>
+  <header class="header">
+    <a href="../index.html" class="logo-link">
+      <div class="icon-square">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8M8 12h8" /></svg>
+      </div>
+      <p class="wordmark">SD Wealth · Emergency Fund</p>
+      <span class="system-time" id="systemTime" aria-live="polite"></span>
+    </a>
+    <div class="header-actions">
+      <div class="action-left">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+      </div>
+      <div class="action-right">
+        <a href="../index.html" class="home-btn" aria-label="Home">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        </a>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open navigation menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <div class="drawer" id="mobileDrawer"></div>
+
+  <div class="layout">
+    <aside id="shared-sidebar" aria-label="Calculator navigation"></aside>
+    <main class="main-content">
+      <div class="card">
+        <h2>Emergency Fund Calculator</h2>
+        <p class="card-description">Size your household safety net around essential monthly expenses and income risk, track your current runway, and split the corpus across an India-specific 3-tier liquidity ladder.</p>
+        <div class="rule-note">
+          <strong>Emergency Reserve Guidance (India):</strong> Include only <strong>non-negotiable monthly outflows</strong> (housing, groceries/utilities, EMIs/insurance, medical &amp; family essentials). Never hold your emergency corpus in equities, PPF, or locked deposits. A <strong>20% / 40% / 40% liquidity ladder</strong> balances instant UPI/ATM access with T+1 liquid funds and tax-efficient arbitrage/short-term FDs (FD/liquid gains taxed at slab; arbitrage funds receive equity taxation on FY 2026–27 holdings &gt; 1 yr).
+        </div>
+
+        <div class="form-grid">
+          <div class="input-section-title">
+            <span>Monthly Essential Expenses (₹)</span>
+            <span class="label-pill" id="totalEssentialPill">Total: ₹75,000 / mo</span>
+          </div>
+
+          <div class="field">
+            <label for="expHousing">Housing (Rent / Home Loan EMI)</label>
+            <div class="field-slider-row">
+              <input type="number" id="expHousing" value="30000" min="0" max="5000000" step="1000" />
+              <span class="slider-value" id="expHousingValue">₹30.0 K / mo</span>
+              <input type="range" id="expHousingRange" min="0" max="300000" value="30000" step="1000" aria-label="Monthly housing expense slider" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="expGroceries">Groceries, Food &amp; Utilities</label>
+            <div class="field-slider-row">
+              <input type="number" id="expGroceries" value="20000" min="0" max="2000000" step="500" />
+              <span class="slider-value" id="expGroceriesValue">₹20.0 K / mo</span>
+              <input type="range" id="expGroceriesRange" min="0" max="200000" value="20000" step="500" aria-label="Monthly groceries and utilities slider" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="expEmis">Other EMIs &amp; Insurance Premiums</label>
+            <div class="field-slider-row">
+              <input type="number" id="expEmis" value="15000" min="0" max="2000000" step="500" />
+              <span class="slider-value" id="expEmisValue">₹15.0 K / mo</span>
+              <input type="range" id="expEmisRange" min="0" max="200000" value="15000" step="500" aria-label="Monthly other EMIs and insurance slider" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="expMisc">Family, Medical &amp; Essential Misc.</label>
+            <div class="field-slider-row">
+              <input type="number" id="expMisc" value="10000" min="0" max="2000000" step="500" />
+              <span class="slider-value" id="expMiscValue">₹10.0 K / mo</span>
+              <input type="range" id="expMiscRange" min="0" max="150000" value="10000" step="500" aria-label="Monthly family, medical and miscellaneous slider" />
+            </div>
+          </div>
+
+          <div class="input-section-title">
+            <span>Household Risk Profile</span>
+            <span class="label-pill" id="bufferModePill">Auto: 9 mo</span>
+          </div>
+
+          <div class="field">
+            <label for="incomeStability">Income Stability</label>
+            <select id="incomeStability" aria-label="Income stability profile">
+              <option value="stable">Stable — Salaried / Govt / Dual-earner (Base 6 mo)</option>
+              <option value="moderate" selected>Moderate — Private corporate (Base 6 mo)</option>
+              <option value="variable">Variable — Freelance / Business / Volatile (Base 12 mo)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="earners">Household Earners</label>
+            <select id="earners" aria-label="Number of household earners">
+              <option value="dual">Dual Earner (−1 mo, min 3)</option>
+              <option value="single" selected>Single Earner (+2 mo)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="dependents">Financial Dependents</label>
+            <select id="dependents" aria-label="Number of financial dependents">
+              <option value="0">0 Dependents (0 mo)</option>
+              <option value="1-2" selected>1–2 Dependents (+1 mo)</option>
+              <option value="3+">3+ Dependents (+2 mo)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="bufferMode">Target Buffer Mode</label>
+            <select id="bufferMode" aria-label="Target buffer mode">
+              <option value="auto" selected>Auto — Risk Profile Recommendation</option>
+              <option value="custom">Custom — Manual Override (3–24 mo)</option>
+            </select>
+          </div>
+
+          <div class="field field-wide">
+            <label for="bufferMonths">
+              <span>Target Runway Buffer (Months)</span>
+              <span class="label-pill" id="bufferSliderPill">Auto Recommended</span>
+            </label>
+            <div class="field-slider-row">
+              <input type="number" id="bufferMonths" value="9" min="3" max="24" step="1" />
+              <span class="slider-value" id="bufferMonthsValue">9 months of essential expenses</span>
+              <input type="range" id="bufferMonthsRange" min="3" max="24" value="9" step="1" aria-label="Target runway buffer months slider" />
+            </div>
+            <span class="field-hint">Moving this slider or editing the number automatically switches to Manual Override (clamped to 3–24 months).</span>
+          </div>
+
+          <div class="profile-formula" id="profileFormula"></div>
+
+          <div class="input-section-title">Current Buffer &amp; Build Plan</div>
+
+          <div class="field">
+            <label for="existingSavings">Existing Liquid Savings (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="existingSavings" value="250000" min="0" max="500000000" step="10000" />
+              <span class="slider-value" id="existingSavingsValue">2.50 Lakh</span>
+              <input type="range" id="existingSavingsRange" min="0" max="5000000" value="250000" step="10000" aria-label="Existing liquid savings slider" />
+            </div>
+            <span class="field-hint">Savings A/C + Sweep FD + Liquid / Overnight / Arbitrage Funds.</span>
+          </div>
+
+          <div class="field">
+            <label for="monthlyContribution">Monthly Contribution to Build Fund (₹)</label>
+            <div class="field-slider-row">
+              <input type="number" id="monthlyContribution" value="25000" min="0" max="5000000" step="1000" />
+              <span class="slider-value" id="monthlyContributionValue">₹25.0 K / mo</span>
+              <input type="range" id="monthlyContributionRange" min="0" max="300000" value="25000" step="1000" aria-label="Monthly contribution slider" />
+            </div>
+            <span class="field-hint">Dedicated monthly transfer until your emergency corpus hits 100%.</span>
+          </div>
+
+          <div class="field">
+            <label for="expectedYield">Expected Yield on Liquid Buffer (% p.a.)</label>
+            <div class="field-slider-row">
+              <input type="number" id="expectedYield" value="5.5" min="0" max="20" step="0.1" />
+              <span class="slider-value" id="expectedYieldValue">5.5% p.a.</span>
+              <input type="range" id="expectedYieldRange" min="0" max="12" value="5.5" step="0.1" aria-label="Expected yield on liquid buffer slider" />
+            </div>
+            <span class="field-hint">Post-expense blended yield (savings / sweep FD / liquid / arbitrage).</span>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn" id="calculateBtn" type="button">Recalculate</button>
+          <button class="btn btn-outline" id="resetBtn" type="button">Reset Defaults</button>
+        </div>
+
+        <div class="status" id="statusMessage" role="status" aria-live="polite"></div>
+
+        <div class="results-grid">
+          <div class="result-item highlight">
+            <div class="result-label">Recommended Emergency Fund</div>
+            <div class="result-value" id="kpiTarget">₹0</div>
+            <div class="result-sub" id="kpiTargetSub">0 mo × ₹0/mo</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Months of Runway Recommended</div>
+            <div class="result-value" id="kpiRecommendedMonths">0 mo</div>
+            <div class="result-sub" id="kpiRecommendedMonthsSub">Auto profile</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Current Runway Covered</div>
+            <div class="result-value value-tier2" id="kpiCurrentRunway">0.0 mo</div>
+            <div class="result-sub" id="kpiCurrentRunwaySub">0.0% funded</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label" id="kpiGapLabel">Funding Gap / Surplus</div>
+            <div class="result-value" id="kpiGap">₹0</div>
+            <div class="result-sub" id="kpiGapSub">shortfall to target</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Time to Fully Fund</div>
+            <div class="result-value" id="kpiTimeToFund">—</div>
+            <div class="result-sub" id="kpiTimeToFundSub">—</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Suggested Monthly Build Yield</div>
+            <div class="result-value" id="kpiMonthlyYield">₹0/mo</div>
+            <div class="result-sub" id="kpiMonthlyYieldSub">at target corpus</div>
+          </div>
+        </div>
+
+        <div class="ladder-strip-wrap">
+          <div class="ladder-strip-header">
+            <h3>Suggested 3-Tier Parking Ladder (India)</h3>
+            <span>Waterfall fill order: secure Tier 1 instant cash first, then Tier 2 liquid, then Tier 3 arbitrage / short-term FD</span>
+          </div>
+          <div class="ladder-strip" id="ladderStrip"></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Suggested 3-Tier Parking Allocation</h3>
+            <p class="chart-sub" id="allocChartSub">20% Instant · 40% Liquid · 40% Arbitrage / Short FD</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="allocationChart" aria-label="Suggested 3-tier emergency fund parking allocation doughnut chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Fund Build-Up Trajectory</h3>
+            <p class="chart-sub" id="trajectoryChartSub">Projected liquid balance (with effective monthly compounding) vs. target corpus</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="trajectoryChart" aria-label="Emergency fund build-up trajectory line chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header-row">
+            <div>
+              <h3>Monthly Expense &amp; 3-Tier Parking Breakdown</h3>
+              <p class="table-header-sub">Category share of essential monthly burn and exact rupee allocation across India-specific liquid tiers</p>
+            </div>
+          </div>
+          <div class="table-wrap table-auto-height" id="breakdownTableWrap"></div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header-row">
+            <div>
+              <h3>Month-by-Month Build-Up Schedule</h3>
+              <p class="table-header-sub" id="scheduleTableSub">Opening balance, monthly contribution (start of month), effective monthly yield, closing balance, and funding milestones</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="exportCsvBtn" type="button">Export CSV</button>
+          </div>
+          <div class="table-wrap" id="scheduleTableWrap"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">Projections use effective monthly compounding from your stated annual yield and exclude taxes on interest/capital gains; review your emergency target annually or after major life events. · SD Wealth · Private Office</footer>
+
+  <script src="../shared-nav.js"></script>
+  <script>
+    document.querySelectorAll('input[type="number"]').forEach((input) => {
+      input.dataset.amountWordsReady = 'true';
+    });
+
+    injectSharedSidebar('emergencyfund', '../');
+    injectMobileDrawer('emergencyfund', '../');
+    initSharedClock();
+
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', () => toggleMobileDrawer());
+    if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => toggleMobileDrawer(true));
+    if (drawerOverlay) drawerOverlay.addEventListener('click', () => toggleMobileDrawer(true));
+  </script>
+
+  <script>
+    const MIN_RUNWAY_MONTHS = 3;
+    const MAX_RUNWAY_MONTHS = 24;
+    const MAX_SIM_MONTHS = 600;
+
+    const DEFAULTS = {
+      expHousing: 30000,
+      expGroceries: 20000,
+      expEmis: 15000,
+      expMisc: 10000,
+      incomeStability: 'moderate',
+      earners: 'single',
+      dependents: '1-2',
+      bufferMode: 'auto',
+      bufferMonths: 9,
+      existingSavings: 250000,
+      monthlyContribution: 25000,
+      expectedYield: 5.5
+    };
+
+    const STABILITY_BASE = {
+      stable: { months: 6, label: 'Stable income' },
+      moderate: { months: 6, label: 'Moderate (corporate)' },
+      variable: { months: 12, label: 'Variable / volatile' }
+    };
+
+    const EARNER_ADJ = {
+      dual: { months: -1, label: 'Dual earner' },
+      single: { months: 2, label: 'Single earner' }
+    };
+
+    const DEPENDENT_ADJ = {
+      '0': { months: 0, label: '0 dependents' },
+      '1-2': { months: 1, label: '1–2 dependents' },
+      '3+': { months: 2, label: '3+ dependents' }
+    };
+
+    const LADDER_TIERS = [
+      {
+        id: 'tier1',
+        shortTitle: 'Tier 1 · Instant Cash',
+        label: 'Tier 1 · Instant Cash (Savings / Sweep FD)',
+        pct: 0.20,
+        pctLabel: '20%',
+        liquidity: 'Same-day · Instant UPI / ATM',
+        instruments: 'High-yield Savings A/C, Auto-Sweep FD (no lock-in)',
+        cssClass: 'tier-1'
+      },
+      {
+        id: 'tier2',
+        shortTitle: 'Tier 2 · Liquid / Overnight',
+        label: 'Tier 2 · Liquid / Overnight Fund',
+        pct: 0.40,
+        pctLabel: '40%',
+        liquidity: 'T+1 redemption (Insta up to ₹50k/day/scheme)',
+        instruments: 'Overnight or Liquid Direct Mutual Funds',
+        cssClass: 'tier-2'
+      },
+      {
+        id: 'tier3',
+        shortTitle: 'Tier 3 · Arbitrage / Short FD',
+        label: 'Tier 3 · Arbitrage / Short-Term FD',
+        pct: 0.40,
+        pctLabel: '40%',
+        liquidity: 'T+1 to T+2 · Extended emergencies',
+        instruments: 'Arbitrage Funds (equity tax >1 yr) or 6–12 mo FD',
+        cssClass: 'tier-3'
+      }
+    ];
+
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    const savedTheme = localStorage.getItem('sd-wealth-theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      sunIcon.style.display = 'none';
+      moonIcon.style.display = 'block';
+    }
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      localStorage.setItem('sd-wealth-theme', isLight ? 'light' : 'dark');
+      sunIcon.style.display = isLight ? 'none' : 'block';
+      moonIcon.style.display = isLight ? 'block' : 'none';
+      updateChartColors();
+    });
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function getThemePalette() {
+      const isLight = document.body.classList.contains('light');
+      return {
+        tier1: isLight ? '#064E3B' : '#10B981',
+        tier2: isLight ? '#0D9488' : '#06B6D4',
+        tier3: isLight ? '#D97706' : '#F59E0B',
+        balanceLine: isLight ? '#064E3B' : '#10B981',
+        balanceFill: isLight ? 'rgba(6, 78, 59, 0.14)' : 'rgba(16, 185, 129, 0.18)',
+        targetLine: isLight ? '#111827' : '#F9FAFB',
+        textMuted: getCSSVar('--text-muted') || (isLight ? '#6B7280' : '#9CA3AF'),
+        textSecondary: getCSSVar('--text-secondary') || (isLight ? '#4B5563' : '#D1D5DB'),
+        grid: getCSSVar('--chart-grid') || (isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)'),
+        cardBg: isLight ? '#FFFFFF' : '#111827'
+      };
+    }
+
+    function formatCurrency(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '₹0';
+      const sign = num < 0 ? '-' : '';
+      return sign + '₹' + Math.round(Math.abs(num)).toLocaleString('en-IN');
+    }
+
+    function formatIndianCompact(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return (amount / 10000000).toFixed(2) + ' Crore';
+      if (abs >= 100000) return (amount / 100000).toFixed(2) + ' Lakh';
+      if (abs >= 1000) return (amount / 1000).toFixed(1) + ' Thousand';
+      return Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatIndianShort(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '₹0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return '₹' + (amount / 10000000).toFixed(2) + ' Cr';
+      if (abs >= 100000) return '₹' + (amount / 100000).toFixed(2) + ' L';
+      if (abs >= 1000) return '₹' + (amount / 1000).toFixed(1) + ' K';
+      return '₹' + Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatMonthlyLabel(val) {
+      const num = Math.max(0, Number(val) || 0);
+      return num === 0 ? '₹0 / mo' : `${formatIndianShort(num)} / mo`;
+    }
+
+    function formatSavingsLabel(val) {
+      const num = Math.max(0, Number(val) || 0);
+      return num === 0 ? '₹0 (Starting fresh)' : formatIndianCompact(num);
+    }
+
+    function formatRateLabel(val) {
+      const num = Number(val);
+      if (!Number.isFinite(num)) return '0.0% p.a.';
+      return num.toFixed(1) + '% p.a.';
+    }
+
+    function formatMonthsLabel(val) {
+      const m = clampMonths(val);
+      return `${m} ${m === 1 ? 'month' : 'months'} of essential expenses`;
+    }
+
+    function formatMonthYearOffset(offsetMonths) {
+      const now = new Date();
+      const target = new Date(now.getFullYear(), now.getMonth() + offsetMonths, 1);
+      return new Intl.DateTimeFormat('en-IN', { month: 'short', year: 'numeric' }).format(target);
+    }
+
+    function formatDuration(months) {
+      if (!Number.isFinite(months) || months < 0) return '—';
+      if (months === 0) return '0 Months';
+      if (months < 12) return `${months} ${months === 1 ? 'Month' : 'Months'}`;
+      const yrs = Math.floor(months / 12);
+      const rem = months % 12;
+      const yPart = `${yrs} ${yrs === 1 ? 'Yr' : 'Yrs'}`;
+      return rem === 0 ? yPart : `${yPart} ${rem} Mo`;
+    }
+
+    function clampMonths(val) {
+      const num = Number(val);
+      if (!Number.isFinite(num)) return MIN_RUNWAY_MONTHS;
+      return Math.min(MAX_RUNWAY_MONTHS, Math.max(MIN_RUNWAY_MONTHS, Math.round(num)));
+    }
+
+    function parseNonNegative(id, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const raw = el.value.trim();
+      if (raw === '') return 0;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.max(0, num);
+    }
+
+    function updateSliderProgress(rangeInput) {
+      const min = Number(rangeInput.min) || 0;
+      const max = Number(rangeInput.max) || 100;
+      const val = Number(rangeInput.value);
+      const clamped = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
+      const pct = max > min ? ((clamped - min) / (max - min)) * 100 : 0;
+      rangeInput.style.setProperty('--slider-progress', pct.toFixed(2) + '%');
+    }
+
+    function computeRecommendedProfile(stabilityKey, earnersKey, dependentsKey) {
+      const stab = STABILITY_BASE[stabilityKey] || STABILITY_BASE.moderate;
+      const earn = EARNER_ADJ[earnersKey] || EARNER_ADJ.single;
+      const dep = DEPENDENT_ADJ[dependentsKey] || DEPENDENT_ADJ['1-2'];
+      const rawMonths = stab.months + earn.months + dep.months;
+      const recommendedMonths = clampMonths(rawMonths);
+      return {
+        stab,
+        earn,
+        dep,
+        rawMonths,
+        recommendedMonths
+      };
+    }
+
+    function buildLadderAllocation(targetCorpus, existingSavings) {
+      const target = Math.max(0, Math.round(targetCorpus));
+      const t1Target = Math.round(target * LADDER_TIERS[0].pct);
+      const t2Target = Math.round(target * LADDER_TIERS[1].pct);
+      const t3Target = Math.max(0, target - t1Target - t2Target);
+      const targets = [t1Target, t2Target, t3Target];
+
+      let remaining = Math.max(0, existingSavings);
+      return LADDER_TIERS.map((tier, idx) => {
+        const tierTarget = targets[idx];
+        const filled = Math.min(tierTarget, remaining);
+        remaining = Math.max(0, remaining - filled);
+        const needed = Math.max(0, tierTarget - filled);
+        const fillPct = tierTarget > 0 ? (filled / tierTarget) * 100 : 0;
+        return {
+          ...tier,
+          targetAmount: tierTarget,
+          filledAmount: filled,
+          neededAmount: needed,
+          fillPct
+        };
+      });
+    }
+
+    /**
+     * Effective monthly compounding simulation (contribution applied at start of each month).
+     * Handles: 0 expenses, already funded/surplus, 0 monthly contribution, and normal build-up.
+     */
+    function simulateBuildUp({ targetCorpus, existingSavings, monthlyContribution, annualYieldPct, ladder }) {
+      const target = Math.max(0, targetCorpus);
+      const startBal = Math.max(0, existingSavings);
+      const contrib = Math.max(0, monthlyContribution);
+      const ratePct = Math.max(0, Number.isFinite(annualYieldPct) ? annualYieldPct : 0);
+      const monthlyRate = ratePct > 0 ? Math.pow(1 + ratePct / 100, 1 / 12) - 1 : 0;
+
+      const t1Threshold = ladder[0].targetAmount;
+      const t2Threshold = ladder[0].targetAmount + ladder[1].targetAmount;
+
+      const alreadyFunded = target > 0 && startBal >= target;
+      const noExpense = target <= 0;
+
+      const rows = [];
+      let bal = startBal;
+      let cumulativeContrib = 0;
+      let cumulativeYield = 0;
+      let monthsToTarget = (alreadyFunded || noExpense) ? 0 : null;
+      let targetReached = alreadyFunded || noExpense;
+
+      let crossedHalf = target > 0 && startBal >= target * 0.5;
+      let crossedT1 = t1Threshold > 0 && startBal >= t1Threshold;
+      let crossedT2 = t2Threshold > 0 && startBal >= t2Threshold;
+
+      const previewMonths = noExpense ? 12 : (alreadyFunded ? 12 : MAX_SIM_MONTHS);
+
+      // Month 0 snapshot
+      rows.push({
+        month: 0,
+        label: 'Now',
+        dateLabel: formatMonthYearOffset(0),
+        openBal: startBal,
+        contribution: 0,
+        yieldEarned: 0,
+        closeBal: startBal,
+        cumulativeContrib: 0,
+        cumulativeYield: 0,
+        fundedPct: target > 0 ? (startBal / target) * 100 : 0,
+        milestone: alreadyFunded ? 'Already Funded' : (noExpense ? 'Set Expenses' : 'Starting Point'),
+        milestoneKind: alreadyFunded ? 'solid' : (noExpense ? 'warn' : 'neutral')
+      });
+
+      const unreachableNoContrib = !targetReached && contrib === 0 && (startBal === 0 || monthlyRate === 0);
+      const loopLimit = unreachableNoContrib ? 12 : previewMonths;
+
+      for (let m = 1; m <= loopLimit; m++) {
+        const openBal = bal;
+        // Once target is already funded, stop adding new emergency contributions in preview
+        const activeContrib = (alreadyFunded || noExpense) ? 0 : contrib;
+        const baseForYield = openBal + activeContrib;
+        const yieldEarned = baseForYield * monthlyRate;
+        const closeBal = baseForYield + yieldEarned;
+
+        cumulativeContrib += activeContrib;
+        cumulativeYield += yieldEarned;
+        bal = closeBal;
+
+        const fundedPct = target > 0 ? (closeBal / target) * 100 : 0;
+        let milestone = '';
+        let milestoneKind = 'neutral';
+
+        if (!targetReached && target > 0 && closeBal >= target) {
+          targetReached = true;
+          monthsToTarget = m;
+          milestone = 'Target Reached';
+          milestoneKind = 'solid';
+        } else if (!crossedT2 && t2Threshold > 0 && closeBal >= t2Threshold && target > 0 && closeBal < target) {
+          crossedT2 = true;
+          milestone = 'Tier 2 Filled';
+          milestoneKind = 'accent';
+        } else if (!crossedHalf && target > 0 && closeBal >= target * 0.5 && closeBal < target) {
+          crossedHalf = true;
+          milestone = '50% Funded';
+          milestoneKind = 'accent';
+        } else if (!crossedT1 && t1Threshold > 0 && closeBal >= t1Threshold && target > 0 && closeBal < target) {
+          crossedT1 = true;
+          milestone = 'Tier 1 Filled';
+          milestoneKind = 'accent';
+        }
+
+        rows.push({
+          month: m,
+          label: `M${m}`,
+          dateLabel: formatMonthYearOffset(m),
+          openBal,
+          contribution: activeContrib,
+          yieldEarned,
+          closeBal,
+          cumulativeContrib,
+          cumulativeYield,
+          fundedPct,
+          milestone,
+          milestoneKind
+        });
+
+        if (!alreadyFunded && !noExpense && targetReached) {
+          break;
+        }
+      }
+
+      // If still not reached after 600 months, truncate displayed preview rows to 60 months for chart clarity
+      // while preserving full CSV flag via cappedUnreached.
+      const cappedUnreached = !targetReached && !unreachableNoContrib;
+      const chartRows = cappedUnreached ? rows.slice(0, 61) : rows;
+
+      return {
+        monthlyRate,
+        alreadyFunded,
+        noExpense,
+        targetReached,
+        unreachableNoContrib,
+        cappedUnreached,
+        monthsToTarget,
+        targetDateLabel: monthsToTarget !== null ? formatMonthYearOffset(monthsToTarget) : null,
+        totalContribNeeded: cumulativeContrib,
+        totalYieldDuringBuild: cumulativeYield,
+        monthlyYieldOnCurrent: startBal * monthlyRate,
+        monthlyYieldOnTarget: target * monthlyRate,
+        rows,
+        chartRows
+      };
+    }
+
+    const expHousingEl = document.getElementById('expHousing');
+    const expHousingRangeEl = document.getElementById('expHousingRange');
+    const expHousingValueEl = document.getElementById('expHousingValue');
+
+    const expGroceriesEl = document.getElementById('expGroceries');
+    const expGroceriesRangeEl = document.getElementById('expGroceriesRange');
+    const expGroceriesValueEl = document.getElementById('expGroceriesValue');
+
+    const expEmisEl = document.getElementById('expEmis');
+    const expEmisRangeEl = document.getElementById('expEmisRange');
+    const expEmisValueEl = document.getElementById('expEmisValue');
+
+    const expMiscEl = document.getElementById('expMisc');
+    const expMiscRangeEl = document.getElementById('expMiscRange');
+    const expMiscValueEl = document.getElementById('expMiscValue');
+
+    const incomeStabilityEl = document.getElementById('incomeStability');
+    const earnersEl = document.getElementById('earners');
+    const dependentsEl = document.getElementById('dependents');
+    const bufferModeEl = document.getElementById('bufferMode');
+
+    const bufferMonthsEl = document.getElementById('bufferMonths');
+    const bufferMonthsRangeEl = document.getElementById('bufferMonthsRange');
+    const bufferMonthsValueEl = document.getElementById('bufferMonthsValue');
+
+    const existingSavingsEl = document.getElementById('existingSavings');
+    const existingSavingsRangeEl = document.getElementById('existingSavingsRange');
+    const existingSavingsValueEl = document.getElementById('existingSavingsValue');
+
+    const monthlyContributionEl = document.getElementById('monthlyContribution');
+    const monthlyContributionRangeEl = document.getElementById('monthlyContributionRange');
+    const monthlyContributionValueEl = document.getElementById('monthlyContributionValue');
+
+    const expectedYieldEl = document.getElementById('expectedYield');
+    const expectedYieldRangeEl = document.getElementById('expectedYieldRange');
+    const expectedYieldValueEl = document.getElementById('expectedYieldValue');
+
+    let allocationChart = null;
+    let trajectoryChart = null;
+    let lastState = null;
+
+    function syncRangePairDisplay(numEl, rangeEl, labelEl, formatter, valueOverride) {
+      const val = valueOverride !== undefined ? valueOverride : Math.max(0, Number(numEl.value) || 0);
+      const rMin = Number(rangeEl.min);
+      const rMax = Number(rangeEl.max);
+      rangeEl.value = String(Math.min(rMax, Math.max(rMin, val)));
+      updateSliderProgress(rangeEl);
+      labelEl.textContent = formatter(val);
+    }
+
+    function bindGenericPair(numEl, rangeEl, labelEl, formatter, onUserInput) {
+      const syncFromNumber = () => {
+        const raw = numEl.value.trim();
+        const num = raw === '' ? 0 : Number(raw);
+        if (!Number.isFinite(num)) return;
+        const rMin = Number(rangeEl.min);
+        const rMax = Number(rangeEl.max);
+        rangeEl.value = String(Math.min(rMax, Math.max(rMin, num)));
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(Math.max(0, num));
+        if (onUserInput) onUserInput();
+        calculate();
+      };
+      const syncFromRange = () => {
+        numEl.value = rangeEl.value;
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(Number(rangeEl.value));
+        if (onUserInput) onUserInput();
+        calculate();
+      };
+      numEl.addEventListener('input', syncFromNumber);
+      rangeEl.addEventListener('input', syncFromRange);
+      updateSliderProgress(rangeEl);
+      labelEl.textContent = formatter(Number(numEl.value));
+    }
+
+    function syncAutoBufferToUI() {
+      const profile = computeRecommendedProfile(incomeStabilityEl.value, earnersEl.value, dependentsEl.value);
+      if (bufferModeEl.value === 'auto') {
+        bufferMonthsEl.value = String(profile.recommendedMonths);
+        syncRangePairDisplay(bufferMonthsEl, bufferMonthsRangeEl, bufferMonthsValueEl, formatMonthsLabel, profile.recommendedMonths);
+      }
+    }
+
+    bindGenericPair(expHousingEl, expHousingRangeEl, expHousingValueEl, formatMonthlyLabel);
+    bindGenericPair(expGroceriesEl, expGroceriesRangeEl, expGroceriesValueEl, formatMonthlyLabel);
+    bindGenericPair(expEmisEl, expEmisRangeEl, expEmisValueEl, formatMonthlyLabel);
+    bindGenericPair(expMiscEl, expMiscRangeEl, expMiscValueEl, formatMonthlyLabel);
+    bindGenericPair(existingSavingsEl, existingSavingsRangeEl, existingSavingsValueEl, formatSavingsLabel);
+    bindGenericPair(monthlyContributionEl, monthlyContributionRangeEl, monthlyContributionValueEl, formatMonthlyLabel);
+    bindGenericPair(expectedYieldEl, expectedYieldRangeEl, expectedYieldValueEl, formatRateLabel);
+
+    bufferMonthsEl.addEventListener('input', () => {
+      const raw = bufferMonthsEl.value.trim();
+      if (raw === '') return;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return;
+      const clamped = clampMonths(num);
+      bufferModeEl.value = 'custom';
+      bufferMonthsRangeEl.value = String(clamped);
+      updateSliderProgress(bufferMonthsRangeEl);
+      bufferMonthsValueEl.textContent = formatMonthsLabel(clamped);
+      calculate();
+    });
+
+    bufferMonthsEl.addEventListener('blur', () => {
+      const clamped = clampMonths(bufferMonthsEl.value);
+      bufferMonthsEl.value = String(clamped);
+      syncRangePairDisplay(bufferMonthsEl, bufferMonthsRangeEl, bufferMonthsValueEl, formatMonthsLabel, clamped);
+      calculate();
+    });
+
+    bufferMonthsRangeEl.addEventListener('input', () => {
+      bufferModeEl.value = 'custom';
+      bufferMonthsEl.value = bufferMonthsRangeEl.value;
+      updateSliderProgress(bufferMonthsRangeEl);
+      bufferMonthsValueEl.textContent = formatMonthsLabel(Number(bufferMonthsRangeEl.value));
+      calculate();
+    });
+
+    [incomeStabilityEl, earnersEl, dependentsEl].forEach((sel) => {
+      sel.addEventListener('change', () => {
+        syncAutoBufferToUI();
+        calculate();
+      });
+    });
+
+    bufferModeEl.addEventListener('change', () => {
+      if (bufferModeEl.value === 'auto') {
+        syncAutoBufferToUI();
+      }
+      calculate();
+    });
+
+    function renderAllocationChart(state) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('allocationChart').getContext('2d');
+      const hasData = state.targetCorpus > 0;
+      const labels = hasData
+        ? state.ladder.map(t => `${t.shortTitle} (${t.pctLabel})`)
+        : ['Set Monthly Expenses > ₹0'];
+      const data = hasData
+        ? state.ladder.map(t => t.targetAmount)
+        : [1];
+      const colors = hasData
+        ? [palette.tier1, palette.tier2, palette.tier3]
+        : [palette.grid];
+
+      if (allocationChart) allocationChart.destroy();
+
+      allocationChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data,
+            backgroundColor: colors,
+            borderColor: palette.cardBg,
+            borderWidth: 2,
+            hoverOffset: hasData ? 8 : 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  if (!hasData) return 'Enter essential monthly expenses to see split';
+                  const tier = state.ladder[context.dataIndex];
+                  const val = Number(context.raw) || 0;
+                  return `${tier.shortTitle}: ${formatCurrency(val)} (${tier.pctLabel})`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTrajectoryChart(state) {
+      const palette = getThemePalette();
+      const ctx = document.getElementById('trajectoryChart').getContext('2d');
+      const rows = state.sim.chartRows;
+      const labels = rows.map(r => r.label);
+      const balanceSeries = rows.map(r => Math.round(r.closeBal));
+      const targetSeries = rows.map(() => Math.round(state.targetCorpus));
+
+      if (trajectoryChart) trajectoryChart.destroy();
+
+      trajectoryChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Projected Liquid Balance',
+              data: balanceSeries,
+              borderColor: palette.balanceLine,
+              backgroundColor: palette.balanceFill,
+              fill: true,
+              tension: 0.25,
+              borderWidth: 2.5,
+              pointRadius: rows.length > 36 ? 0 : 2.5,
+              pointHoverRadius: 5,
+              order: 2
+            },
+            {
+              label: 'Target Emergency Fund',
+              data: targetSeries,
+              borderColor: palette.targetLine,
+              backgroundColor: palette.targetLine,
+              fill: false,
+              borderWidth: 2,
+              borderDash: [6, 5],
+              pointRadius: 0,
+              pointHoverRadius: 4,
+              order: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { left: 12, right: 6, top: 4, bottom: 2 }
+          },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 14,
+                usePointStyle: true,
+                boxWidth: 12,
+                boxHeight: 10,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  if (!items.length) return '';
+                  const row = rows[items[0].dataIndex];
+                  return row ? `Month ${row.month} (${row.dateLabel})` : items[0].label;
+                },
+                label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: palette.textMuted,
+                maxRotation: 45,
+                autoSkip: true,
+                maxTicksLimit: 14,
+                font: { family: 'IBM Plex Mono', size: 11 }
+              },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChartColors() {
+      const palette = getThemePalette();
+
+      if (allocationChart && lastState) {
+        const hasData = lastState.targetCorpus > 0;
+        allocationChart.data.datasets[0].backgroundColor = hasData
+          ? [palette.tier1, palette.tier2, palette.tier3]
+          : [palette.grid];
+        allocationChart.data.datasets[0].borderColor = palette.cardBg;
+        allocationChart.options.plugins.legend.labels.color = palette.textSecondary;
+        allocationChart.update();
+      }
+
+      if (trajectoryChart) {
+        trajectoryChart.data.datasets[0].borderColor = palette.balanceLine;
+        trajectoryChart.data.datasets[0].backgroundColor = palette.balanceFill;
+        trajectoryChart.data.datasets[1].borderColor = palette.targetLine;
+        trajectoryChart.data.datasets[1].backgroundColor = palette.targetLine;
+        trajectoryChart.options.scales.x.ticks.color = palette.textMuted;
+        trajectoryChart.options.scales.y.ticks.color = palette.textMuted;
+        trajectoryChart.options.scales.y.grid.color = palette.grid;
+        trajectoryChart.options.plugins.legend.labels.color = palette.textSecondary;
+        trajectoryChart.update();
+      }
+    }
+
+    function renderLadderStrip(state) {
+      const strip = document.getElementById('ladderStrip');
+      strip.innerHTML = state.ladder.map(t => {
+        const pctWidth = Math.min(100, Math.max(0, t.fillPct)).toFixed(1);
+        const statusText = state.targetCorpus <= 0
+          ? 'Set monthly expenses'
+          : (t.neededAmount === 0 ? 'Fully Funded ✓' : `${formatCurrency(t.neededAmount)} to go`);
+        return `
+          <div class="ladder-card ${t.cssClass}">
+            <div class="ladder-card-top">
+              <span class="ladder-card-title">${t.shortTitle}</span>
+              <span class="tier-badge">${t.pctLabel}</span>
+            </div>
+            <div class="ladder-card-value">${formatCurrency(t.targetAmount)}</div>
+            <div class="ladder-card-meta"><strong>${t.liquidity}</strong><br />${t.instruments}</div>
+            <div class="ladder-mini-bar"><span style="width:${pctWidth}%"></span></div>
+            <div class="ladder-card-fill">
+              <span>Filled: ${formatCurrency(t.filledAmount)}</span>
+              <span>${statusText}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderKPIs(state) {
+      const {
+        monthlyEssential,
+        targetCorpus,
+        effectiveMonths,
+        bufferMode,
+        profile,
+        currentRunwayMonths,
+        fundedPct,
+        gap,
+        surplus,
+        expectedYield,
+        sim
+      } = state;
+
+      document.getElementById('kpiTarget').textContent = formatCurrency(targetCorpus);
+      document.getElementById('kpiTargetSub').textContent = `${effectiveMonths} mo × ${formatCurrency(monthlyEssential)}/mo`;
+
+      document.getElementById('kpiRecommendedMonths').textContent = `${effectiveMonths} Months`;
+      document.getElementById('kpiRecommendedMonthsSub').textContent = bufferMode === 'custom'
+        ? `Manual override (auto: ${profile.recommendedMonths} mo)`
+        : 'From household risk profile';
+
+      document.getElementById('kpiCurrentRunway').textContent = monthlyEssential > 0
+        ? `${currentRunwayMonths.toFixed(1)} mo`
+        : '—';
+      document.getElementById('kpiCurrentRunwaySub').textContent = targetCorpus > 0
+        ? `${fundedPct.toFixed(1)}% of target funded`
+        : 'Enter essential expenses';
+
+      const gapLabelEl = document.getElementById('kpiGapLabel');
+      const gapEl = document.getElementById('kpiGap');
+      const gapSubEl = document.getElementById('kpiGapSub');
+      gapEl.classList.remove('value-warn', 'value-danger');
+      if (targetCorpus <= 0) {
+        gapLabelEl.textContent = 'Funding Gap / Surplus';
+        gapEl.textContent = '₹0';
+        gapSubEl.textContent = 'Target is ₹0';
+      } else if (surplus > 0 || gap === 0) {
+        gapLabelEl.textContent = 'Funding Surplus';
+        gapEl.textContent = `+${formatCurrency(surplus)}`;
+        gapSubEl.textContent = surplus > 0 ? 'above target corpus' : 'exactly at target';
+      } else {
+        gapLabelEl.textContent = 'Funding Gap';
+        gapEl.textContent = formatCurrency(gap);
+        gapEl.classList.add('value-warn');
+        gapSubEl.textContent = `${Math.max(0, 100 - fundedPct).toFixed(1)}% remaining`;
+      }
+
+      const timeEl = document.getElementById('kpiTimeToFund');
+      const timeSubEl = document.getElementById('kpiTimeToFundSub');
+      timeEl.classList.remove('value-warn', 'value-danger');
+      if (sim.noExpense) {
+        timeEl.textContent = '—';
+        timeSubEl.textContent = 'Set monthly expenses';
+      } else if (sim.alreadyFunded) {
+        timeEl.textContent = '0 Months';
+        timeSubEl.textContent = 'Fully funded today';
+      } else if (sim.targetReached && sim.monthsToTarget !== null) {
+        timeEl.textContent = `${sim.monthsToTarget} ${sim.monthsToTarget === 1 ? 'Month' : 'Months'}`;
+        timeSubEl.textContent = `By ${sim.targetDateLabel} (${formatDuration(sim.monthsToTarget)})`;
+      } else if (sim.unreachableNoContrib) {
+        timeEl.textContent = 'Not Reached';
+        timeEl.classList.add('value-danger');
+        timeSubEl.textContent = 'Add monthly contribution';
+      } else {
+        timeEl.textContent = '> 600 Mo';
+        timeEl.classList.add('value-warn');
+        timeSubEl.textContent = 'Increase monthly savings';
+      }
+
+      document.getElementById('kpiMonthlyYield').textContent = `${formatCurrency(sim.monthlyYieldOnTarget)}/mo`;
+      document.getElementById('kpiMonthlyYieldSub').textContent = `~${formatCurrency(sim.monthlyYieldOnCurrent)}/mo now @ ${expectedYield.toFixed(1)}%`;
+
+      document.getElementById('allocChartSub').textContent = targetCorpus > 0
+        ? `Target split: ${formatIndianCompact(targetCorpus)} (20% / 40% / 40%)`
+        : 'Enter essential monthly expenses to view split';
+
+      document.getElementById('trajectoryChartSub').textContent = sim.alreadyFunded
+        ? '12-month compounding preview on your fully funded buffer'
+        : (sim.unreachableNoContrib
+          ? '12-month flat preview — add a monthly contribution or yield to reach target'
+          : (sim.cappedUnreached
+            ? 'First 60 months shown — target exceeds 50-year build horizon'
+            : `Projected liquid balance vs. ${formatIndianShort(targetCorpus)} target until goal hit`));
+    }
+
+    function renderStatus(state) {
+      const el = document.getElementById('statusMessage');
+      const {
+        monthlyEssential,
+        targetCorpus,
+        existingSavings,
+        effectiveMonths,
+        fundedPct,
+        gap,
+        surplus,
+        monthlyContribution,
+        expectedYield,
+        sim,
+        bufferMode,
+        profile
+      } = state;
+
+      el.className = 'status';
+      const notes = [];
+      let primaryHtml = '';
+
+      if (sim.noExpense) {
+        el.classList.add('status-warning');
+        primaryHtml = `<strong>Monthly essential expenses are ₹0.</strong> Enter your housing, groceries, EMIs, and medical essentials to size your recommended emergency fund.`;
+      } else if (sim.alreadyFunded) {
+        primaryHtml = `<strong>${fundedPct.toFixed(1)}% Funded · Fully Covered!</strong> Your liquid buffer of <strong>${formatCurrency(existingSavings)}</strong> exceeds your <strong>${effectiveMonths}-month target (${formatCurrency(targetCorpus)})</strong>${surplus > 0 ? ` by a <strong>${formatCurrency(surplus)} surplus</strong>` : ''}.`;
+        notes.push(`Consider keeping the core <strong>${formatCurrency(targetCorpus)}</strong> inside the 3-tier ladder and redirecting surplus cash toward higher-return long-term goals.`);
+      } else if (sim.unreachableNoContrib) {
+        el.classList.add('status-warning');
+        primaryHtml = `<strong>${fundedPct.toFixed(1)}% Funded · Shortfall of ${formatCurrency(gap)}.</strong> With <strong>₹0/month contribution</strong>${expectedYield === 0 ? ' and 0% yield' : ' and ₹0 existing savings'}, your fund will not reach the <strong>${formatCurrency(targetCorpus)}</strong> target.`;
+        notes.push(`Set a dedicated monthly transfer above ₹0 to compute your exact target completion date.`);
+      } else if (sim.targetReached && sim.monthsToTarget !== null) {
+        el.classList.add('status-warning');
+        primaryHtml = `<strong>${fundedPct.toFixed(1)}% Funded · Shortfall of ${formatCurrency(gap)}.</strong> ${monthlyContribution > 0 ? `Saving <strong>${formatCurrency(monthlyContribution)}/mo</strong>` : `Through yield alone (${expectedYield.toFixed(1)}% p.a.)`} reaches your <strong>${formatCurrency(targetCorpus)}</strong> target in <strong>${sim.monthsToTarget} ${sim.monthsToTarget === 1 ? 'month' : 'months'}</strong> (<strong>${sim.targetDateLabel}</strong>).`;
+        notes.push(`Over this build phase you contribute <strong>${formatCurrency(sim.totalContribNeeded)}</strong> and earn an estimated <strong>${formatCurrency(sim.totalYieldDuringBuild)}</strong> in liquid yield.`);
+      } else {
+        el.classList.add('status-warning');
+        primaryHtml = `<strong>${fundedPct.toFixed(1)}% Funded · Shortfall of ${formatCurrency(gap)}.</strong> At the current pace, reaching <strong>${formatCurrency(targetCorpus)}</strong> takes <strong>more than 50 years (600 months)</strong>.`;
+        notes.push(`Increase your monthly contribution to shorten your runway build period.`);
+      }
+
+      if (bufferMode === 'custom') {
+        notes.push(`Using <strong>manual override (${effectiveMonths} months)</strong> instead of the risk-profile recommendation (<strong>${profile.recommendedMonths} months</strong>).`);
+      }
+
+      const barPct = targetCorpus > 0 ? Math.min(100, Math.max(0, fundedPct)) : 0;
+      const barHtml = `<div class="funded-bar-wrap" aria-label="Emergency fund progress"><div class="funded-bar-fill" style="width:${barPct.toFixed(1)}%"></div></div>`;
+
+      el.innerHTML = primaryHtml + notes.map(n => `<div class="status-note">• ${n}</div>`).join('') + barHtml;
+    }
+
+    function renderBreakdownTable(state) {
+      const wrap = document.getElementById('breakdownTableWrap');
+      const { expenses, monthlyEssential, effectiveMonths, targetCorpus, ladder, existingSavings, surplus } = state;
+
+      const expenseRowsHtml = expenses.map(e => {
+        const share = monthlyEssential > 0 ? (e.amount / monthlyEssential) * 100 : 0;
+        const targetSlice = e.amount * effectiveMonths;
+        return `
+          <tr>
+            <td>${e.label}</td>
+            <td>${formatCurrency(e.amount)}</td>
+            <td>${share.toFixed(1)}%</td>
+            <td class="col-total">${formatCurrency(targetSlice)}</td>
+            <td>Expense (${effectiveMonths} mo)</td>
+          </tr>
+        `;
+      }).join('');
+
+      const ladderRowsHtml = ladder.map(t => {
+        const statusPill = targetCorpus <= 0
+          ? '<span class="milestone-pill">—</span>'
+          : (t.neededAmount === 0
+            ? '<span class="milestone-pill solid">Funded</span>'
+            : (t.filledAmount > 0
+              ? '<span class="milestone-pill accent">Partial</span>'
+              : '<span class="milestone-pill warn">Pending</span>'));
+        return `
+          <tr>
+            <td>${t.label}</td>
+            <td>${t.pctLabel}</td>
+            <td class="col-total">${formatCurrency(t.targetAmount)}</td>
+            <td class="col-yield">${formatCurrency(t.filledAmount)}</td>
+            <td>${formatCurrency(t.neededAmount)}</td>
+            <td class="wrap-cell">${statusPill} ${t.liquidity} — ${t.instruments}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const surplusNote = surplus > 0
+        ? `<tr><td colspan="6" class="wrap-cell">Surplus above 3-tier target: <strong>${formatCurrency(surplus)}</strong> (eligible to redeploy into long-term goals)</td></tr>`
+        : '';
+
+      wrap.innerHTML = `
+        <table style="margin-bottom:14px;">
+          <thead>
+            <tr>
+              <th>Essential Expense Category</th>
+              <th>Monthly Outflow</th>
+              <th>Share %</th>
+              <th>${effectiveMonths}-Mo Reserve</th>
+              <th>Type</th>
+            </tr>
+          </thead>
+          <tbody>${expenseRowsHtml}</tbody>
+          <tfoot>
+            <tr>
+              <td>Total Monthly Essential Burn</td>
+              <td>${formatCurrency(monthlyEssential)}</td>
+              <td>${monthlyEssential > 0 ? '100.0%' : '0.0%'}</td>
+              <td>${formatCurrency(targetCorpus)}</td>
+              <td>Target Corpus</td>
+            </tr>
+          </tfoot>
+        </table>
+        <table>
+          <thead>
+            <tr>
+              <th>India 3-Tier Parking Ladder</th>
+              <th>Split</th>
+              <th>Target Amount</th>
+              <th>Current Fill (Waterfall)</th>
+              <th>Amount Needed</th>
+              <th>Liquidity &amp; Suggested Instruments</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${ladderRowsHtml}
+            ${surplusNote}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>Total Emergency Ladder</td>
+              <td>100%</td>
+              <td>${formatCurrency(targetCorpus)}</td>
+              <td>${formatCurrency(Math.min(targetCorpus, existingSavings))}</td>
+              <td>${formatCurrency(Math.max(0, targetCorpus - existingSavings))}</td>
+              <td>Tier 1 → Tier 2 → Tier 3</td>
+            </tr>
+          </tfoot>
+        </table>
+      `;
+    }
+
+    function renderScheduleTable(state) {
+      const wrap = document.getElementById('scheduleTableWrap');
+      const { sim } = state;
+
+      const subEl = document.getElementById('scheduleTableSub');
+      if (sim.alreadyFunded) {
+        subEl.textContent = 'Already funded — showing 12-month compounding preview with ₹0 additional emergency contributions';
+      } else if (sim.cappedUnreached) {
+        subEl.textContent = `Showing first 60 of ${sim.rows.length - 1} simulated months (export CSV for full log)`;
+      } else {
+        subEl.textContent = 'Opening balance, monthly contribution (start of month), effective monthly yield, closing balance, and funding milestones';
+      }
+
+      const displayRows = sim.cappedUnreached ? sim.rows.slice(0, 61) : sim.rows;
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Month / Date</th>
+              <th>Opening Balance</th>
+              <th>Contribution</th>
+              <th>Yield Earned</th>
+              <th>Closing Balance</th>
+              <th>Funded %</th>
+              <th>Milestone</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      displayRows.forEach(r => {
+        const isMilestone = r.milestone === 'Target Reached' || r.milestone === 'Already Funded';
+        const rowClass = isMilestone ? ' class="milestone-row"' : '';
+        const pillHtml = r.milestone
+          ? `<span class="milestone-pill ${r.milestoneKind}">${r.milestone}</span>`
+          : '—';
+        html += `
+          <tr${rowClass}>
+            <td>${r.label} · ${r.dateLabel}</td>
+            <td>${formatCurrency(r.openBal)}</td>
+            <td>${formatCurrency(r.contribution)}</td>
+            <td class="col-yield">${formatCurrency(r.yieldEarned)}</td>
+            <td class="col-total">${formatCurrency(r.closeBal)}</td>
+            <td>${state.targetCorpus > 0 ? r.fundedPct.toFixed(1) + '%' : '—'}</td>
+            <td>${pillHtml}</td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table>';
+      wrap.innerHTML = html;
+    }
+
+    function exportCSV() {
+      if (!lastState || !lastState.sim.rows.length) return;
+      const headers = [
+        'Month',
+        'Date',
+        'Opening Balance (INR)',
+        'Monthly Contribution (INR)',
+        'Yield Earned (INR)',
+        'Closing Balance (INR)',
+        'Target Corpus (INR)',
+        'Funded (%)',
+        'Cumulative Contribution (INR)',
+        'Cumulative Yield (INR)',
+        'Milestone'
+      ];
+      const csvRows = [headers.join(',')];
+      lastState.sim.rows.forEach(r => {
+        csvRows.push([
+          r.month,
+          `"${r.dateLabel}"`,
+          Math.round(r.openBal),
+          Math.round(r.contribution),
+          Math.round(r.yieldEarned),
+          Math.round(r.closeBal),
+          Math.round(lastState.targetCorpus),
+          lastState.targetCorpus > 0 ? r.fundedPct.toFixed(2) : '0.00',
+          Math.round(r.cumulativeContrib),
+          Math.round(r.cumulativeYield),
+          `"${r.milestone || ''}"`
+        ].join(','));
+      });
+
+      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'sd-wealth-emergency-fund-schedule.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function calculate() {
+      const expHousing = parseNonNegative('expHousing', DEFAULTS.expHousing);
+      const expGroceries = parseNonNegative('expGroceries', DEFAULTS.expGroceries);
+      const expEmis = parseNonNegative('expEmis', DEFAULTS.expEmis);
+      const expMisc = parseNonNegative('expMisc', DEFAULTS.expMisc);
+
+      const expenses = [
+        { label: 'Housing (Rent / Home Loan EMI)', amount: expHousing },
+        { label: 'Groceries, Food & Utilities', amount: expGroceries },
+        { label: 'Other EMIs & Insurance Premiums', amount: expEmis },
+        { label: 'Family, Medical & Essential Misc.', amount: expMisc }
+      ];
+      const monthlyEssential = expHousing + expGroceries + expEmis + expMisc;
+
+      const stabilityKey = incomeStabilityEl.value || DEFAULTS.incomeStability;
+      const earnersKey = earnersEl.value || DEFAULTS.earners;
+      const dependentsKey = dependentsEl.value || DEFAULTS.dependents;
+      const bufferMode = bufferModeEl.value || DEFAULTS.bufferMode;
+
+      const profile = computeRecommendedProfile(stabilityKey, earnersKey, dependentsKey);
+      const effectiveMonths = bufferMode === 'custom'
+        ? clampMonths(bufferMonthsEl.value)
+        : profile.recommendedMonths;
+
+      if (bufferMode === 'auto') {
+        bufferMonthsEl.value = String(profile.recommendedMonths);
+        syncRangePairDisplay(bufferMonthsEl, bufferMonthsRangeEl, bufferMonthsValueEl, formatMonthsLabel, profile.recommendedMonths);
+      }
+
+      const existingSavings = parseNonNegative('existingSavings', DEFAULTS.existingSavings);
+      const monthlyContribution = parseNonNegative('monthlyContribution', DEFAULTS.monthlyContribution);
+      const expectedYield = parseNonNegative('expectedYield', DEFAULTS.expectedYield);
+
+      const targetCorpus = monthlyEssential * effectiveMonths;
+      const currentRunwayMonths = monthlyEssential > 0 ? existingSavings / monthlyEssential : 0;
+      const fundedPct = targetCorpus > 0 ? (existingSavings / targetCorpus) * 100 : 0;
+      const gap = Math.max(0, targetCorpus - existingSavings);
+      const surplus = Math.max(0, existingSavings - targetCorpus);
+
+      const ladder = buildLadderAllocation(targetCorpus, existingSavings);
+      const sim = simulateBuildUp({
+        targetCorpus,
+        existingSavings,
+        monthlyContribution,
+        annualYieldPct: expectedYield,
+        ladder
+      });
+
+      // Live UI pills & formula line
+      document.getElementById('totalEssentialPill').textContent = `Total: ${formatCurrency(monthlyEssential)} / mo`;
+      const bufferModePill = document.getElementById('bufferModePill');
+      const bufferSliderPill = document.getElementById('bufferSliderPill');
+      if (bufferMode === 'custom') {
+        bufferModePill.textContent = `Manual: ${effectiveMonths} mo`;
+        bufferModePill.classList.add('warn');
+        bufferSliderPill.textContent = 'Manual Override';
+        bufferSliderPill.classList.add('warn');
+      } else {
+        bufferModePill.textContent = `Auto: ${effectiveMonths} mo`;
+        bufferModePill.classList.remove('warn');
+        bufferSliderPill.textContent = 'Auto Recommended';
+        bufferSliderPill.classList.remove('warn');
+      }
+
+      const earnerSign = profile.earn.months >= 0 ? `+${profile.earn.months}` : `${profile.earn.months}`;
+      const depSign = `+${profile.dep.months}`;
+      document.getElementById('profileFormula').innerHTML =
+        `Risk Formula: <strong>${profile.stab.months} mo</strong> (${profile.stab.label}) ${earnerSign} mo (${profile.earn.label}) ${depSign} mo (${profile.dep.label}) = <strong>${profile.recommendedMonths} mo recommended</strong> (clamped 3–24 mo)` +
+        (bufferMode === 'custom' ? ` · <strong>Overridden to ${effectiveMonths} mo</strong>` : '');
+
+      lastState = {
+        expenses,
+        monthlyEssential,
+        profile,
+        bufferMode,
+        effectiveMonths,
+        existingSavings,
+        monthlyContribution,
+        expectedYield,
+        targetCorpus,
+        currentRunwayMonths,
+        fundedPct,
+        gap,
+        surplus,
+        ladder,
+        sim
+      };
+
+      renderKPIs(lastState);
+      renderStatus(lastState);
+      renderLadderStrip(lastState);
+      renderAllocationChart(lastState);
+      renderTrajectoryChart(lastState);
+      renderBreakdownTable(lastState);
+      renderScheduleTable(lastState);
+    }
+
+    function resetDefaults() {
+      expHousingEl.value = String(DEFAULTS.expHousing);
+      syncRangePairDisplay(expHousingEl, expHousingRangeEl, expHousingValueEl, formatMonthlyLabel, DEFAULTS.expHousing);
+
+      expGroceriesEl.value = String(DEFAULTS.expGroceries);
+      syncRangePairDisplay(expGroceriesEl, expGroceriesRangeEl, expGroceriesValueEl, formatMonthlyLabel, DEFAULTS.expGroceries);
+
+      expEmisEl.value = String(DEFAULTS.expEmis);
+      syncRangePairDisplay(expEmisEl, expEmisRangeEl, expEmisValueEl, formatMonthlyLabel, DEFAULTS.expEmis);
+
+      expMiscEl.value = String(DEFAULTS.expMisc);
+      syncRangePairDisplay(expMiscEl, expMiscRangeEl, expMiscValueEl, formatMonthlyLabel, DEFAULTS.expMisc);
+
+      incomeStabilityEl.value = DEFAULTS.incomeStability;
+      earnersEl.value = DEFAULTS.earners;
+      dependentsEl.value = DEFAULTS.dependents;
+      bufferModeEl.value = DEFAULTS.bufferMode;
+
+      bufferMonthsEl.value = String(DEFAULTS.bufferMonths);
+      syncRangePairDisplay(bufferMonthsEl, bufferMonthsRangeEl, bufferMonthsValueEl, formatMonthsLabel, DEFAULTS.bufferMonths);
+
+      existingSavingsEl.value = String(DEFAULTS.existingSavings);
+      syncRangePairDisplay(existingSavingsEl, existingSavingsRangeEl, existingSavingsValueEl, formatSavingsLabel, DEFAULTS.existingSavings);
+
+      monthlyContributionEl.value = String(DEFAULTS.monthlyContribution);
+      syncRangePairDisplay(monthlyContributionEl, monthlyContributionRangeEl, monthlyContributionValueEl, formatMonthlyLabel, DEFAULTS.monthlyContribution);
+
+      expectedYieldEl.value = String(DEFAULTS.expectedYield);
+      syncRangePairDisplay(expectedYieldEl, expectedYieldRangeEl, expectedYieldValueEl, formatRateLabel, DEFAULTS.expectedYield);
+
+      calculate();
+    }
+
+    document.getElementById('calculateBtn').addEventListener('click', calculate);
+    document.getElementById('resetBtn').addEventListener('click', resetDefaults);
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+
+    calculate();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (allocationChart) allocationChart.update('none');
+        if (trajectoryChart) trajectoryChart.update('none');
+      });
+    }
+  </script>
+</body>
+</html>

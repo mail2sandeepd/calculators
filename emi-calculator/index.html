@@ -293,6 +293,97 @@
     .drawer-close:hover { border-color: var(--accent); color: var(--accent); }
     .drawer .sidebar-link { margin-bottom: 8px; }
 
+    .preset-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .preset-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .preset-chip {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: 'Work Sans', sans-serif;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, color 0.2s;
+    }
+    .preset-chip-title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    .preset-chip-meta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.25;
+      transition: color 0.2s;
+    }
+    .preset-chip:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+    .preset-chip:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .preset-chip.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .preset-chip.active .preset-chip-meta {
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .preset-tip {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin: 0 0 20px;
+      padding: 8px 12px;
+      border-left: 2px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      background: var(--bg-input);
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+    .preset-tip svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--accent);
+    }
+    .preset-tip a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .preset-tip a:hover {
+      text-decoration: underline;
+    }
+
     @media (max-width: 768px) {
       .header {
         padding: 16px;
@@ -321,9 +412,14 @@
       }
       #shared-sidebar { display: none; }
       .main-content { width: 100%; order: 2; }
+      .preset-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .preset-chip { width: 100%; }
       .form-grid { grid-template-columns: 1fr; }
       .results-grid { grid-template-columns: 1fr; }
       .card { padding: 16px; }
+    }
+    @media (max-width: 480px) {
+      .preset-chips { grid-template-columns: 1fr; }
     }
   </style>
   <link rel="stylesheet" href="../shared-theme.css" />
@@ -375,6 +471,33 @@
     <main class="main-content">
       <div class="card">
         <h2>EMI Calculator</h2>
+        <div class="preset-bar" role="group" aria-label="Loan type presets">
+          <span class="preset-label">Loan Presets</span>
+          <div class="preset-chips">
+            <button type="button" class="preset-chip" data-preset="home" data-amount="5000000" data-rate="8.5" data-tenure="20" aria-pressed="false">
+              <span class="preset-chip-title">Home Loan</span>
+              <span class="preset-chip-meta">₹50,00,000 · 8.5% · 20 yrs</span>
+            </button>
+            <button type="button" class="preset-chip" data-preset="car" data-amount="1000000" data-rate="9.2" data-tenure="5" aria-pressed="false">
+              <span class="preset-chip-title">Car Loan</span>
+              <span class="preset-chip-meta">₹10,00,000 · 9.2% · 5 yrs</span>
+            </button>
+            <button type="button" class="preset-chip" data-preset="personal" data-amount="500000" data-rate="12.5" data-tenure="3" aria-pressed="false">
+              <span class="preset-chip-title">Personal Loan</span>
+              <span class="preset-chip-meta">₹5,00,000 · 12.5% · 3 yrs</span>
+            </button>
+            <button type="button" class="preset-chip" data-preset="education" data-amount="1500000" data-rate="9.5" data-tenure="7" aria-pressed="false">
+              <span class="preset-chip-title">Education Loan</span>
+              <span class="preset-chip-meta">₹15,00,000 · 9.5% · 7 yrs</span>
+            </button>
+          </div>
+        </div>
+        <p class="preset-tip">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Want annual prepayments &amp; extra EMIs? Try <a href="../home-loan-calculator/">Home Loan Repayment</a>. Thinking of switching lenders? Try <a href="../loan-balance-transfer-calculator/">Balance Transfer</a>.</span>
+        </p>
         <div class="form-grid">
           <div class="field">
             <label>Loan Amount (₹)</label>
@@ -425,6 +548,7 @@
   <script>
     injectSharedSidebar('emi', '../');
     injectMobileDrawer('emi', '../');
+    document.querySelectorAll('input[type="number"]').forEach(el => { el.dataset.amountWordsReady = 'true'; });
     initSharedClock();
 
     const hamburgerBtn = document.getElementById('hamburgerBtn');
@@ -487,6 +611,16 @@
       return amount.toFixed(0);
     }
 
+    function updateSliderProgress(rangeInput) {
+      if (!rangeInput) return;
+      const min = parseFloat(rangeInput.min) || 0;
+      const max = parseFloat(rangeInput.max) || 100;
+      const val = parseFloat(rangeInput.value);
+      const safeVal = Number.isFinite(val) ? val : min;
+      const pct = max > min ? Math.max(0, Math.min(100, ((safeVal - min) / (max - min)) * 100)) : 0;
+      rangeInput.style.setProperty('--slider-progress', pct + '%');
+    }
+
     function bindSliderPair(numberId, rangeId, compactId, formatter) {
       const numberInput = document.getElementById(numberId);
       const rangeInput = document.getElementById(rangeId);
@@ -494,6 +628,7 @@
       const sync = (value) => {
         rangeInput.value = value;
         compact.textContent = formatter(value);
+        updateSliderProgress(rangeInput);
       };
       numberInput.addEventListener('input', () => {
         sync(numberInput.value);
@@ -501,13 +636,50 @@
       rangeInput.addEventListener('input', () => {
         numberInput.value = rangeInput.value;
         compact.textContent = formatter(rangeInput.value);
+        updateSliderProgress(rangeInput);
       });
       sync(numberInput.value);
+      return sync;
     }
 
-    bindSliderPair('loanAmount', 'loanAmountRange', 'loanAmountCompact', formatIndianCompactWords);
-    bindSliderPair('interestRate', 'interestRateRange', 'interestRateCompact', value => Number(value).toFixed(1) + '%');
-    bindSliderPair('tenureYears', 'tenureYearsRange', 'tenureYearsCompact', value => Number(value) + ' years');
+    const syncLoanAmount = bindSliderPair('loanAmount', 'loanAmountRange', 'loanAmountCompact', formatIndianCompactWords);
+    const syncInterestRate = bindSliderPair('interestRate', 'interestRateRange', 'interestRateCompact', value => Number(value).toFixed(1) + '%');
+    const syncTenureYears = bindSliderPair('tenureYears', 'tenureYearsRange', 'tenureYearsCompact', value => Number(value) + ' years');
+
+    const presetChips = [...document.querySelectorAll('.preset-chip')];
+
+    function clearActivePreset() {
+      presetChips.forEach(chip => {
+        chip.classList.remove('active');
+        chip.setAttribute('aria-pressed', 'false');
+      });
+    }
+
+    ['loanAmount', 'loanAmountRange', 'interestRate', 'interestRateRange', 'tenureYears', 'tenureYearsRange'].forEach(id => {
+      document.getElementById(id).addEventListener('input', clearActivePreset);
+    });
+
+    presetChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        const amount = chip.dataset.amount;
+        const rate = chip.dataset.rate;
+        const tenure = chip.dataset.tenure;
+
+        document.getElementById('loanAmount').value = amount;
+        document.getElementById('interestRate').value = rate;
+        document.getElementById('tenureYears').value = tenure;
+
+        syncLoanAmount(amount);
+        syncInterestRate(rate);
+        syncTenureYears(tenure);
+
+        clearActivePreset();
+        chip.classList.add('active');
+        chip.setAttribute('aria-pressed', 'true');
+
+        calculateEMI();
+      });
+    });
 
     function calculateEMI() {
       const P = parseFloat(document.getElementById('loanAmount').value) || 0;

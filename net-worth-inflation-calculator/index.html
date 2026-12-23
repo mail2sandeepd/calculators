@@ -1,0 +1,2612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Net Worth &amp; Inflation Calculator · SD Wealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin></script>
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-secondary: #111827;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --bg-input: rgba(255, 255, 255, 0.05);
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --text-primary: #F9FAFB;
+      --text-secondary: #D1D5DB;
+      --text-muted: #9CA3AF;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-light: rgba(255, 255, 255, 0.06);
+      --accent: #10B981;
+      --accent-dark: #047857;
+      --accent-glow: rgba(16, 185, 129, 0.3);
+      --accent-secondary: #06D6A0;
+      --neutral: #9CA3AF;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --body-gradient: radial-gradient(ellipse at 20% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+      --liquid-color: #06B6D4;
+      --market-color: #10B981;
+      --retirement-color: #F59E0B;
+      --realestate-color: #8B5CF6;
+      --liability-color: #EF4444;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #FCD34D;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.45);
+      --danger-text: #FCA5A5;
+      --milestone-bg: rgba(16, 185, 129, 0.12);
+      --milestone-border: rgba(16, 185, 129, 0.4);
+      --milestone-row-bg: rgba(16, 185, 129, 0.07);
+    }
+
+    body.light {
+      --bg-primary: #ffffff;
+      --bg-secondary: #F9FAFB;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --bg-input: rgba(0, 0, 0, 0.04);
+      --bg-hover: rgba(17, 24, 39, 0.04);
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --border: rgba(17, 24, 39, 0.1);
+      --border-light: rgba(17, 24, 39, 0.06);
+      --accent: #064E3B;
+      --accent-dark: #047857;
+      --accent-glow: rgba(6, 78, 59, 0.15);
+      --accent-secondary: #10B981;
+      --chart-grid: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --body-gradient: none;
+      --liquid-color: #0284C7;
+      --market-color: #064E3B;
+      --retirement-color: #B45309;
+      --realestate-color: #6D28D9;
+      --liability-color: #DC2626;
+      --warn-bg: rgba(217, 119, 6, 0.09);
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --warn-text: #92400E;
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.4);
+      --danger-text: #991B1B;
+      --milestone-bg: rgba(6, 78, 59, 0.08);
+      --milestone-border: rgba(6, 78, 59, 0.3);
+      --milestone-row-bg: rgba(6, 78, 59, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-primary);
+      background-image: var(--body-gradient);
+      color: var(--text-primary);
+      font-family: 'Work Sans', sans-serif;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .logo-link { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; flex: 1 1 auto; min-width: 0; }
+    .icon-square { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--accent); border-radius: 12px; color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 15px var(--accent-glow); transition: all 0.3s; }
+    .icon-square svg { width: 24px; height: 24px; }
+    .logo-link:hover .icon-square { background: var(--accent); color: #fff; box-shadow: 0 0 20px var(--accent-glow); }
+    .wordmark { font-weight: 600; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .header-actions, .action-left, .action-right { display: flex; align-items: center; gap: 12px; }
+    .header-actions { flex-shrink: 0; }
+    .home-btn, .theme-toggle, .hamburger-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; text-decoration: none; transition: all 0.3s; }
+    .home-btn svg, .theme-toggle svg, .hamburger-btn svg { width: 20px; height: 20px; }
+    .home-btn:hover, .theme-toggle:hover, .hamburger-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .hamburger-btn { display: none; }
+
+    .layout { max-width: 1440px; margin: 0 auto; padding: 24px 32px; display: flex; gap: 32px; align-items: flex-start; }
+    #shared-sidebar { flex: 0 0 240px; position: sticky; top: 90px; align-self: flex-start; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-link { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+    .sidebar-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link.active { border-color: var(--accent); color: #fff; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .sidebar-link .sidebar-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent); }
+    .sidebar-link .sidebar-icon svg { width: 16px; height: 16px; }
+    .sidebar-link.active .sidebar-icon { color: #fff; }
+    .sidebar-home { font-weight: 600; text-align: center; }
+
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 30; }
+    .drawer-overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; left: -80%; width: 80%; max-width: 300px; height: 100vh; padding: 24px; overflow-y: auto; background: var(--bg-primary); border-right: 1px solid var(--border); z-index: 40; transition: left 0.3s ease; }
+    .drawer.open { left: 0; }
+    .drawer-close { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+    .drawer-close svg { width: 18px; height: 18px; }
+    .drawer .sidebar-link { margin-bottom: 8px; }
+
+    .main-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+    .card { border: 1px solid var(--border); border-radius: 16px; padding: 28px; background: var(--bg-card); backdrop-filter: blur(16px); box-shadow: var(--shadow-card); transition: background 0.3s, border-color 0.3s; }
+    .card h2 { font: 700 28px 'Cormorant Garamond', serif; margin-bottom: 6px; color: var(--text-primary); }
+    .card-description { color: var(--text-secondary); font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
+    .rule-note { margin: 0 0 22px; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--bg-hover); color: var(--text-secondary); font-size: 12.5px; line-height: 1.55; }
+    .rule-note strong { color: var(--text-primary); }
+
+    /* Tab Switcher */
+    .tab-bar {
+      display: inline-flex;
+      gap: 6px;
+      padding: 5px;
+      margin-bottom: 22px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-input);
+      max-width: 100%;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      font: 600 13.5px 'Work Sans', sans-serif;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.22s ease;
+    }
+    .tab-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .tab-btn:hover { color: var(--text-primary); background: var(--bg-hover); }
+    .tab-btn:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .tab-panel[hidden] { display: none; }
+
+    /* Section Headings */
+    .section-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title.liability-title {
+      color: var(--liability-color);
+    }
+    .section-subtotal {
+      font: 600 13px 'IBM Plex Mono', monospace;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .section-block {
+      margin-bottom: 24px;
+    }
+    .section-block:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Preset Chips */
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .preset-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font: 500 12.5px 'Work Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .preset-chip span.chip-rate {
+      font: 600 11.5px 'IBM Plex Mono', monospace;
+      color: var(--accent);
+    }
+    .preset-chip:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+    .preset-chip:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .preset-chip.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .preset-chip.active span.chip-rate {
+      color: #fff;
+    }
+
+    /* Form Controls */
+    .input-section-title {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-light);
+      margin-top: 6px;
+    }
+    .input-section-title:first-child { margin-top: 0; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 20px; }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    .field label { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .label-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font: 500 10.5px 'IBM Plex Mono', monospace;
+      color: var(--accent);
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+    }
+
+    .field-slider-row input[type=number],
+    .item-input,
+    .item-select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font: 500 13.5px 'IBM Plex Mono', monospace;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .item-input.name-input {
+      font-family: 'Work Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .item-select {
+      font-family: 'Work Sans', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 30px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+      background-position: calc(100% - 16px) calc(50% - 2px), calc(100% - 11px) calc(50% - 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    .item-select option {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    .field-slider-row input[type=number]:focus,
+    .item-input:focus,
+    .item-select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .slider-value { min-height: 16px; color: var(--text-muted); font: 500 12px 'IBM Plex Mono', monospace; }
+    .field-hint { color: var(--text-muted); font-size: 11px; line-height: 1.4; }
+
+    /* Emergency Runway Bar */
+    .runway-panel {
+      display: grid;
+      grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-input);
+      margin-bottom: 24px;
+    }
+    .runway-metrics {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .runway-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .runway-stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .runway-stat-value {
+      font: 600 20px 'IBM Plex Mono', monospace;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .runway-stat-value.value-warn { color: var(--warn-text); }
+    .runway-stat-value.value-danger { color: var(--danger-text); }
+    .runway-stat-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .runway-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font: 500 11px 'IBM Plex Mono', monospace;
+      border: 1px solid var(--milestone-border);
+      background: var(--milestone-bg);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .runway-badge.warn {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .runway-badge.danger {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    /* Dynamic Item Lists (Assets & Liabilities) */
+    .item-list-header {
+      display: grid;
+      grid-template-columns: minmax(170px, 1.5fr) minmax(160px, 1.05fr) minmax(135px, 0.9fr) 38px;
+      gap: 10px;
+      padding: 0 12px 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .item-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--bg-input);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .item-row:hover {
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .item-row.liability-row:hover {
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .item-row-grid {
+      display: grid;
+      grid-template-columns: minmax(170px, 1.5fr) minmax(160px, 1.05fr) minmax(135px, 0.9fr) 38px;
+      gap: 10px;
+      align-items: start;
+    }
+    .item-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .item-cell-label {
+      display: none;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .item-amount-words {
+      font: 500 10.5px 'IBM Plex Mono', monospace;
+      color: var(--text-muted);
+      min-height: 14px;
+      padding-left: 2px;
+    }
+    .item-empty {
+      padding: 18px 14px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .remove-btn {
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .remove-btn svg { width: 16px; height: 16px; }
+    .remove-btn:hover {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+    .remove-btn:focus-visible {
+      outline: none;
+      border-color: var(--danger-border);
+      box-shadow: 0 0 0 2px var(--danger-bg);
+    }
+    .list-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .persistence-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Buttons */
+    .action-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
+    .action-group { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font: 600 13.5px 'Work Sans', sans-serif;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .btn:hover { background: var(--accent-dark); box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-outline { background: transparent; color: var(--accent); }
+    .btn-outline:hover { background: var(--accent); color: #fff; }
+    .btn-sm { padding: 7px 13px; font-size: 12.5px; }
+
+    /* Status Banner */
+    .status {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent-glow);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .status strong { color: var(--accent); }
+    .status.status-warning {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+    .status.status-warning strong { color: var(--warn-text); }
+    .status.status-danger {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+    .status.status-danger strong { color: var(--danger-text); }
+    .status-note { margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
+
+    /* KPI Grids */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .results-grid.cols-5 {
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    }
+    .result-item {
+      padding: 16px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .result-item.highlight { border-color: var(--accent); background: var(--accent-glow); }
+    .result-item.highlight-danger { border-color: var(--danger-border); background: var(--danger-bg); }
+    .result-label { color: var(--text-muted); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .result-value { color: var(--accent); font: 600 19px 'IBM Plex Mono', monospace; word-break: break-word; font-variant-numeric: tabular-nums; }
+    .result-value.value-liquid { color: var(--liquid-color); }
+    .result-value.value-market { color: var(--market-color); }
+    .result-value.value-danger { color: var(--danger-text); }
+    .result-value.value-warn { color: var(--warn-text); }
+    .result-value.value-primary { color: var(--text-primary); }
+    .result-sub { color: var(--text-muted); font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; line-height: 1.35; }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .charts-grid.infl-charts {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+    .chart-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .chart-card h3 {
+      font: 700 20px 'Cormorant Garamond', serif;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+    .chart-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 310px;
+      width: 100%;
+    }
+    .chart-canvas-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* Tables */
+    .table-container { margin-top: 28px; }
+    .table-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .table-header-row h3 {
+      font: 700 22px 'Cormorant Garamond', serif;
+      color: var(--text-primary);
+    }
+    .table-header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .table-wrap {
+      max-height: 440px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) transparent;
+    }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      min-width: 660px;
+    }
+    .table-wrap thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-secondary);
+      z-index: 2;
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .table-wrap thead th:first-child,
+    .table-wrap tbody td:first-child,
+    .table-wrap thead th.col-left,
+    .table-wrap tbody td.col-left {
+      text-align: left;
+    }
+    .table-wrap tbody td {
+      text-align: right;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .table-wrap tbody td.col-name {
+      font-family: 'Work Sans', sans-serif;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+    .table-wrap tbody td.col-pos { color: var(--accent); font-weight: 500; }
+    .table-wrap tbody td.col-neg { color: var(--danger-text); font-weight: 500; }
+    .table-wrap tbody td.col-warn { color: var(--warn-text); font-weight: 500; }
+    .table-wrap tbody td.col-total { color: var(--text-primary); font-weight: 600; }
+    .table-wrap tbody tr:hover td { background: var(--bg-hover); }
+    .table-wrap tbody tr.section-row td {
+      background: var(--bg-secondary);
+      color: var(--accent);
+      font-family: 'Work Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+    }
+    .table-wrap tbody tr.section-row.liability-section td {
+      color: var(--liability-color);
+    }
+    .table-wrap tbody tr.subtotal-row td {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-weight: 600;
+      border-top: 1px solid var(--border);
+    }
+    .table-wrap tbody tr.networth-row td {
+      background: var(--milestone-row-bg);
+      color: var(--text-primary);
+      font-weight: 600;
+      border-top: 2px solid var(--accent);
+    }
+    .table-wrap tbody tr.networth-row.negative td {
+      background: var(--danger-bg);
+      border-top-color: var(--danger-border);
+    }
+    .table-wrap tbody tr.milestone-row td { background: var(--milestone-row-bg); }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font: 500 10.5px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.02em;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .cat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .cat-pill.liquid .cat-dot { background: var(--liquid-color); }
+    .cat-pill.market .cat-dot { background: var(--market-color); }
+    .cat-pill.retirement .cat-dot { background: var(--retirement-color); }
+    .cat-pill.realestate .cat-dot { background: var(--realestate-color); }
+    .cat-pill.liability .cat-dot { background: var(--liability-color); }
+    .cat-pill.accent {
+      border-color: var(--milestone-border);
+      background: var(--milestone-bg);
+      color: var(--accent);
+    }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 1080px) {
+      .results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-grid,
+      .charts-grid.infl-charts { grid-template-columns: 1fr; }
+      .runway-panel { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .header { padding: 16px; flex-direction: column; align-items: stretch; gap: 12px; }
+      .logo-link { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .action-left { order: 0; }
+      .action-right { order: 1; }
+      .hamburger-btn { display: flex; }
+      .layout { flex-direction: column; padding: 16px; gap: 16px; }
+      #shared-sidebar { display: none; }
+      .main-content { width: 100%; }
+      .card { padding: 16px; }
+      .tab-bar { display: flex; width: 100%; }
+      .tab-btn { flex: 1 1 0; justify-content: center; padding: 10px 10px; font-size: 12.5px; white-space: normal; text-align: center; }
+      .item-list-header { display: none; }
+      .item-row-grid { grid-template-columns: 1fr; gap: 10px; }
+      .item-cell-label { display: block; }
+      .remove-btn { width: 100%; }
+      .form-grid,
+      .results-grid,
+      .results-grid.cols-5 { grid-template-columns: 1fr; }
+      .chart-canvas-wrap { height: 260px; }
+    }
+  </style>
+  <link rel="stylesheet" href="../shared-theme.css" />
+</head>
+<body>
+  <header class="header">
+    <a href="../index.html" class="logo-link">
+      <div class="icon-square">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" /><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18" /><path stroke-linecap="round" stroke-linejoin="round" d="M16 7h5v5" /></svg>
+      </div>
+      <p class="wordmark">SD Wealth · Net Worth &amp; Inflation</p>
+      <span class="system-time" id="systemTime" aria-live="polite"></span>
+    </a>
+    <div class="header-actions">
+      <div class="action-left">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+      </div>
+      <div class="action-right">
+        <a href="../index.html" class="home-btn" aria-label="Home">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        </a>
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open navigation menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <div class="drawer" id="mobileDrawer"></div>
+
+  <div class="layout">
+    <aside id="shared-sidebar" aria-label="Calculator navigation"></aside>
+    <main class="main-content">
+      <div class="card">
+        <h2>Net Worth &amp; Inflation Calculator</h2>
+        <p class="card-description">Build a personal Indian balance sheet with liquidity breakdowns and emergency runway, then test how compounding inflation erodes purchasing power over time.</p>
+
+        <div class="tab-bar" role="tablist" aria-label="Calculator mode">
+          <button type="button" class="tab-btn active" id="tabBtnNetWorth" role="tab" aria-selected="true" aria-controls="panelNetWorth" data-tab="networth">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3m4-5h4m-4 10h10" /></svg>
+            Net Worth Snapshot
+          </button>
+          <button type="button" class="tab-btn" id="tabBtnInflation" role="tab" aria-selected="false" aria-controls="panelInflation" data-tab="inflation">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+            Inflation &amp; Purchasing Power
+          </button>
+        </div>
+
+        <!-- ==================== TAB 1: NET WORTH SNAPSHOT ==================== -->
+        <section id="panelNetWorth" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnNetWorth">
+          <div class="rule-note">
+            <strong>Personal Balance Sheet:</strong> Tag every asset by liquidity (<strong>Liquid</strong>, <strong>Market / Growth</strong>, <strong>Retirement / Locked</strong>, or <strong>Real Estate / Physical</strong>) to separate true investable wealth from home equity. Changes save automatically in your browser under <strong>local storage</strong> — click <strong>Reset Defaults</strong> anytime to restore sample Indian figures.
+          </div>
+
+          <!-- Assets List -->
+          <div class="section-block">
+            <div class="section-header-bar">
+              <div class="section-title">Assets (What You Own)</div>
+              <div class="section-subtotal" id="assetsSubtotalLabel">Total: ₹0</div>
+            </div>
+            <div class="item-list-header">
+              <span>Asset Name</span>
+              <span>Category / Liquidity</span>
+              <span>Current Value (₹)</span>
+              <span></span>
+            </div>
+            <div class="item-list" id="assetsList"></div>
+            <div class="list-footer-row">
+              <button type="button" class="btn btn-outline btn-sm" id="addAssetBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+                Add Asset
+              </button>
+              <span class="persistence-note" id="nwStorageNote">Saved locally in this browser</span>
+            </div>
+          </div>
+
+          <!-- Liabilities List -->
+          <div class="section-block">
+            <div class="section-header-bar">
+              <div class="section-title liability-title">Liabilities (What You Owe)</div>
+              <div class="section-subtotal" id="liabilitiesSubtotalLabel">Total: ₹0</div>
+            </div>
+            <div class="item-list-header">
+              <span>Liability Name</span>
+              <span>Debt Type</span>
+              <span>Outstanding (₹)</span>
+              <span></span>
+            </div>
+            <div class="item-list" id="liabilitiesList"></div>
+            <div class="list-footer-row">
+              <button type="button" class="btn btn-outline btn-sm" id="addLiabilityBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+                Add Liability
+              </button>
+            </div>
+          </div>
+
+          <!-- Optional Monthly Expenses / Emergency Runway -->
+          <div class="runway-panel">
+            <div class="field">
+              <label for="monthlyExpenses">Monthly Expenses (₹) <span class="label-pill">Optional</span></label>
+              <div class="field-slider-row">
+                <input type="number" id="monthlyExpenses" value="85000" min="0" max="5000000" step="5000" />
+                <span class="slider-value" id="monthlyExpensesValue">₹85.0 K / mo</span>
+                <input type="range" id="monthlyExpensesRange" min="0" max="500000" value="85000" step="5000" aria-label="Monthly expenses slider" />
+              </div>
+              <span class="field-hint">Used solely to calculate Liquid Emergency Runway (Months).</span>
+            </div>
+            <div class="runway-metrics">
+              <div class="runway-stat">
+                <div class="runway-stat-label">Liquid Emergency Runway</div>
+                <div class="runway-stat-value" id="runwayMonthsValue">0.0 Months</div>
+                <div class="runway-stat-sub" id="runwayMonthsSub">Based on liquid assets ÷ monthly expenses</div>
+              </div>
+              <span class="runway-badge" id="runwayHealthBadge">Healthy Buffer</span>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <div class="action-group">
+              <button class="btn" id="recalcNwBtn" type="button">Recalculate</button>
+              <button class="btn btn-outline" id="resetNwBtn" type="button">Reset Defaults</button>
+            </div>
+            <span class="field-hint">Tip: Liquid Net Worth = Liquid Assets − Short-Term / Card Debt</span>
+          </div>
+
+          <div class="status" id="nwStatusMessage" role="status" aria-live="polite"></div>
+
+          <div class="results-grid">
+            <div class="result-item highlight" id="kpiNetWorthCard">
+              <div class="result-label">Total Net Worth</div>
+              <div class="result-value" id="kpiNetWorth">₹0</div>
+              <div class="result-sub" id="kpiNetWorthSub">Assets minus liabilities</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Total Assets</div>
+              <div class="result-value value-primary" id="kpiTotalAssets">₹0</div>
+              <div class="result-sub" id="kpiTotalAssetsSub">0 asset lines</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Total Liabilities</div>
+              <div class="result-value value-danger" id="kpiTotalLiabilities">₹0</div>
+              <div class="result-sub" id="kpiTotalLiabilitiesSub">0 debt lines</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Liquid Net Worth</div>
+              <div class="result-value value-liquid" id="kpiLiquidNw">₹0</div>
+              <div class="result-sub" id="kpiLiquidNwSub">Liquid minus short-term debt</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Debt-to-Asset Ratio</div>
+              <div class="result-value" id="kpiDebtRatio">0.0%</div>
+              <div class="result-sub" id="kpiDebtRatioSub">Leverage indicator</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Investable Net Worth</div>
+              <div class="result-value value-market" id="kpiInvestableNw">₹0</div>
+              <div class="result-sub" id="kpiInvestableNwSub">Excl. real estate &amp; property debt</div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="chart-card">
+              <h3>Assets vs. Liabilities vs. Net Worth</h3>
+              <p class="chart-sub" id="nwBarChartSub">Balance sheet comparison in INR</p>
+              <div class="chart-canvas-wrap">
+                <canvas id="nwBarChart" aria-label="Assets versus liabilities versus net worth bar chart"></canvas>
+              </div>
+            </div>
+            <div class="chart-card">
+              <h3>Asset Mix by Category</h3>
+              <p class="chart-sub" id="nwMixChartSub">Liquidity distribution of gross assets</p>
+              <div class="chart-canvas-wrap">
+                <canvas id="nwMixChart" aria-label="Asset allocation doughnut chart by liquidity category"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <div class="table-header-row">
+              <div>
+                <h3>Balance Sheet Summary</h3>
+                <p class="table-header-sub">Itemized statement of assets, liabilities, net worth, and liquidity ratios</p>
+              </div>
+              <button class="btn btn-outline btn-sm" id="exportNwCsvBtn" type="button">Export CSV</button>
+            </div>
+            <div class="table-wrap" id="nwTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: INFLATION & PURCHASING POWER ==================== -->
+        <section id="panelInflation" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnInflation" hidden>
+          <div class="rule-note">
+            <strong>Compounding Inflation Math:</strong> Future Equivalent Cost = <strong>PV × (1 + r)<sup>n</sup></strong>. Today's Purchasing Power of a fixed nominal sum after <em>n</em> years = <strong>PV ÷ (1 + r)<sup>n</sup></strong>. Doubling time for prices uses the exact formula <strong>ln(2) ÷ ln(1 + r)</strong> (more accurate than Rule of 72 at higher rates like Healthcare or Education).
+          </div>
+
+          <div class="input-section-title" style="margin-bottom: 10px;">Indian Category Inflation Presets</div>
+          <div class="preset-strip" id="inflationPresets" role="group" aria-label="Inflation rate presets">
+            <button type="button" class="preset-chip active" data-rate="6.0">General CPI <span class="chip-rate">6%</span></button>
+            <button type="button" class="preset-chip" data-rate="12.0">Healthcare <span class="chip-rate">12%</span></button>
+            <button type="button" class="preset-chip" data-rate="10.0">Higher Education <span class="chip-rate">10%</span></button>
+            <button type="button" class="preset-chip" data-rate="8.0">Lifestyle <span class="chip-rate">8%</span></button>
+            <button type="button" class="preset-chip" data-rate="4.0">Low Inflation <span class="chip-rate">4%</span></button>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="inflAmount">Current Cost / Amount (₹)</label>
+              <div class="field-slider-row">
+                <input type="number" id="inflAmount" value="100000" min="0" max="100000000" step="1000" />
+                <span class="slider-value" id="inflAmountValue">1.00 Lakh</span>
+                <input type="range" id="inflAmountRange" min="0" max="10000000" value="100000" step="5000" aria-label="Current cost or amount slider" />
+              </div>
+              <span class="field-hint">What an expense costs today (e.g., annual fee, medical bill, or corpus).</span>
+            </div>
+
+            <div class="field">
+              <label for="inflRate">Annual Inflation Rate (% p.a.)</label>
+              <div class="field-slider-row">
+                <input type="number" id="inflRate" value="6.0" min="0" max="20" step="0.1" />
+                <span class="slider-value" id="inflRateValue">6.0% p.a.</span>
+                <input type="range" id="inflRateRange" min="0" max="20" value="6.0" step="0.1" aria-label="Annual inflation rate slider" />
+              </div>
+              <span class="field-hint">Set to 0% to verify zero erosion (nominal equals real).</span>
+            </div>
+
+            <div class="field">
+              <label for="inflYears">Time Horizon (Years)</label>
+              <div class="field-slider-row">
+                <input type="number" id="inflYears" value="20" min="1" max="50" step="1" />
+                <span class="slider-value" id="inflYearsValue">20 Years</span>
+                <input type="range" id="inflYearsRange" min="1" max="50" value="20" step="1" aria-label="Time horizon in years slider" />
+              </div>
+              <span class="field-hint">Compounding window between 1 and 50 years.</span>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <div class="action-group">
+              <button class="btn" id="recalcInflBtn" type="button">Recalculate</button>
+              <button class="btn btn-outline" id="resetInflBtn" type="button">Reset Defaults</button>
+            </div>
+          </div>
+
+          <div class="status" id="inflStatusMessage" role="status" aria-live="polite"></div>
+
+          <div class="results-grid cols-5">
+            <div class="result-item highlight">
+              <div class="result-label">Future Equivalent Cost</div>
+              <div class="result-value" id="kpiFutureCost">₹0</div>
+              <div class="result-sub" id="kpiFutureCostSub">in 20 years</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Purchasing Power Left</div>
+              <div class="result-value value-liquid" id="kpiPurchasingPower">₹0</div>
+              <div class="result-sub" id="kpiPurchasingPowerSub">value of today's ₹ in future</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Value Eroded</div>
+              <div class="result-value value-danger" id="kpiValueLost">0.0%</div>
+              <div class="result-sub" id="kpiValueLostSub">purchasing power lost</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Price Multiplier</div>
+              <div class="result-value value-warn" id="kpiCostMultiplier">1.00×</div>
+              <div class="result-sub" id="kpiCostMultiplierSub">future ÷ today's price</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Costs Double In</div>
+              <div class="result-value value-primary" id="kpiDoubleYears">—</div>
+              <div class="result-sub" id="kpiDoubleYearsSub">exact ln(2) ÷ ln(1 + r)</div>
+            </div>
+          </div>
+
+          <div class="charts-grid infl-charts">
+            <div class="chart-card">
+              <h3>Future Cost vs. Purchasing Power</h3>
+              <p class="chart-sub" id="inflCurveChartSub">How prices rise while a fixed rupee loses real value over time</p>
+              <div class="chart-canvas-wrap">
+                <canvas id="inflCurveChart" aria-label="Future cost versus purchasing power line chart"></canvas>
+              </div>
+            </div>
+            <div class="chart-card">
+              <h3>Future Cost Across Presets</h3>
+              <p class="chart-sub" id="inflPresetChartSub">Comparison at 4%, 6%, 8%, 10%, and 12% inflation</p>
+              <div class="chart-canvas-wrap">
+                <canvas id="inflPresetChart" aria-label="Future cost comparison bar chart across inflation presets"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <div class="table-header-row">
+              <div>
+                <h3>Year-by-Year Inflation Schedule</h3>
+                <p class="table-header-sub">Annual compounding projection of future cost, real purchasing power, and erosion</p>
+              </div>
+              <button class="btn btn-outline btn-sm" id="exportInflCsvBtn" type="button">Export CSV</button>
+            </div>
+            <div class="table-wrap" id="inflTableWrap"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">Illustrative personal balance sheet &amp; inflation projections in INR. Data stays locally in your browser; not financial advice. · SD Wealth · Private Office</footer>
+
+  <script src="../shared-nav.js"></script>
+  <script>
+    // Prevent shared-nav.js from injecting duplicate auto amount-words divs before initSharedClock()
+    document.querySelectorAll('input[type="number"]').forEach((input) => {
+      input.dataset.amountWordsReady = 'true';
+    });
+
+    injectSharedSidebar('networth', '../');
+    injectMobileDrawer('networth', '../');
+    initSharedClock();
+
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    if (hamburgerBtn) hamburgerBtn.addEventListener('click', () => toggleMobileDrawer());
+    if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => toggleMobileDrawer(true));
+    if (drawerOverlay) drawerOverlay.addEventListener('click', () => toggleMobileDrawer(true));
+  </script>
+
+  <script>
+    const STORAGE_KEY = 'sd-wealth-networth-v1';
+
+    const ASSET_CATEGORIES = [
+      { id: 'liquid', label: 'Liquid', fullLabel: 'Liquid (Cash / FD / Debt)' },
+      { id: 'market', label: 'Market / Growth', fullLabel: 'Market / Growth (Equity / Gold)' },
+      { id: 'retirement', label: 'Retirement / Locked', fullLabel: 'Retirement / Locked (EPF / PPF / NPS)' },
+      { id: 'realestate', label: 'Real Estate / Physical', fullLabel: 'Real Estate / Physical' }
+    ];
+
+    const LIABILITY_TYPES = [
+      { id: 'property', label: 'Home / Property Loan' },
+      { id: 'installment', label: 'Vehicle / Personal Loan' },
+      { id: 'shortterm', label: 'Credit Card / Short-Term' }
+    ];
+
+    const DEFAULT_NW_STATE = {
+      monthlyExpenses: 85000,
+      assets: [
+        { id: 'a1', name: 'Bank Savings & Sweep FD', category: 'liquid', value: 400000 },
+        { id: 'a2', name: 'Liquid / Debt Funds & FD', category: 'liquid', value: 800000 },
+        { id: 'a3', name: 'Stocks & Equity Mutual Funds', category: 'market', value: 2800000 },
+        { id: 'a4', name: 'EPF / PPF / NPS', category: 'retirement', value: 1800000 },
+        { id: 'a5', name: 'Gold / SGB', category: 'market', value: 500000 },
+        { id: 'a6', name: 'Primary Home / Real Estate', category: 'realestate', value: 9000000 }
+      ],
+      liabilities: [
+        { id: 'l1', name: 'Home Loan Outstanding', type: 'property', value: 4500000 },
+        { id: 'l2', name: 'Car Loan', type: 'installment', value: 350000 },
+        { id: 'l3', name: 'Credit Card / Personal Loan', type: 'shortterm', value: 50000 }
+      ]
+    };
+
+    const INFL_DEFAULTS = {
+      amount: 100000,
+      rate: 6.0,
+      years: 20
+    };
+
+    const INFL_PRESETS = [
+      { label: 'Low Inflation', rate: 4.0 },
+      { label: 'General CPI', rate: 6.0 },
+      { label: 'Lifestyle', rate: 8.0 },
+      { label: 'Higher Education', rate: 10.0 },
+      { label: 'Healthcare', rate: 12.0 }
+    ];
+
+    function escHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function escAttr(value) {
+      return escHtml(value).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function csvCell(value) {
+      const str = String(value ?? '');
+      const safe = /^[=+\-@\t\r]/.test(str) ? "'" + str : str;
+      return `"${safe.replace(/"/g, '""')}"`;
+    }
+
+    function cloneDefaults() {
+      return {
+        monthlyExpenses: DEFAULT_NW_STATE.monthlyExpenses,
+        assets: DEFAULT_NW_STATE.assets.map(item => ({ ...item })),
+        liabilities: DEFAULT_NW_STATE.liabilities.map(item => ({ ...item }))
+      };
+    }
+
+    function normalizeCategory(cat) {
+      const valid = ASSET_CATEGORIES.some(c => c.id === cat);
+      return valid ? cat : 'liquid';
+    }
+
+    function normalizeLiabilityType(type, name) {
+      if (LIABILITY_TYPES.some(t => t.id === type)) return type;
+      const lower = String(name || '').toLowerCase();
+      if (/home|house|mortgage|property|flat|plot/.test(lower)) return 'property';
+      if (/card|credit|short|overdraft|od/.test(lower)) return 'shortterm';
+      return 'installment';
+    }
+
+    function makeId(prefix) {
+      return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    let storageAvailable = true;
+    function loadNetWorthState() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefaults();
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return cloneDefaults();
+        const assets = Array.isArray(parsed.assets)
+          ? parsed.assets.map((a, idx) => ({
+              id: typeof a.id === 'string' && a.id ? a.id : `a-load-${idx}`,
+              name: typeof a.name === 'string' ? a.name : '',
+              category: normalizeCategory(a.category),
+              value: Math.max(0, Number.isFinite(Number(a.value)) ? Number(a.value) : 0)
+            }))
+          : cloneDefaults().assets;
+        const liabilities = Array.isArray(parsed.liabilities)
+          ? parsed.liabilities.map((l, idx) => ({
+              id: typeof l.id === 'string' && l.id ? l.id : `l-load-${idx}`,
+              name: typeof l.name === 'string' ? l.name : '',
+              type: normalizeLiabilityType(l.type, l.name),
+              value: Math.max(0, Number.isFinite(Number(l.value)) ? Number(l.value) : 0)
+            }))
+          : cloneDefaults().liabilities;
+        const monthlyExpenses = Math.max(
+          0,
+          Number.isFinite(Number(parsed.monthlyExpenses))
+            ? Number(parsed.monthlyExpenses)
+            : DEFAULT_NW_STATE.monthlyExpenses
+        );
+        return { monthlyExpenses, assets, liabilities };
+      } catch (_err) {
+        storageAvailable = false;
+        return cloneDefaults();
+      }
+    }
+
+    function saveNetWorthState(state) {
+      const noteEl = document.getElementById('nwStorageNote');
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        storageAvailable = true;
+        if (noteEl) noteEl.textContent = 'Saved locally in this browser';
+      } catch (_err) {
+        storageAvailable = false;
+        if (noteEl) noteEl.textContent = 'Session only (browser storage unavailable)';
+      }
+    }
+
+    // Theme Setup
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+    let savedTheme = 'dark';
+    try {
+      savedTheme = window.localStorage.getItem('sd-wealth-theme') || 'dark';
+    } catch (_err) {
+      savedTheme = 'dark';
+    }
+    if (savedTheme === 'light') {
+      document.body.classList.add('light');
+      sunIcon.style.display = 'none';
+      moonIcon.style.display = 'block';
+    }
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      try {
+        window.localStorage.setItem('sd-wealth-theme', isLight ? 'light' : 'dark');
+      } catch (_err) {
+        // Ignore restricted storage errors
+      }
+      sunIcon.style.display = isLight ? 'none' : 'block';
+      moonIcon.style.display = isLight ? 'block' : 'none';
+      updateChartColors();
+    });
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function getThemePalette() {
+      const isLight = document.body.classList.contains('light');
+      return {
+        isLight,
+        accent: isLight ? '#064E3B' : '#10B981',
+        liquid: isLight ? '#0284C7' : '#06B6D4',
+        market: isLight ? '#064E3B' : '#10B981',
+        retirement: isLight ? '#B45309' : '#F59E0B',
+        realestate: isLight ? '#6D28D9' : '#8B5CF6',
+        liability: isLight ? '#DC2626' : '#EF4444',
+        textPrimary: getCSSVar('--text-primary') || (isLight ? '#111827' : '#F9FAFB'),
+        textSecondary: getCSSVar('--text-secondary') || (isLight ? '#4B5563' : '#D1D5DB'),
+        textMuted: getCSSVar('--text-muted') || (isLight ? '#6B7280' : '#9CA3AF'),
+        grid: getCSSVar('--chart-grid') || (isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)'),
+        cardBg: isLight ? '#FFFFFF' : '#111827',
+        mutedBar: isLight ? 'rgba(17, 24, 39, 0.16)' : 'rgba(255, 255, 255, 0.18)'
+      };
+    }
+
+    // Formatters
+    function formatCurrency(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return '₹0';
+      const rounded = Math.round(num);
+      const sign = rounded < 0 ? '-' : '';
+      return sign + '₹' + Math.abs(rounded).toLocaleString('en-IN');
+    }
+
+    function formatIndianCompact(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '₹0';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return `${(amount / 10000000).toFixed(2)} Crore`;
+      if (abs >= 100000) return `${(amount / 100000).toFixed(2)} Lakh`;
+      if (abs >= 1000) return `${(amount / 1000).toFixed(1)} Thousand`;
+      return Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function formatIndianShort(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '₹0';
+      const sign = amount < 0 ? '-' : '';
+      const abs = Math.abs(amount);
+      if (abs >= 10000000) return `${sign}₹${(abs / 10000000).toFixed(2)} Cr`;
+      if (abs >= 100000) return `${sign}₹${(abs / 100000).toFixed(2)} L`;
+      if (abs >= 1000) return `${sign}₹${(abs / 1000).toFixed(1)} K`;
+      return `${sign}₹${Math.round(abs).toLocaleString('en-IN')}`;
+    }
+
+    function updateSliderProgress(rangeInput) {
+      const min = Number(rangeInput.min) || 0;
+      const max = Number(rangeInput.max) || 100;
+      const val = Number(rangeInput.value);
+      const clamped = Math.min(max, Math.max(min, Number.isFinite(val) ? val : min));
+      const pct = max > min ? ((clamped - min) / (max - min)) * 100 : 0;
+      rangeInput.style.setProperty('--slider-progress', pct.toFixed(2) + '%');
+    }
+
+    function parseNonNegativeInput(el, fallback = 0) {
+      if (!el) return fallback;
+      const raw = String(el.value ?? '').trim();
+      if (raw === '') return 0;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.max(0, num);
+    }
+
+    function getCategoryMeta(catId) {
+      return ASSET_CATEGORIES.find(c => c.id === catId) || ASSET_CATEGORIES[0];
+    }
+
+    function getLiabilityMeta(typeId) {
+      return LIABILITY_TYPES.find(t => t.id === typeId) || LIABILITY_TYPES[1];
+    }
+
+    // Chart instances & latest computed state
+    let nwBarChart = null;
+    let nwMixChart = null;
+    let inflCurveChart = null;
+    let inflPresetChart = null;
+    let nwState = loadNetWorthState();
+    let lastNwMetrics = null;
+    let lastInflMetrics = null;
+    let activeTab = 'networth';
+
+    // ==================== TAB SWITCHING ====================
+    const tabBtns = [...document.querySelectorAll('.tab-btn')];
+    const panelNetWorth = document.getElementById('panelNetWorth');
+    const panelInflation = document.getElementById('panelInflation');
+
+    function switchTab(tabId) {
+      activeTab = tabId === 'inflation' ? 'inflation' : 'networth';
+      tabBtns.forEach(btn => {
+        const isActive = btn.dataset.tab === activeTab;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+      panelNetWorth.hidden = activeTab !== 'networth';
+      panelInflation.hidden = activeTab !== 'inflation';
+
+      requestAnimationFrame(() => {
+        if (activeTab === 'networth') {
+          if (nwBarChart) { nwBarChart.resize(); nwBarChart.update('none'); }
+          if (nwMixChart) { nwMixChart.resize(); nwMixChart.update('none'); }
+        } else {
+          if (inflCurveChart) { inflCurveChart.resize(); inflCurveChart.update('none'); }
+          if (inflPresetChart) { inflPresetChart.resize(); inflPresetChart.update('none'); }
+        }
+      });
+    }
+
+    tabBtns.forEach((btn, idx) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      btn.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          const nextIdx = (idx + (event.key === 'ArrowRight' ? 1 : -1) + tabBtns.length) % tabBtns.length;
+          tabBtns[nextIdx].focus();
+          switchTab(tabBtns[nextIdx].dataset.tab);
+        }
+      });
+    });
+
+    // ==================== TAB 1: NET WORTH SNAPSHOT ====================
+    const assetsListEl = document.getElementById('assetsList');
+    const liabilitiesListEl = document.getElementById('liabilitiesList');
+    const monthlyExpEl = document.getElementById('monthlyExpenses');
+    const monthlyExpRangeEl = document.getElementById('monthlyExpensesRange');
+    const monthlyExpValueEl = document.getElementById('monthlyExpensesValue');
+
+    function computeNetWorthMetrics(state) {
+      const catTotals = {
+        liquid: 0,
+        market: 0,
+        retirement: 0,
+        realestate: 0
+      };
+      let totalAssets = 0;
+
+      state.assets.forEach(item => {
+        const val = Math.max(0, Number(item.value) || 0);
+        const cat = normalizeCategory(item.category);
+        catTotals[cat] += val;
+        totalAssets += val;
+      });
+
+      const liabTotals = {
+        property: 0,
+        installment: 0,
+        shortterm: 0
+      };
+      let totalLiabilities = 0;
+
+      state.liabilities.forEach(item => {
+        const val = Math.max(0, Number(item.value) || 0);
+        const t = normalizeLiabilityType(item.type, item.name);
+        liabTotals[t] += val;
+        totalLiabilities += val;
+      });
+
+      const netWorth = totalAssets - totalLiabilities;
+      const financialAssets = totalAssets - catTotals.realestate;
+      const financialAssetsSharePct = totalAssets > 0 ? (financialAssets / totalAssets) * 100 : 0;
+      const nonPropertyDebt = totalLiabilities - liabTotals.property;
+      const investableNetWorth = financialAssets - nonPropertyDebt;
+      const liquidNetWorth = catTotals.liquid - liabTotals.shortterm;
+      const debtToAssetPct = totalAssets > 0 ? (totalLiabilities / totalAssets) * 100 : (totalLiabilities > 0 ? Infinity : 0);
+      const monthlyExpenses = Math.max(0, Number(state.monthlyExpenses) || 0);
+      const emergencyRunwayMonths = monthlyExpenses > 0 ? catTotals.liquid / monthlyExpenses : null;
+
+      return {
+        catTotals,
+        liabTotals,
+        totalAssets,
+        totalLiabilities,
+        netWorth,
+        financialAssets,
+        financialAssetsSharePct,
+        nonPropertyDebt,
+        investableNetWorth,
+        liquidNetWorth,
+        debtToAssetPct,
+        monthlyExpenses,
+        emergencyRunwayMonths
+      };
+    }
+
+    function renderAssetsRows() {
+      if (!nwState.assets.length) {
+        assetsListEl.innerHTML = `<div class="item-empty">No assets added yet. Click <strong>Add Asset</strong> to start your balance sheet.</div>`;
+        return;
+      }
+
+      assetsListEl.innerHTML = nwState.assets.map((item, idx) => {
+        const optionsHtml = ASSET_CATEGORIES.map(cat =>
+          `<option value="${escAttr(cat.id)}"${item.category === cat.id ? ' selected' : ''}>${escHtml(cat.label)}</option>`
+        ).join('');
+        return `
+          <div class="item-row" data-asset-id="${escAttr(item.id)}">
+            <div class="item-row-grid">
+              <div class="item-cell">
+                <span class="item-cell-label">Asset Name</span>
+                <input type="text" class="item-input name-input" data-field="name" value="${escAttr(item.name)}" placeholder="e.g., Mutual Funds" aria-label="Asset ${idx + 1} name" />
+              </div>
+              <div class="item-cell">
+                <span class="item-cell-label">Category / Liquidity</span>
+                <select class="item-select" data-field="category" aria-label="Asset ${idx + 1} category">${optionsHtml}</select>
+              </div>
+              <div class="item-cell">
+                <span class="item-cell-label">Current Value (₹)</span>
+                <input type="number" class="item-input" data-field="value" value="${escAttr(item.value)}" min="0" step="1000" data-amount-words-ready="true" aria-label="Asset ${idx + 1} value in INR" />
+                <span class="item-amount-words">${escHtml(formatIndianShort(item.value))}</span>
+              </div>
+              <div class="item-cell">
+                <span class="item-cell-label">Remove</span>
+                <button type="button" class="remove-btn" data-action="remove-asset" aria-label="Remove ${escAttr(item.name || 'asset')}">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLiabilitiesRows() {
+      if (!nwState.liabilities.length) {
+        liabilitiesListEl.innerHTML = `<div class="item-empty">Zero liabilities — debt-free! Click <strong>Add Liability</strong> if you have loans or card balances.</div>`;
+        return;
+      }
+
+      liabilitiesListEl.innerHTML = nwState.liabilities.map((item, idx) => {
+        const optionsHtml = LIABILITY_TYPES.map(t =>
+          `<option value="${escAttr(t.id)}"${item.type === t.id ? ' selected' : ''}>${escHtml(t.label)}</option>`
+        ).join('');
+        return `
+          <div class="item-row liability-row" data-liability-id="${escAttr(item.id)}">
+            <div class="item-row-grid">
+              <div class="item-cell">
+                <span class="item-cell-label">Liability Name</span>
+                <input type="text" class="item-input name-input" data-field="name" value="${escAttr(item.name)}" placeholder="e.g., Home Loan" aria-label="Liability ${idx + 1} name" />
+              </div>
+              <div class="item-cell">
+                <span class="item-cell-label">Debt Type</span>
+                <select class="item-select" data-field="type" aria-label="Liability ${idx + 1} type">${optionsHtml}</select>
+              </div>
+              <div class="item-cell">
+                <span class="item-cell-label">Outstanding (₹)</span>
+                <input type="number" class="item-input" data-field="value" value="${escAttr(item.value)}" min="0" step="1000" data-amount-words-ready="true" aria-label="Liability ${idx + 1} value in INR" />
+                <span class="item-amount-words">${escHtml(formatIndianShort(item.value))}</span>
+              </div>
+              <div class="item-cell">
+                <span class="item-cell-label">Remove</span>
+                <button type="button" class="remove-btn" data-action="remove-liability" aria-label="Remove ${escAttr(item.name || 'liability')}">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Delegated listeners for Assets list (no DOM rebuild during typing so focus stays put)
+    assetsListEl.addEventListener('input', (event) => {
+      const row = event.target.closest('.item-row[data-asset-id]');
+      if (!row) return;
+      const item = nwState.assets.find(a => a.id === row.dataset.assetId);
+      if (!item) return;
+      const field = event.target.dataset.field;
+      if (field === 'name') {
+        item.name = event.target.value;
+      } else if (field === 'value') {
+        item.value = parseNonNegativeInput(event.target, 0);
+        const wordsEl = row.querySelector('.item-amount-words');
+        if (wordsEl) wordsEl.textContent = formatIndianShort(item.value);
+      }
+      saveNetWorthState(nwState);
+      calculateNetWorth();
+    });
+
+    assetsListEl.addEventListener('change', (event) => {
+      const row = event.target.closest('.item-row[data-asset-id]');
+      if (!row) return;
+      const item = nwState.assets.find(a => a.id === row.dataset.assetId);
+      if (!item) return;
+      if (event.target.dataset.field === 'category') {
+        item.category = normalizeCategory(event.target.value);
+        saveNetWorthState(nwState);
+        calculateNetWorth();
+      }
+    });
+
+    assetsListEl.addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-action="remove-asset"]');
+      if (!btn) return;
+      const row = btn.closest('.item-row[data-asset-id]');
+      if (!row) return;
+      nwState.assets = nwState.assets.filter(a => a.id !== row.dataset.assetId);
+      saveNetWorthState(nwState);
+      renderAssetsRows();
+      calculateNetWorth();
+    });
+
+    // Delegated listeners for Liabilities list
+    liabilitiesListEl.addEventListener('input', (event) => {
+      const row = event.target.closest('.item-row[data-liability-id]');
+      if (!row) return;
+      const item = nwState.liabilities.find(l => l.id === row.dataset.liabilityId);
+      if (!item) return;
+      const field = event.target.dataset.field;
+      if (field === 'name') {
+        item.name = event.target.value;
+      } else if (field === 'value') {
+        item.value = parseNonNegativeInput(event.target, 0);
+        const wordsEl = row.querySelector('.item-amount-words');
+        if (wordsEl) wordsEl.textContent = formatIndianShort(item.value);
+      }
+      saveNetWorthState(nwState);
+      calculateNetWorth();
+    });
+
+    liabilitiesListEl.addEventListener('change', (event) => {
+      const row = event.target.closest('.item-row[data-liability-id]');
+      if (!row) return;
+      const item = nwState.liabilities.find(l => l.id === row.dataset.liabilityId);
+      if (!item) return;
+      if (event.target.dataset.field === 'type') {
+        item.type = normalizeLiabilityType(event.target.value, item.name);
+        saveNetWorthState(nwState);
+        calculateNetWorth();
+      }
+    });
+
+    liabilitiesListEl.addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-action="remove-liability"]');
+      if (!btn) return;
+      const row = btn.closest('.item-row[data-liability-id]');
+      if (!row) return;
+      nwState.liabilities = nwState.liabilities.filter(l => l.id !== row.dataset.liabilityId);
+      saveNetWorthState(nwState);
+      renderLiabilitiesRows();
+      calculateNetWorth();
+    });
+
+    document.getElementById('addAssetBtn').addEventListener('click', () => {
+      nwState.assets.push({ id: makeId('a'), name: 'New Asset', category: 'market', value: 0 });
+      saveNetWorthState(nwState);
+      renderAssetsRows();
+      calculateNetWorth();
+      const rows = assetsListEl.querySelectorAll('.item-row');
+      if (rows.length) {
+        const nameInput = rows[rows.length - 1].querySelector('input[data-field="name"]');
+        if (nameInput) { nameInput.focus(); nameInput.select(); }
+      }
+    });
+
+    document.getElementById('addLiabilityBtn').addEventListener('click', () => {
+      nwState.liabilities.push({ id: makeId('l'), name: 'New Liability', type: 'installment', value: 0 });
+      saveNetWorthState(nwState);
+      renderLiabilitiesRows();
+      calculateNetWorth();
+      const rows = liabilitiesListEl.querySelectorAll('.item-row');
+      if (rows.length) {
+        const nameInput = rows[rows.length - 1].querySelector('input[data-field="name"]');
+        if (nameInput) { nameInput.focus(); nameInput.select(); }
+      }
+    });
+
+    function syncMonthlyExpensesUI(val) {
+      const clean = Math.max(0, Number.isFinite(Number(val)) ? Number(val) : 0);
+      monthlyExpEl.value = String(clean);
+      const rMin = Number(monthlyExpRangeEl.min);
+      const rMax = Number(monthlyExpRangeEl.max);
+      monthlyExpRangeEl.value = String(Math.min(rMax, Math.max(rMin, clean)));
+      updateSliderProgress(monthlyExpRangeEl);
+      monthlyExpValueEl.textContent = clean === 0 ? '₹0 / mo (Runway off)' : `${formatIndianShort(clean)} / mo`;
+    }
+
+    monthlyExpEl.addEventListener('input', () => {
+      const val = parseNonNegativeInput(monthlyExpEl, 0);
+      nwState.monthlyExpenses = val;
+      const rMin = Number(monthlyExpRangeEl.min);
+      const rMax = Number(monthlyExpRangeEl.max);
+      monthlyExpRangeEl.value = String(Math.min(rMax, Math.max(rMin, val)));
+      updateSliderProgress(monthlyExpRangeEl);
+      monthlyExpValueEl.textContent = val === 0 ? '₹0 / mo (Runway off)' : `${formatIndianShort(val)} / mo`;
+      saveNetWorthState(nwState);
+      calculateNetWorth();
+    });
+
+    monthlyExpRangeEl.addEventListener('input', () => {
+      const val = Number(monthlyExpRangeEl.value);
+      nwState.monthlyExpenses = val;
+      monthlyExpEl.value = String(val);
+      updateSliderProgress(monthlyExpRangeEl);
+      monthlyExpValueEl.textContent = val === 0 ? '₹0 / mo (Runway off)' : `${formatIndianShort(val)} / mo`;
+      saveNetWorthState(nwState);
+      calculateNetWorth();
+    });
+
+    function renderNwCharts(m) {
+      const palette = getThemePalette();
+
+      // Bar Chart: Assets vs. Liabilities vs. Net Worth
+      const barCtx = document.getElementById('nwBarChart').getContext('2d');
+      const nwColor = m.netWorth >= 0 ? palette.accent : palette.liability;
+      if (nwBarChart) nwBarChart.destroy();
+      nwBarChart = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Total Assets', 'Total Liabilities', 'Net Worth'],
+          datasets: [{
+            label: 'Amount (INR)',
+            data: [Math.round(m.totalAssets), Math.round(m.totalLiabilities), Math.round(m.netWorth)],
+            backgroundColor: [palette.liquid, palette.liability, nwColor],
+            borderRadius: 6,
+            maxBarThickness: 78
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { left: 12, right: 6, top: 4, bottom: 2 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.label}: ${formatCurrency(ctx.raw)} (${formatIndianShort(ctx.raw)})`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: palette.textSecondary, font: { family: 'Work Sans', size: 12, weight: '500' } },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: m.netWorth >= 0,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+
+      // Doughnut Chart: Asset Mix by Category
+      const mixCtx = document.getElementById('nwMixChart').getContext('2d');
+      const hasAssets = m.totalAssets > 0;
+      const mixLabels = [];
+      const mixData = [];
+      const mixColors = [];
+
+      if (!hasAssets) {
+        mixLabels.push('No Assets Entered');
+        mixData.push(1);
+        mixColors.push(palette.mutedBar);
+      } else {
+        const ordered = [
+          { label: 'Liquid', val: m.catTotals.liquid, color: palette.liquid },
+          { label: 'Market / Growth', val: m.catTotals.market, color: palette.market },
+          { label: 'Retirement / Locked', val: m.catTotals.retirement, color: palette.retirement },
+          { label: 'Real Estate / Physical', val: m.catTotals.realestate, color: palette.realestate }
+        ];
+        ordered.forEach(entry => {
+          if (entry.val > 0) {
+            mixLabels.push(entry.label);
+            mixData.push(Math.round(entry.val));
+            mixColors.push(entry.color);
+          }
+        });
+      }
+
+      if (nwMixChart) nwMixChart.destroy();
+      nwMixChart = new Chart(mixCtx, {
+        type: 'doughnut',
+        data: {
+          labels: mixLabels,
+          datasets: [{
+            data: mixData,
+            backgroundColor: mixColors,
+            borderColor: palette.cardBg,
+            borderWidth: 2,
+            hoverOffset: hasAssets ? 8 : 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { left: 12, right: 6, top: 4, bottom: 2 } },
+          cutout: '60%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 12,
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  if (!hasAssets) return 'Add assets to view allocation';
+                  const raw = Number(ctx.raw) || 0;
+                  const pct = m.totalAssets > 0 ? (raw / m.totalAssets) * 100 : 0;
+                  return `${ctx.label}: ${formatCurrency(raw)} (${pct.toFixed(1)}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      document.getElementById('nwBarChartSub').textContent = `Net Worth = ${formatIndianShort(m.totalAssets)} − ${formatIndianShort(m.totalLiabilities)} = ${formatIndianShort(m.netWorth)}`;
+      document.getElementById('nwMixChartSub').textContent = hasAssets
+        ? `Gross assets: ${formatIndianCompact(m.totalAssets)} · Financial share: ${m.financialAssetsSharePct.toFixed(1)}%`
+        : 'Add one or more assets to see your liquidity mix';
+    }
+
+    function renderNwTable(m) {
+      const wrap = document.getElementById('nwTableWrap');
+      let rowsHtml = '';
+
+      // Assets Section
+      rowsHtml += `<tr class="section-row"><td colspan="4">Assets</td></tr>`;
+      ASSET_CATEGORIES.forEach(cat => {
+        const items = nwState.assets.filter(a => a.category === cat.id);
+        items.forEach(item => {
+          const share = m.totalAssets > 0 ? ((item.value / m.totalAssets) * 100).toFixed(1) + '%' : '—';
+          rowsHtml += `
+            <tr>
+              <td class="col-name">${escHtml(item.name || 'Unnamed Asset')}</td>
+              <td class="col-left"><span class="cat-pill ${escAttr(cat.id)}"><span class="cat-dot"></span>${escHtml(cat.label)}</span></td>
+              <td class="col-pos">${formatCurrency(item.value)}</td>
+              <td>${share}</td>
+            </tr>
+          `;
+        });
+      });
+      if (!nwState.assets.length) {
+        rowsHtml += `<tr><td colspan="4" class="col-left" style="color:var(--text-muted);">No assets recorded.</td></tr>`;
+      }
+      rowsHtml += `
+        <tr class="subtotal-row">
+          <td class="col-name">Total Assets</td>
+          <td class="col-left">${nwState.assets.length} item${nwState.assets.length === 1 ? '' : 's'}</td>
+          <td class="col-total">${formatCurrency(m.totalAssets)}</td>
+          <td>${m.totalAssets > 0 ? '100.0%' : '—'}</td>
+        </tr>
+      `;
+
+      // Liabilities Section
+      rowsHtml += `<tr class="section-row liability-section"><td colspan="4">Liabilities</td></tr>`;
+      nwState.liabilities.forEach(item => {
+        const tMeta = getLiabilityMeta(item.type);
+        const pctAssets = m.totalAssets > 0 ? ((item.value / m.totalAssets) * 100).toFixed(1) + '%' : '—';
+        rowsHtml += `
+          <tr>
+            <td class="col-name">${escHtml(item.name || 'Unnamed Liability')}</td>
+            <td class="col-left"><span class="cat-pill liability"><span class="cat-dot"></span>${escHtml(tMeta.label)}</span></td>
+            <td class="col-neg">-${formatCurrency(item.value)}</td>
+            <td>${pctAssets}</td>
+          </tr>
+        `;
+      });
+      if (!nwState.liabilities.length) {
+        rowsHtml += `<tr><td colspan="4" class="col-left" style="color:var(--text-muted);">No liabilities recorded (debt-free).</td></tr>`;
+      }
+      rowsHtml += `
+        <tr class="subtotal-row">
+          <td class="col-name">Total Liabilities</td>
+          <td class="col-left">${nwState.liabilities.length} item${nwState.liabilities.length === 1 ? '' : 's'}</td>
+          <td class="col-neg">${m.totalLiabilities > 0 ? '-' : ''}${formatCurrency(m.totalLiabilities)}</td>
+          <td>${Number.isFinite(m.debtToAssetPct) ? m.debtToAssetPct.toFixed(1) + '%' : '∞'}</td>
+        </tr>
+      `;
+
+      // Net Worth Row
+      rowsHtml += `
+        <tr class="networth-row${m.netWorth < 0 ? ' negative' : ''}">
+          <td class="col-name">Total Net Worth</td>
+          <td class="col-left"><span class="cat-pill accent">Assets − Liabilities</span></td>
+          <td class="${m.netWorth < 0 ? 'col-neg' : 'col-pos'}">${formatCurrency(m.netWorth)}</td>
+          <td>${m.totalAssets > 0 ? ((m.netWorth / m.totalAssets) * 100).toFixed(1) + '%' : '—'}</td>
+        </tr>
+      `;
+
+      // Key Memo Ratios
+      rowsHtml += `
+        <tr class="section-row"><td colspan="4">Liquidity &amp; Health Summary</td></tr>
+        <tr>
+          <td class="col-name">Financial Assets (Excl. Real Estate)</td>
+          <td class="col-left">Liquid + Market + Retirement</td>
+          <td class="col-total">${formatCurrency(m.financialAssets)}</td>
+          <td>${m.totalAssets > 0 ? m.financialAssetsSharePct.toFixed(1) + '%' : '—'}</td>
+        </tr>
+        <tr>
+          <td class="col-name">Investable Net Worth (Excl. Real Estate)</td>
+          <td class="col-left">Financial − Non-Property Debt</td>
+          <td class="${m.investableNetWorth < 0 ? 'col-neg' : 'col-total'}">${formatCurrency(m.investableNetWorth)}</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td class="col-name">Liquid Net Worth</td>
+          <td class="col-left">Liquid Assets − Short-Term Debt</td>
+          <td class="${m.liquidNetWorth < 0 ? 'col-neg' : 'col-total'}">${formatCurrency(m.liquidNetWorth)}</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td class="col-name">Liquid Emergency Runway</td>
+          <td class="col-left">${m.monthlyExpenses > 0 ? `Liquid ÷ ${formatCurrency(m.monthlyExpenses)}/mo` : 'Set monthly expenses above'}</td>
+          <td class="col-total">${m.emergencyRunwayMonths !== null ? m.emergencyRunwayMonths.toFixed(1) + ' mo' : '—'}</td>
+          <td>—</td>
+        </tr>
+      `;
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Line Item</th>
+              <th class="col-left">Category / Basis</th>
+              <th>Amount (₹)</th>
+              <th>% of Assets</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function calculateNetWorth() {
+      const m = computeNetWorthMetrics(nwState);
+      lastNwMetrics = m;
+
+      document.getElementById('assetsSubtotalLabel').textContent = `Total: ${formatCurrency(m.totalAssets)} (${formatIndianShort(m.totalAssets)})`;
+      document.getElementById('liabilitiesSubtotalLabel').textContent = `Total: ${formatCurrency(m.totalLiabilities)} (${formatIndianShort(m.totalLiabilities)})`;
+
+      // Runway panel
+      const runwayValEl = document.getElementById('runwayMonthsValue');
+      const runwaySubEl = document.getElementById('runwayMonthsSub');
+      const runwayBadgeEl = document.getElementById('runwayHealthBadge');
+      runwayValEl.classList.remove('value-warn', 'value-danger');
+      runwayBadgeEl.classList.remove('warn', 'danger');
+
+      if (m.emergencyRunwayMonths === null) {
+        runwayValEl.textContent = '—';
+        runwaySubEl.textContent = 'Enter monthly expenses to measure runway';
+        runwayBadgeEl.textContent = 'Not Set';
+        runwayBadgeEl.classList.add('warn');
+      } else {
+        runwayValEl.textContent = `${m.emergencyRunwayMonths.toFixed(1)} Months`;
+        runwaySubEl.textContent = `${formatIndianShort(m.catTotals.liquid)} liquid ÷ ${formatIndianShort(m.monthlyExpenses)} / mo`;
+        if (m.emergencyRunwayMonths >= 6) {
+          runwayBadgeEl.textContent = 'Healthy (≥ 6 mo)';
+        } else if (m.emergencyRunwayMonths >= 3) {
+          runwayValEl.classList.add('value-warn');
+          runwayBadgeEl.classList.add('warn');
+          runwayBadgeEl.textContent = 'Building (3–6 mo)';
+        } else {
+          runwayValEl.classList.add('value-danger');
+          runwayBadgeEl.classList.add('danger');
+          runwayBadgeEl.textContent = 'Low (< 3 mo)';
+        }
+      }
+
+      // KPIs
+      const nwCard = document.getElementById('kpiNetWorthCard');
+      const nwValEl = document.getElementById('kpiNetWorth');
+      nwCard.classList.toggle('highlight', m.netWorth >= 0);
+      nwCard.classList.toggle('highlight-danger', m.netWorth < 0);
+      nwValEl.classList.toggle('value-danger', m.netWorth < 0);
+      nwValEl.textContent = formatCurrency(m.netWorth);
+      document.getElementById('kpiNetWorthSub').textContent = `${formatIndianCompact(m.netWorth)}`;
+
+      document.getElementById('kpiTotalAssets').textContent = formatCurrency(m.totalAssets);
+      document.getElementById('kpiTotalAssetsSub').textContent = `${nwState.assets.length} asset line${nwState.assets.length === 1 ? '' : 's'} · ${formatIndianShort(m.totalAssets)}`;
+
+      document.getElementById('kpiTotalLiabilities').textContent = formatCurrency(m.totalLiabilities);
+      document.getElementById('kpiTotalLiabilitiesSub').textContent = `${nwState.liabilities.length} debt line${nwState.liabilities.length === 1 ? '' : 's'} · ${formatIndianShort(m.totalLiabilities)}`;
+
+      const liquidNwEl = document.getElementById('kpiLiquidNw');
+      liquidNwEl.classList.toggle('value-danger', m.liquidNetWorth < 0);
+      liquidNwEl.classList.toggle('value-liquid', m.liquidNetWorth >= 0);
+      liquidNwEl.textContent = formatCurrency(m.liquidNetWorth);
+      document.getElementById('kpiLiquidNwSub').textContent = `${formatIndianShort(m.catTotals.liquid)} liquid − ${formatIndianShort(m.liabTotals.shortterm)} card/ST debt`;
+
+      const debtRatioEl = document.getElementById('kpiDebtRatio');
+      debtRatioEl.classList.remove('value-warn', 'value-danger');
+      let debtHealthLabel = 'Debt-Free';
+      if (m.totalLiabilities === 0) {
+        debtRatioEl.textContent = '0.0%';
+        debtHealthLabel = 'Debt-Free';
+      } else if (!Number.isFinite(m.debtToAssetPct)) {
+        debtRatioEl.textContent = '∞';
+        debtRatioEl.classList.add('value-danger');
+        debtHealthLabel = 'No Assets Entered';
+      } else {
+        debtRatioEl.textContent = `${m.debtToAssetPct.toFixed(1)}%`;
+        if (m.debtToAssetPct <= 30) {
+          debtHealthLabel = 'Healthy (≤ 30%)';
+        } else if (m.debtToAssetPct <= 50) {
+          debtRatioEl.classList.add('value-warn');
+          debtHealthLabel = 'Moderate (30–50%)';
+        } else {
+          debtRatioEl.classList.add('value-danger');
+          debtHealthLabel = 'High Leverage (> 50%)';
+        }
+      }
+      document.getElementById('kpiDebtRatioSub').textContent = debtHealthLabel;
+
+      const invNwEl = document.getElementById('kpiInvestableNw');
+      invNwEl.classList.toggle('value-danger', m.investableNetWorth < 0);
+      invNwEl.classList.toggle('value-market', m.investableNetWorth >= 0);
+      invNwEl.textContent = formatCurrency(m.investableNetWorth);
+      document.getElementById('kpiInvestableNwSub').textContent = `${formatIndianShort(m.financialAssets)} financial − ${formatIndianShort(m.nonPropertyDebt)} non-home debt`;
+
+      // Status Banner
+      const statusEl = document.getElementById('nwStatusMessage');
+      statusEl.className = 'status';
+      let primaryHtml = '';
+      if (m.netWorth > 0) {
+        primaryHtml = `Your Total Net Worth is <strong>${formatCurrency(m.netWorth)}</strong> (${formatIndianCompact(m.netWorth)}) across ${nwState.assets.length} asset${nwState.assets.length === 1 ? '' : 's'} and ${nwState.liabilities.length} liabilit${nwState.liabilities.length === 1 ? 'y' : 'ies'}.`;
+      } else if (m.netWorth === 0) {
+        statusEl.classList.add('status-warning');
+        primaryHtml = `Your Total Net Worth is <strong>₹0</strong> (assets exactly equal liabilities). Add assets or reduce debt to build positive equity.`;
+      } else {
+        statusEl.classList.add('status-danger');
+        primaryHtml = `Your Total Net Worth is negative at <strong>${formatCurrency(m.netWorth)}</strong> (${formatIndianCompact(m.netWorth)}). Focus on high-interest liabilities first to swing equity positive.`;
+      }
+
+      const notes = [];
+      if (m.totalAssets > 0) {
+        const dtaStr = Number.isFinite(m.debtToAssetPct) ? `${m.debtToAssetPct.toFixed(1)}%` : '∞';
+        notes.push(`<strong>Debt-to-Asset Ratio:</strong> ${dtaStr} — ${debtHealthLabel}.`);
+        if (m.debtToAssetPct > 50 && m.netWorth >= 0) statusEl.classList.add('status-warning');
+        notes.push(`<strong>Financial Assets (excl. Real Estate):</strong> ${formatCurrency(m.financialAssets)} (${m.financialAssetsSharePct.toFixed(1)}% of gross assets).`);
+      } else if (m.totalLiabilities > 0) {
+        notes.push(`<strong>Debt-to-Asset Ratio:</strong> Liabilities exist with ₹0 assets recorded.`);
+      }
+      if (m.emergencyRunwayMonths !== null) {
+        notes.push(`<strong>Liquid Emergency Runway:</strong> <strong>${m.emergencyRunwayMonths.toFixed(1)} months</strong> of expenses (${formatCurrency(m.monthlyExpenses)}/mo) covered by Liquid assets.`);
+      }
+      statusEl.innerHTML = primaryHtml + notes.map(n => `<div class="status-note">• ${n}</div>`).join('');
+
+      renderNwCharts(m);
+      renderNwTable(m);
+    }
+
+    function exportNwCsv() {
+      if (!lastNwMetrics) return;
+      const m = lastNwMetrics;
+      const lines = [['Section', 'Item Name', 'Category / Type', 'Amount (INR)', '% of Total Assets'].join(',')];
+
+      nwState.assets.forEach(item => {
+        const share = m.totalAssets > 0 ? ((item.value / m.totalAssets) * 100).toFixed(2) : '0.00';
+        lines.push([
+          csvCell('Asset'),
+          csvCell(item.name || 'Unnamed Asset'),
+          csvCell(getCategoryMeta(item.category).label),
+          Math.round(item.value),
+          share
+        ].join(','));
+      });
+      lines.push([csvCell('Subtotal'), csvCell('Total Assets'), csvCell(''), Math.round(m.totalAssets), m.totalAssets > 0 ? '100.00' : '0.00'].join(','));
+
+      nwState.liabilities.forEach(item => {
+        const share = m.totalAssets > 0 ? ((item.value / m.totalAssets) * 100).toFixed(2) : '0.00';
+        lines.push([
+          csvCell('Liability'),
+          csvCell(item.name || 'Unnamed Liability'),
+          csvCell(getLiabilityMeta(item.type).label),
+          -Math.round(item.value),
+          share
+        ].join(','));
+      });
+      lines.push([csvCell('Subtotal'), csvCell('Total Liabilities'), csvCell(''), -Math.round(m.totalLiabilities), Number.isFinite(m.debtToAssetPct) ? m.debtToAssetPct.toFixed(2) : ''].join(','));
+      lines.push([csvCell('Summary'), csvCell('Total Net Worth'), csvCell('Assets - Liabilities'), Math.round(m.netWorth), m.totalAssets > 0 ? ((m.netWorth / m.totalAssets) * 100).toFixed(2) : ''].join(','));
+      lines.push([csvCell('Ratio'), csvCell('Liquid Net Worth'), csvCell('Liquid - Short-Term Debt'), Math.round(m.liquidNetWorth), ''].join(','));
+      lines.push([csvCell('Ratio'), csvCell('Investable Net Worth'), csvCell('Financial - Non-Property Debt'), Math.round(m.investableNetWorth), ''].join(','));
+      lines.push([csvCell('Ratio'), csvCell('Financial Assets Share (%)'), csvCell('Excl. Real Estate'), Math.round(m.financialAssets), m.financialAssetsSharePct.toFixed(2)].join(','));
+      lines.push([csvCell('Ratio'), csvCell('Liquid Emergency Runway (Months)'), csvCell('Monthly Expenses: ' + Math.round(m.monthlyExpenses)), m.emergencyRunwayMonths !== null ? m.emergencyRunwayMonths.toFixed(2) : '', ''].join(','));
+
+      downloadCsv(lines.join('\n'), 'sd-wealth-net-worth-snapshot.csv');
+    }
+
+    function resetNetWorthDefaults() {
+      nwState = cloneDefaults();
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch (_err) {
+        // Ignore storage error
+      }
+      saveNetWorthState(nwState);
+      syncMonthlyExpensesUI(nwState.monthlyExpenses);
+      renderAssetsRows();
+      renderLiabilitiesRows();
+      calculateNetWorth();
+    }
+
+    document.getElementById('recalcNwBtn').addEventListener('click', calculateNetWorth);
+    document.getElementById('resetNwBtn').addEventListener('click', resetNetWorthDefaults);
+    document.getElementById('exportNwCsvBtn').addEventListener('click', exportNwCsv);
+
+    // ==================== TAB 2: INFLATION & PURCHASING POWER ====================
+    const inflAmountEl = document.getElementById('inflAmount');
+    const inflAmountRangeEl = document.getElementById('inflAmountRange');
+    const inflAmountValueEl = document.getElementById('inflAmountValue');
+
+    const inflRateEl = document.getElementById('inflRate');
+    const inflRateRangeEl = document.getElementById('inflRateRange');
+    const inflRateValueEl = document.getElementById('inflRateValue');
+
+    const inflYearsEl = document.getElementById('inflYears');
+    const inflYearsRangeEl = document.getElementById('inflYearsRange');
+    const inflYearsValueEl = document.getElementById('inflYearsValue');
+
+    const presetChips = [...document.querySelectorAll('#inflationPresets .preset-chip')];
+
+    function syncPresetHighlight(rateVal) {
+      presetChips.forEach(chip => {
+        const chipRate = Number(chip.dataset.rate);
+        chip.classList.toggle('active', Math.abs(chipRate - rateVal) < 0.001);
+      });
+    }
+
+    function simulateInflation(amount, inflPct, years) {
+      const safeAmt = Math.max(0, Number.isFinite(amount) ? amount : 0);
+      const safeRate = Math.max(0, Number.isFinite(inflPct) ? inflPct : 0);
+      const safeYears = Math.max(1, Math.min(50, Math.round(Number.isFinite(years) ? years : 20)));
+      const r = safeRate / 100;
+      const baseYear = new Date().getFullYear();
+
+      const factor = Math.pow(1 + r, safeYears);
+      const futureCost = safeAmt * factor;
+      const purchasingPower = safeAmt / factor;
+      const valueLostPct = safeAmt > 0 ? (1 - purchasingPower / safeAmt) * 100 : (safeRate > 0 ? (1 - 1 / factor) * 100 : 0);
+      const doublingYears = safeRate > 0 ? Math.log(2) / Math.log(1 + r) : Infinity;
+
+      const rows = [];
+      for (let y = 0; y <= safeYears; y++) {
+        const yFactor = Math.pow(1 + r, y);
+        const yFuture = safeAmt * yFactor;
+        const yPower = safeAmt / yFactor;
+        const yCumInfl = (yFactor - 1) * 100;
+        const yLostPct = safeAmt > 0 ? (1 - yPower / safeAmt) * 100 : (safeRate > 0 ? (1 - 1 / yFactor) * 100 : 0);
+        rows.push({
+          year: y,
+          calYear: baseYear + y,
+          futureCost: yFuture,
+          purchasingPower: yPower,
+          cumInflationPct: yCumInfl,
+          valueLostPct: yLostPct,
+          multiplier: yFactor
+        });
+      }
+
+      const presetComparisons = INFL_PRESETS.map(p => {
+        const pf = Math.pow(1 + p.rate / 100, safeYears);
+        return {
+          label: p.label,
+          rate: p.rate,
+          futureCost: safeAmt * pf,
+          purchasingPower: safeAmt / pf,
+          multiplier: pf
+        };
+      });
+
+      return {
+        amount: safeAmt,
+        rate: safeRate,
+        years: safeYears,
+        factor,
+        futureCost,
+        purchasingPower,
+        valueLostPct,
+        doublingYears,
+        rows,
+        presetComparisons
+      };
+    }
+
+    function bindSliderPair(numEl, rangeEl, labelEl, formatter, onChange) {
+      const syncFromNum = () => {
+        const val = parseNonNegativeInput(numEl, 0);
+        const rMin = Number(rangeEl.min);
+        const rMax = Number(rangeEl.max);
+        rangeEl.value = String(Math.min(rMax, Math.max(rMin, val)));
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(val);
+        if (onChange) onChange(val);
+      };
+      const syncFromRange = () => {
+        const val = Number(rangeEl.value);
+        numEl.value = String(val);
+        updateSliderProgress(rangeEl);
+        labelEl.textContent = formatter(val);
+        if (onChange) onChange(val);
+      };
+      numEl.addEventListener('input', syncFromNum);
+      rangeEl.addEventListener('input', syncFromRange);
+      updateSliderProgress(rangeEl);
+      labelEl.textContent = formatter(parseNonNegativeInput(numEl, 0));
+    }
+
+    bindSliderPair(inflAmountEl, inflAmountRangeEl, inflAmountValueEl, (v) => v === 0 ? '₹0' : formatIndianCompact(v), calculateInflation);
+    bindSliderPair(inflRateEl, inflRateRangeEl, inflRateValueEl, (v) => `${v.toFixed(1)}% p.a.`, (v) => {
+      syncPresetHighlight(v);
+      calculateInflation();
+    });
+    bindSliderPair(inflYearsEl, inflYearsRangeEl, inflYearsValueEl, (v) => `${Math.max(1, Math.round(v))} Year${Math.round(v) === 1 ? '' : 's'}`, calculateInflation);
+
+    presetChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        const rate = Number(chip.dataset.rate);
+        inflRateEl.value = rate.toFixed(1);
+        inflRateRangeEl.value = String(rate);
+        updateSliderProgress(inflRateRangeEl);
+        inflRateValueEl.textContent = `${rate.toFixed(1)}% p.a.`;
+        syncPresetHighlight(rate);
+        calculateInflation();
+      });
+    });
+
+    function renderInflCharts(m) {
+      const palette = getThemePalette();
+
+      // Line Curve: Future Cost vs Purchasing Power
+      const curveCtx = document.getElementById('inflCurveChart').getContext('2d');
+      const labels = m.rows.map(r => `Y${r.year}`);
+      const futureSeries = m.rows.map(r => Math.round(r.futureCost));
+      const powerSeries = m.rows.map(r => Math.round(r.purchasingPower));
+      const baseSeries = m.rows.map(() => Math.round(m.amount));
+
+      if (inflCurveChart) inflCurveChart.destroy();
+      inflCurveChart = new Chart(curveCtx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Future Equivalent Cost',
+              data: futureSeries,
+              borderColor: palette.liability,
+              backgroundColor: palette.isLight ? 'rgba(220, 38, 38, 0.08)' : 'rgba(239, 68, 68, 0.12)',
+              borderWidth: 2.5,
+              tension: 0.25,
+              fill: true,
+              pointRadius: m.years <= 25 ? 2.5 : 1,
+              pointHoverRadius: 5
+            },
+            {
+              label: "Today's Amount (Baseline)",
+              data: baseSeries,
+              borderColor: palette.textMuted,
+              borderWidth: 1.5,
+              borderDash: [5, 4],
+              fill: false,
+              pointRadius: 0,
+              pointHoverRadius: 3
+            },
+            {
+              label: "Purchasing Power of Today's ₹",
+              data: powerSeries,
+              borderColor: palette.liquid,
+              backgroundColor: palette.isLight ? 'rgba(2, 132, 199, 0.08)' : 'rgba(6, 182, 212, 0.12)',
+              borderWidth: 2.5,
+              tension: 0.25,
+              fill: true,
+              pointRadius: m.years <= 25 ? 2.5 : 1,
+              pointHoverRadius: 5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { left: 12, right: 6, top: 4, bottom: 2 } },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: palette.textSecondary,
+                padding: 12,
+                boxWidth: 12,
+                boxHeight: 10,
+                font: { family: 'Work Sans', size: 12 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  if (!items.length) return '';
+                  const row = m.rows[items[0].dataIndex];
+                  return row ? `Year ${row.year} (${row.calYear})` : items[0].label;
+                },
+                label: (ctx) => `${ctx.dataset.label}: ${formatCurrency(ctx.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: palette.textMuted,
+                maxRotation: 45,
+                autoSkip: true,
+                maxTicksLimit: 14,
+                font: { family: 'IBM Plex Mono', size: 11 }
+              },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+
+      // Bar Chart: Cost across Presets (4%, 6%, 8%, 10%, 12%)
+      const presetCtx = document.getElementById('inflPresetChart').getContext('2d');
+      const presetLabels = m.presetComparisons.map(p => `${p.rate}% (${p.label.split(' ')[0]})`);
+      const presetValues = m.presetComparisons.map(p => Math.round(p.futureCost));
+      const presetColors = m.presetComparisons.map(p =>
+        Math.abs(p.rate - m.rate) < 0.001 ? palette.accent : palette.mutedBar
+      );
+      const presetBorderColors = m.presetComparisons.map(p =>
+        Math.abs(p.rate - m.rate) < 0.001 ? palette.accent : palette.liquid
+      );
+
+      if (inflPresetChart) inflPresetChart.destroy();
+      inflPresetChart = new Chart(presetCtx, {
+        type: 'bar',
+        data: {
+          labels: presetLabels,
+          datasets: [{
+            label: `Cost in ${m.years} Years`,
+            data: presetValues,
+            backgroundColor: presetColors,
+            borderColor: presetBorderColors,
+            borderWidth: 1.5,
+            borderRadius: 6,
+            maxBarThickness: 58
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { left: 12, right: 6, top: 4, bottom: 2 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  const p = m.presetComparisons[items[0].dataIndex];
+                  return `${p.label} · ${p.rate.toFixed(1)}% p.a. (${m.years} yrs)`;
+                },
+                label: (ctx) => {
+                  const p = m.presetComparisons[ctx.dataIndex];
+                  return `Future Cost: ${formatCurrency(ctx.raw)} (${p.multiplier.toFixed(2)}×)`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: palette.textMuted, font: { family: 'IBM Plex Mono', size: 10.5 } },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                color: palette.textMuted,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: (val) => formatIndianShort(val)
+              },
+              grid: { color: palette.grid }
+            }
+          }
+        }
+      });
+
+      document.getElementById('inflCurveChartSub').textContent = `Tracking ${formatCurrency(m.amount)} at ${m.rate.toFixed(1)}% p.a. over ${m.years} years`;
+      document.getElementById('inflPresetChartSub').textContent = `Equivalent cost of ${formatIndianShort(m.amount)} after ${m.years} years across presets`;
+    }
+
+    function renderInflTable(m) {
+      const wrap = document.getElementById('inflTableWrap');
+      const doubleMark = Number.isFinite(m.doublingYears) ? Math.ceil(m.doublingYears) : null;
+
+      const bodyHtml = m.rows.map(r => {
+        const isHighlight = r.year === m.years || (doubleMark !== null && r.year === doubleMark);
+        return `
+          <tr${isHighlight ? ' class="milestone-row"' : ''}>
+            <td>Y${r.year} · ${r.calYear}</td>
+            <td class="col-neg">${formatCurrency(r.futureCost)}</td>
+            <td class="col-pos">${formatCurrency(r.purchasingPower)}</td>
+            <td>+${r.cumInflationPct.toFixed(1)}%</td>
+            <td class="col-warn">${r.valueLostPct.toFixed(1)}%</td>
+            <td class="col-total">${r.multiplier.toFixed(2)}×</td>
+          </tr>
+        `;
+      }).join('');
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Future Cost</th>
+              <th>Purchasing Power</th>
+              <th>Cumulative Infl.</th>
+              <th>Value Lost</th>
+              <th>Multiplier</th>
+            </tr>
+          </thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function calculateInflation() {
+      const amount = parseNonNegativeInput(inflAmountEl, INFL_DEFAULTS.amount);
+      const rateRaw = parseNonNegativeInput(inflRateEl, INFL_DEFAULTS.rate);
+      const rate = Math.min(20, rateRaw);
+      const yearsRaw = parseNonNegativeInput(inflYearsEl, INFL_DEFAULTS.years);
+      const years = Math.max(1, Math.min(50, Math.round(yearsRaw)));
+
+      const m = simulateInflation(amount, rate, years);
+      lastInflMetrics = m;
+
+      document.getElementById('kpiFutureCost').textContent = formatCurrency(m.futureCost);
+      document.getElementById('kpiFutureCostSub').textContent = `in ${m.years} yrs · ${formatIndianShort(m.futureCost)}`;
+
+      document.getElementById('kpiPurchasingPower').textContent = formatCurrency(m.purchasingPower);
+      document.getElementById('kpiPurchasingPowerSub').textContent = `real value of ${formatIndianShort(m.amount)}`;
+
+      document.getElementById('kpiValueLost').textContent = `${m.valueLostPct.toFixed(1)}%`;
+      document.getElementById('kpiValueLostSub').textContent = m.rate === 0 ? 'zero inflation erosion' : `lost over ${m.years} years`;
+
+      document.getElementById('kpiCostMultiplier').textContent = `${m.factor.toFixed(2)}×`;
+      document.getElementById('kpiCostMultiplierSub').textContent = `prices ${m.rate === 0 ? 'unchanged' : `up ${((m.factor - 1) * 100).toFixed(0)}%`}`;
+
+      if (Number.isFinite(m.doublingYears)) {
+        document.getElementById('kpiDoubleYears').textContent = `${m.doublingYears.toFixed(1)} yrs`;
+        document.getElementById('kpiDoubleYearsSub').textContent = `exact ln(2) ÷ ln(1 + ${(m.rate / 100).toFixed(3)})`;
+      } else {
+        document.getElementById('kpiDoubleYears').textContent = 'Never';
+        document.getElementById('kpiDoubleYearsSub').textContent = 'at 0.0% annual inflation';
+      }
+
+      const statusEl = document.getElementById('inflStatusMessage');
+      statusEl.className = 'status';
+      if (m.amount === 0) {
+        statusEl.classList.add('status-warning');
+        statusEl.innerHTML = `<strong>Amount is ₹0.</strong> Enter a current cost or savings value to see how ${m.rate.toFixed(1)}% inflation impacts it over ${m.years} years.`;
+      } else if (m.rate === 0) {
+        statusEl.innerHTML = `At <strong>0.0% annual inflation</strong>, <strong>${formatCurrency(m.amount)}</strong> keeps <strong>100% of its purchasing power</strong> over ${m.years} years (Future Cost = ${formatCurrency(m.futureCost)}, Multiplier = <strong>1.00×</strong>).`;
+      } else {
+        if (m.rate >= 10) statusEl.classList.add('status-warning');
+        statusEl.innerHTML = `What costs <strong>${formatCurrency(m.amount)}</strong> today will cost <strong>${formatCurrency(m.futureCost)}</strong> in <strong>${m.years} years</strong> at ${m.rate.toFixed(1)}% p.a. (${m.factor.toFixed(2)}× price multiplier).`
+          + `<div class="status-note">• A fixed sum of <strong>${formatCurrency(m.amount)}</strong> will only buy <strong>${formatCurrency(m.purchasingPower)}</strong> worth of today's goods — a <strong>${m.valueLostPct.toFixed(1)}% loss</strong> in purchasing power.</div>`
+          + `<div class="status-note">• At this rate, everyday costs <strong>double every ${m.doublingYears.toFixed(1)} years</strong>.</div>`;
+      }
+
+      renderInflCharts(m);
+      renderInflTable(m);
+    }
+
+    function exportInflCsv() {
+      if (!lastInflMetrics || !lastInflMetrics.rows.length) return;
+      const lines = [[
+        'Year Index',
+        'Calendar Year',
+        'Future Cost (INR)',
+        "Purchasing Power of Today's Amount (INR)",
+        'Cumulative Inflation (%)',
+        'Value Lost (%)',
+        'Cost Multiplier'
+      ].join(',')];
+
+      lastInflMetrics.rows.forEach(r => {
+        lines.push([
+          r.year,
+          r.calYear,
+          Math.round(r.futureCost),
+          Math.round(r.purchasingPower),
+          r.cumInflationPct.toFixed(2),
+          r.valueLostPct.toFixed(2),
+          r.multiplier.toFixed(4)
+        ].join(','));
+      });
+
+      downloadCsv(lines.join('\n'), 'sd-wealth-inflation-projection.csv');
+    }
+
+    function resetInflationDefaults() {
+      inflAmountEl.value = String(INFL_DEFAULTS.amount);
+      inflAmountRangeEl.value = String(INFL_DEFAULTS.amount);
+      updateSliderProgress(inflAmountRangeEl);
+      inflAmountValueEl.textContent = formatIndianCompact(INFL_DEFAULTS.amount);
+
+      inflRateEl.value = INFL_DEFAULTS.rate.toFixed(1);
+      inflRateRangeEl.value = String(INFL_DEFAULTS.rate);
+      updateSliderProgress(inflRateRangeEl);
+      inflRateValueEl.textContent = `${INFL_DEFAULTS.rate.toFixed(1)}% p.a.`;
+      syncPresetHighlight(INFL_DEFAULTS.rate);
+
+      inflYearsEl.value = String(INFL_DEFAULTS.years);
+      inflYearsRangeEl.value = String(INFL_DEFAULTS.years);
+      updateSliderProgress(inflYearsRangeEl);
+      inflYearsValueEl.textContent = `${INFL_DEFAULTS.years} Years`;
+
+      calculateInflation();
+    }
+
+    document.getElementById('recalcInflBtn').addEventListener('click', calculateInflation);
+    document.getElementById('resetInflBtn').addEventListener('click', resetInflationDefaults);
+    document.getElementById('exportInflCsvBtn').addEventListener('click', exportInflCsv);
+
+    // ==================== SHARED HELPERS ====================
+    function downloadCsv(content, filename) {
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function updateChartColors() {
+      const palette = getThemePalette();
+
+      if (nwBarChart && lastNwMetrics) {
+        const nwColor = lastNwMetrics.netWorth >= 0 ? palette.accent : palette.liability;
+        nwBarChart.data.datasets[0].backgroundColor = [palette.liquid, palette.liability, nwColor];
+        nwBarChart.options.scales.x.ticks.color = palette.textSecondary;
+        nwBarChart.options.scales.y.ticks.color = palette.textMuted;
+        nwBarChart.options.scales.y.grid.color = palette.grid;
+        nwBarChart.update();
+      }
+
+      if (nwMixChart && lastNwMetrics) {
+        const m = lastNwMetrics;
+        const colors = [];
+        if (m.totalAssets <= 0) {
+          colors.push(palette.mutedBar);
+        } else {
+          if (m.catTotals.liquid > 0) colors.push(palette.liquid);
+          if (m.catTotals.market > 0) colors.push(palette.market);
+          if (m.catTotals.retirement > 0) colors.push(palette.retirement);
+          if (m.catTotals.realestate > 0) colors.push(palette.realestate);
+        }
+        nwMixChart.data.datasets[0].backgroundColor = colors;
+        nwMixChart.data.datasets[0].borderColor = palette.cardBg;
+        nwMixChart.options.plugins.legend.labels.color = palette.textSecondary;
+        nwMixChart.update();
+      }
+
+      if (inflCurveChart && lastInflMetrics) {
+        inflCurveChart.data.datasets[0].borderColor = palette.liability;
+        inflCurveChart.data.datasets[0].backgroundColor = palette.isLight ? 'rgba(220, 38, 38, 0.08)' : 'rgba(239, 68, 68, 0.12)';
+        inflCurveChart.data.datasets[1].borderColor = palette.textMuted;
+        inflCurveChart.data.datasets[2].borderColor = palette.liquid;
+        inflCurveChart.data.datasets[2].backgroundColor = palette.isLight ? 'rgba(2, 132, 199, 0.08)' : 'rgba(6, 182, 212, 0.12)';
+        inflCurveChart.options.scales.x.ticks.color = palette.textMuted;
+        inflCurveChart.options.scales.y.ticks.color = palette.textMuted;
+        inflCurveChart.options.scales.y.grid.color = palette.grid;
+        inflCurveChart.options.plugins.legend.labels.color = palette.textSecondary;
+        inflCurveChart.update();
+      }
+
+      if (inflPresetChart && lastInflMetrics) {
+        inflPresetChart.data.datasets[0].backgroundColor = lastInflMetrics.presetComparisons.map(p =>
+          Math.abs(p.rate - lastInflMetrics.rate) < 0.001 ? palette.accent : palette.mutedBar
+        );
+        inflPresetChart.data.datasets[0].borderColor = lastInflMetrics.presetComparisons.map(p =>
+          Math.abs(p.rate - lastInflMetrics.rate) < 0.001 ? palette.accent : palette.liquid
+        );
+        inflPresetChart.options.scales.x.ticks.color = palette.textMuted;
+        inflPresetChart.options.scales.y.ticks.color = palette.textMuted;
+        inflPresetChart.options.scales.y.grid.color = palette.grid;
+        inflPresetChart.update();
+      }
+    }
+
+    // Initial render
+    if (!storageAvailable) {
+      const noteEl = document.getElementById('nwStorageNote');
+      if (noteEl) noteEl.textContent = 'Session only (browser storage unavailable)';
+    }
+    syncMonthlyExpensesUI(nwState.monthlyExpenses);
+    renderAssetsRows();
+    renderLiabilitiesRows();
+    calculateNetWorth();
+    syncPresetHighlight(INFL_DEFAULTS.rate);
+    calculateInflation();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (nwBarChart) nwBarChart.update('none');
+        if (nwMixChart) nwMixChart.update('none');
+        if (inflCurveChart) inflCurveChart.update('none');
+        if (inflPresetChart) inflPresetChart.update('none');
+      });
+    }
+  </script>
+</body>
+</html>

@@ -299,6 +299,36 @@ const sharedCalculators = [
     description: 'Break down annual CTC into monthly take-home pay (FY 2026–27 Old vs. New Regime) and calculate metro/non-metro HRA exemption.',
     keywords: ['ctc', 'in hand', 'take home', 'salary', 'hra', 'house rent allowance', 'metro', 'tds', 'payslip', 'pf'],
     icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-5zm0 0h-4a2 2 0 000 4h4m-4-2h.01" /></svg>`
+  },
+  {
+    id: 'emergencyfund',
+    label: 'Emergency Fund',
+    title: 'Emergency Fund Calculator',
+    category: 'foundations',
+    href: 'emergency-fund-calculator/',
+    description: 'Size your liquid emergency runway by household risk profile with a 3-tier parking split and build-up timeline.',
+    keywords: ['emergency fund', 'contingency', 'liquid', 'rainy day', 'runway', 'sweep fd', 'safety net', 'savings'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /><path stroke-linecap="round" stroke-linejoin="round" d="M5.64 5.64l3.53 3.53M14.83 14.83l3.53 3.53M18.36 5.64l-3.53 3.53M9.17 14.83l-3.53 3.53" /></svg>`
+  },
+  {
+    id: 'terminsurance',
+    label: 'Term Life Cover',
+    title: 'Term Life Cover',
+    category: 'foundations',
+    href: 'term-insurance-calculator/',
+    description: 'Estimate the right term insurance cover using family living needs, liabilities, goals, existing assets, and HLV benchmarks.',
+    keywords: ['term insurance', 'life cover', 'hlv', 'human life value', 'insurance', 'protection', 'dependents', 'cover'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 4.8-3.1 8.4-7 10-3.9-1.6-7-5.2-7-10V6l7-3z" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 15.2s-3.2-2-3.2-4.1a1.9 1.9 0 013.2-1.35A1.9 1.9 0 0115.2 11.1c0 2.1-3.2 4.1-3.2 4.1z" /></svg>`
+  },
+  {
+    id: 'networth',
+    label: 'Net Worth & Inflation',
+    title: 'Net Worth & Inflation',
+    category: 'foundations',
+    href: 'net-worth-inflation-calculator/',
+    description: 'Track assets, liabilities, and liquid net worth alongside inflation erosion and purchasing power over time.',
+    keywords: ['net worth', 'assets', 'liabilities', 'balance sheet', 'inflation', 'purchasing power', 'cpi', 'wealth tracker'],
+    icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path stroke-linecap="round" stroke-linejoin="round" d="M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z" /></svg>`
   }
 ];
 

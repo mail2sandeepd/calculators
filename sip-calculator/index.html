@@ -354,6 +354,222 @@
       .results-grid { grid-template-columns: 1fr; }
       .card { padding: 16px; }
     }
+
+    /* ============ COST OF DELAY SECTION ============ */
+    :root {
+      --delay-loss: #F59E0B;
+      --delay-loss-bg: rgba(245, 158, 11, 0.24);
+      --delay-loss-border: rgba(245, 158, 11, 0.75);
+      --delay-loss-soft: rgba(245, 158, 11, 0.12);
+    }
+    body.light {
+      --delay-loss: #B45309;
+      --delay-loss-bg: rgba(217, 119, 6, 0.2);
+      --delay-loss-border: rgba(180, 83, 9, 0.7);
+      --delay-loss-soft: rgba(217, 119, 6, 0.08);
+    }
+    .delay-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px 16px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .delay-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .delay-title-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--delay-loss-border);
+      background: var(--delay-loss-soft);
+      color: var(--delay-loss);
+      flex-shrink: 0;
+    }
+    .delay-title-icon svg { width: 16px; height: 16px; }
+    .delay-card .delay-header h2 { margin-bottom: 0; }
+    .delay-params-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font: 500 11px 'IBM Plex Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .delay-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+    .delay-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .delay-stat-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--bg-input);
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .delay-stat-card:hover {
+      border-color: var(--delay-loss-border);
+    }
+    .delay-stat-card.is-short {
+      opacity: 0.72;
+      border-style: dashed;
+    }
+    .delay-stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .delay-stat-value {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--delay-loss);
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+    .delay-stat-card.is-short .delay-stat-value {
+      font-family: 'Work Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .delay-stat-meta {
+      margin-top: 6px;
+      font: 400 11.5px 'IBM Plex Mono', monospace;
+      color: var(--text-muted);
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .delay-chart-section {
+      margin-top: 8px;
+      margin-bottom: 24px;
+    }
+    .delay-chart-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+    .delay-chart-wrap {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+    .delay-chart-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 16px;
+      text-align: center;
+    }
+    .delay-table-wrap table {
+      min-width: 680px;
+    }
+    .delay-table-wrap thead th:first-child,
+    .delay-table-wrap tbody td:first-child {
+      text-align: left;
+    }
+    .delay-table-wrap tbody tr.delay-row-baseline td {
+      background: var(--accent-glow);
+      color: var(--text-primary);
+    }
+    .delay-table-wrap tbody tr.delay-row-short td {
+      color: var(--text-muted);
+      opacity: 0.78;
+    }
+    .delay-label-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Work Sans', sans-serif;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .delay-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font: 500 10px 'IBM Plex Mono', monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+    .delay-badge-short {
+      border-color: var(--border);
+      color: var(--text-muted);
+      background: var(--bg-input);
+    }
+    .delay-loss-val {
+      color: var(--delay-loss);
+      font-weight: 600;
+    }
+    .delay-sub {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+    .delay-short-cell {
+      text-align: center !important;
+      font-family: 'Work Sans', sans-serif;
+      font-style: italic;
+      color: var(--text-muted) !important;
+    }
+    .delay-footnote {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    @media (max-width: 768px) {
+      .delay-params-pill {
+        white-space: normal;
+        font-size: 10.5px;
+      }
+      .delay-summary-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .delay-chart-wrap {
+        height: 260px;
+      }
+    }
+    @media (max-width: 480px) {
+      .delay-summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
   <link rel="stylesheet" href="../shared-theme.css" />
 </head>
@@ -453,6 +669,44 @@
           <div class="table-wrap" id="tableWrap"></div>
         </div>
       </div>
+
+      <section class="card delay-card" id="costOfDelayCard" aria-labelledby="costOfDelayHeading">
+        <div class="delay-header">
+          <div class="delay-title-row">
+            <span class="delay-title-icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+              </svg>
+            </span>
+            <h2 id="costOfDelayHeading">Cost of Delaying Your SIP</h2>
+          </div>
+          <span class="delay-params-pill" id="delayParamsNote"></span>
+        </div>
+        <p class="delay-subtitle">
+          Compare starting today against delaying by 1, 3, 5, or 10 years within the same investment horizon — and see the starting monthly SIP needed to catch up.
+        </p>
+
+        <div class="delay-summary-grid" id="delaySummaryCards"></div>
+
+        <div class="delay-chart-section">
+          <h3 class="delay-chart-title">Final Corpus: Start Now vs. Delayed Start</h3>
+          <div class="delay-chart-wrap" id="delayChartWrap">
+            <canvas id="delayChart"></canvas>
+            <div class="delay-chart-empty" id="delayChartEmpty" style="display:none;">
+              Increase Time Period above 0 years to compare delayed starts.
+            </div>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-wrap delay-table-wrap" id="delayTableWrap"></div>
+        </div>
+
+        <p class="delay-footnote" id="delayFootnote">
+          Calculated with the exact same effective monthly compounding and annual step-up schedule as above over the remaining years. Catch-Up Monthly SIP scales the starting monthly SIP proportionally so the delayed SIP reaches the same final corpus as starting now.
+        </p>
+      </section>
     </main>
   </div>
 
@@ -490,11 +744,14 @@
       localStorage.setItem('sd-wealth-theme', isLight ? 'light' : 'dark');
       sunIcon.style.display = isLight ? 'none' : 'block';
       moonIcon.style.display = isLight ? 'block' : 'none';
-      if (chart) updateChartColors();
+      if (chart || delayChart) updateChartColors();
       renderTable();
     });
 
     let chart = null;
+    let delayChart = null;
+    let delayScenariosForTooltip = [];
+    const DELAY_YEARS_LIST = [0, 1, 3, 5, 10];
     let yearlyData = [];
     let monthlyData = [];
     let currentView = 'yearly';
@@ -504,17 +761,29 @@
     }
 
     function updateChartColors() {
-      if (!chart) return;
-      chart.data.datasets[0].borderColor = getCSSVar('--accent');
-      chart.data.datasets[0].backgroundColor = getCSSVar('--accent') + '20';
-      chart.data.datasets[1].borderColor = getCSSVar('--neutral');
-      chart.data.datasets[1].backgroundColor = getCSSVar('--neutral') + '20';
-      chart.options.scales.x.ticks.color = getCSSVar('--text-muted');
-      chart.options.scales.y.ticks.color = getCSSVar('--text-muted');
-      chart.options.scales.x.grid.color = getCSSVar('--chart-grid');
-      chart.options.scales.y.grid.color = getCSSVar('--chart-grid');
-      chart.options.plugins.legend.labels.color = getCSSVar('--text-secondary');
-      chart.update();
+      if (chart) {
+        chart.data.datasets[0].borderColor = getCSSVar('--accent');
+        chart.data.datasets[0].backgroundColor = getCSSVar('--accent') + '20';
+        chart.data.datasets[1].borderColor = getCSSVar('--neutral');
+        chart.data.datasets[1].backgroundColor = getCSSVar('--neutral') + '20';
+        chart.options.scales.x.ticks.color = getCSSVar('--text-muted');
+        chart.options.scales.y.ticks.color = getCSSVar('--text-muted');
+        chart.options.scales.x.grid.color = getCSSVar('--chart-grid');
+        chart.options.scales.y.grid.color = getCSSVar('--chart-grid');
+        chart.options.plugins.legend.labels.color = getCSSVar('--text-secondary');
+        chart.update();
+      }
+      if (delayChart) {
+        delayChart.data.datasets[0].backgroundColor = getCSSVar('--accent');
+        delayChart.data.datasets[0].borderColor = getCSSVar('--accent');
+        delayChart.data.datasets[1].backgroundColor = getCSSVar('--delay-loss-bg');
+        delayChart.data.datasets[1].borderColor = getCSSVar('--delay-loss-border');
+        delayChart.options.scales.x.ticks.color = getCSSVar('--text-muted');
+        delayChart.options.scales.y.ticks.color = getCSSVar('--text-muted');
+        delayChart.options.scales.y.grid.color = getCSSVar('--chart-grid');
+        delayChart.options.plugins.legend.labels.color = getCSSVar('--text-secondary');
+        delayChart.update();
+      }
     }
 
     function formatIndianCompactWords(value) {
@@ -548,17 +817,12 @@
     bindSliderPair('years', 'yearsRange', 'yearsCompact', value => Number(value) + ' years');
     bindSliderPair('stepUp', 'stepUpRange', 'stepUpCompact', value => Number(value).toFixed(1) + '%');
 
-    function calculateSIP() {
-      const monthly = parseFloat(document.getElementById('monthlyInvest').value) || 0;
-      const annualRate = parseFloat(document.getElementById('annualReturn').value) || 0;
-      const years = parseInt(document.getElementById('years').value) || 0;
-      const stepUp = parseFloat(document.getElementById('stepUp').value) || 0;
-
+    function computeSIPSchedule(monthly, annualRate, years, stepUp) {
       const monthlyRate = Math.pow(1 + annualRate/100, 1/12) - 1;
       let totalInvested = 0;
       let futureValue = 0;
-      yearlyData = [];
-      monthlyData = [];
+      const yearlyRows = [];
+      const monthlyRows = [];
 
       for (let y = 1; y <= years; y++) {
         let yearSIP = 0;
@@ -569,7 +833,7 @@
           totalInvested += sipThisMonth;
           futureValue = (futureValue + sipThisMonth) * (1 + monthlyRate);
           yearSIP += sipThisMonth;
-          monthlyData.push({
+          monthlyRows.push({
             month: monthIndex,
             year: y,
             monthLabel: `Y${y}-M${m}`,
@@ -579,7 +843,7 @@
             returns: Math.round(futureValue - totalInvested)
           });
         }
-        yearlyData.push({
+        yearlyRows.push({
           year: y,
           sip: Math.round(yearSIP),
           invested: Math.round(totalInvested),
@@ -587,6 +851,21 @@
           returns: Math.round(futureValue - totalInvested)
         });
       }
+
+      return { totalInvested, futureValue, yearlyData: yearlyRows, monthlyData: monthlyRows };
+    }
+
+    function calculateSIP() {
+      const monthly = parseFloat(document.getElementById('monthlyInvest').value) || 0;
+      const annualRate = parseFloat(document.getElementById('annualReturn').value) || 0;
+      const years = parseInt(document.getElementById('years').value) || 0;
+      const stepUp = parseFloat(document.getElementById('stepUp').value) || 0;
+
+      const schedule = computeSIPSchedule(monthly, annualRate, years, stepUp);
+      const totalInvested = schedule.totalInvested;
+      const futureValue = schedule.futureValue;
+      yearlyData = schedule.yearlyData;
+      monthlyData = schedule.monthlyData;
 
       const gains = futureValue - totalInvested;
       document.getElementById('results').innerHTML = `
@@ -609,6 +888,7 @@
       const corpusSeries = yearlyData.map(d => d.corpus);
       renderChart(labels, investedSeries, corpusSeries);
       renderTable();
+      renderDelayAnalysis();
     }
 
     function renderChart(labels, invested, corpus) {
@@ -743,9 +1023,361 @@
       document.getElementById('yearlyBtn').classList.remove('active');
     });
 
+    function formatRupee(value) {
+      return '₹' + Math.round(value).toLocaleString('en-IN');
+    }
+
+    function formatCompactRupeeAxis(value) {
+      const amount = Number(value) || 0;
+      if (amount >= 10000000) {
+        const cr = amount / 10000000;
+        return '₹' + (Math.abs(cr - Math.round(cr)) < 0.05 ? Math.round(cr) : cr.toFixed(1)) + 'Cr';
+      }
+      if (amount >= 100000) {
+        const lakh = amount / 100000;
+        return '₹' + (Math.abs(lakh - Math.round(lakh)) < 0.05 ? Math.round(lakh) : lakh.toFixed(1)) + 'L';
+      }
+      if (amount >= 1000) return '₹' + Math.round(amount / 1000) + 'K';
+      return '₹' + Math.round(amount);
+    }
+
+    function computeDelayScenarios(monthly, annualRate, totalYears, stepUp) {
+      const safeYears = Math.max(0, totalYears);
+      const startNow = safeYears > 0
+        ? computeSIPSchedule(monthly, annualRate, safeYears, stepUp)
+        : { totalInvested: 0, futureValue: 0 };
+
+      return DELAY_YEARS_LIST.map(delay => {
+        const label = delay === 0
+          ? '0 yrs (Start Now)'
+          : (delay === 1 ? '1 yr delay' : delay + ' yrs delay');
+        const chartLabel = delay === 0
+          ? 'Start Now'
+          : (delay === 1 ? '1 yr Delay' : delay + ' yrs Delay');
+        const cardLabel = delay === 1 ? 'Wait 1 Year' : 'Wait ' + delay + ' Years';
+
+        if (safeYears <= 0 || delay >= safeYears) {
+          return {
+            delay,
+            label,
+            chartLabel,
+            cardLabel,
+            tooShort: true,
+            remainingYears: 0,
+            totalInvested: 0,
+            futureValue: 0,
+            costOfDelay: 0,
+            lossPct: 0,
+            catchUpMonthly: null,
+            extraMonthly: null
+          };
+        }
+
+        const remainingYears = Math.max(0, safeYears - delay);
+        const result = delay === 0
+          ? startNow
+          : computeSIPSchedule(monthly, annualRate, remainingYears, stepUp);
+        const costOfDelay = delay === 0 ? 0 : Math.max(0, startNow.futureValue - result.futureValue);
+        const lossPct = (delay > 0 && startNow.futureValue > 0)
+          ? (costOfDelay / startNow.futureValue) * 100
+          : 0;
+        const canCatchUp = monthly > 0 && result.futureValue > 0;
+        const catchUpMonthly = delay === 0
+          ? monthly
+          : (canCatchUp ? monthly * (startNow.futureValue / result.futureValue) : null);
+        const extraMonthly = catchUpMonthly !== null ? Math.max(0, catchUpMonthly - monthly) : null;
+
+        return {
+          delay,
+          label,
+          chartLabel,
+          cardLabel,
+          tooShort: false,
+          remainingYears,
+          totalInvested: result.totalInvested,
+          futureValue: result.futureValue,
+          costOfDelay,
+          lossPct,
+          catchUpMonthly,
+          extraMonthly
+        };
+      });
+    }
+
+    function renderDelaySummaryCards(scenarios, totalYears) {
+      const container = document.getElementById('delaySummaryCards');
+      if (!container) return;
+      const delayed = scenarios.filter(s => s.delay > 0);
+      container.innerHTML = delayed.map(s => {
+        if (s.tooShort) {
+          const minNeeded = s.delay + 1;
+          return `
+            <div class="delay-stat-card is-short">
+              <div class="delay-stat-label">${s.cardLabel}</div>
+              <div class="delay-stat-value">Horizon too short</div>
+              <div class="delay-stat-meta">Needs &ge; ${minNeeded} yr horizon (current: ${Math.max(0, totalYears)} yr)</div>
+            </div>
+          `;
+        }
+        const extraText = s.extraMonthly !== null
+          ? `+${formatRupee(s.extraMonthly)}/mo`
+          : '—';
+        return `
+          <div class="delay-stat-card">
+            <div class="delay-stat-label">${s.cardLabel} · Cost of Delay</div>
+            <div class="delay-stat-value">${formatRupee(s.costOfDelay)}</div>
+            <div class="delay-stat-meta">
+              ${s.lossPct.toFixed(1)}% less corpus · Final: ${formatCompactRupeeAxis(s.futureValue)}<br/>
+              Catch-up: ${extraText}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDelayChart(validScenarios) {
+      const canvas = document.getElementById('delayChart');
+      const emptyEl = document.getElementById('delayChartEmpty');
+      if (!canvas) return;
+
+      delayScenariosForTooltip = validScenarios;
+
+      if (!validScenarios.length) {
+        canvas.style.display = 'none';
+        if (emptyEl) emptyEl.style.display = 'flex';
+        if (delayChart) {
+          delayChart.destroy();
+          delayChart = null;
+        }
+        return;
+      }
+
+      canvas.style.display = 'block';
+      if (emptyEl) emptyEl.style.display = 'none';
+
+      const labels = validScenarios.map(s => s.chartLabel);
+      const corpusData = validScenarios.map(s => Math.round(s.futureValue));
+      const lossData = validScenarios.map(s => Math.round(s.costOfDelay));
+
+      if (delayChart) {
+        delayChart.data.labels = labels;
+        delayChart.data.datasets[0].data = corpusData;
+        delayChart.data.datasets[0].backgroundColor = getCSSVar('--accent');
+        delayChart.data.datasets[0].borderColor = getCSSVar('--accent');
+        delayChart.data.datasets[1].data = lossData;
+        delayChart.data.datasets[1].backgroundColor = getCSSVar('--delay-loss-bg');
+        delayChart.data.datasets[1].borderColor = getCSSVar('--delay-loss-border');
+        delayChart.options.scales.x.ticks.color = getCSSVar('--text-muted');
+        delayChart.options.scales.y.ticks.color = getCSSVar('--text-muted');
+        delayChart.options.scales.y.grid.color = getCSSVar('--chart-grid');
+        delayChart.options.plugins.legend.labels.color = getCSSVar('--text-secondary');
+        delayChart.update();
+        return;
+      }
+
+      const ctx = canvas.getContext('2d');
+      delayChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Final Corpus',
+              data: corpusData,
+              backgroundColor: getCSSVar('--accent'),
+              borderColor: getCSSVar('--accent'),
+              borderWidth: 1,
+              borderRadius: 4,
+              stack: 'corpus',
+              maxBarThickness: 64
+            },
+            {
+              label: 'Cost of Delay',
+              data: lossData,
+              backgroundColor: getCSSVar('--delay-loss-bg'),
+              borderColor: getCSSVar('--delay-loss-border'),
+              borderWidth: 1.5,
+              borderRadius: 4,
+              borderSkipped: false,
+              stack: 'corpus',
+              maxBarThickness: 64
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: {
+              left: 12,
+              right: 8,
+              top: 8,
+              bottom: 0
+            }
+          },
+          plugins: {
+            legend: {
+              labels: {
+                color: getCSSVar('--text-secondary'),
+                font: { family: 'Work Sans', size: 12 },
+                usePointStyle: true,
+                pointStyle: 'rectRounded'
+              }
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false,
+              callbacks: {
+                title: (items) => {
+                  const idx = items[0] ? items[0].dataIndex : -1;
+                  const sc = delayScenariosForTooltip[idx];
+                  if (!sc) return '';
+                  return sc.delay === 0
+                    ? 'Start Now (' + sc.remainingYears + ' yrs invested)'
+                    : sc.label + ' (' + sc.remainingYears + ' yrs invested)';
+                },
+                label: (context) => {
+                  const val = Number(context.raw) || 0;
+                  return ' ' + context.dataset.label + ': ' + formatRupee(val);
+                },
+                afterBody: (items) => {
+                  const idx = items[0] ? items[0].dataIndex : -1;
+                  const sc = delayScenariosForTooltip[idx];
+                  if (!sc) return [];
+                  const lines = [' Total Invested: ' + formatRupee(sc.totalInvested)];
+                  if (sc.delay > 0 && sc.catchUpMonthly !== null) {
+                    lines.push(' Catch-Up Monthly SIP: ' + formatRupee(sc.catchUpMonthly) + ' (+' + formatRupee(sc.extraMonthly) + '/mo)');
+                  }
+                  return lines;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              ticks: {
+                color: getCSSVar('--text-muted'),
+                font: { family: 'IBM Plex Mono', size: 11 }
+              },
+              grid: { display: false }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: {
+                color: getCSSVar('--text-muted'),
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: formatCompactRupeeAxis
+              },
+              grid: { color: getCSSVar('--chart-grid') }
+            }
+          }
+        }
+      });
+    }
+
+    function renderDelayTable(scenarios) {
+      const tableWrap = document.getElementById('delayTableWrap');
+      if (!tableWrap) return;
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Delay</th>
+              <th>Invested Years</th>
+              <th>Total Invested</th>
+              <th>Final Corpus</th>
+              <th>Cost of Delay</th>
+              <th>Catch-Up Monthly SIP</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      scenarios.forEach(s => {
+        if (s.tooShort) {
+          html += `
+            <tr class="delay-row-short">
+              <td>
+                <span class="delay-label-cell">
+                  ${s.label}
+                  <span class="delay-badge delay-badge-short">Skipped</span>
+                </span>
+              </td>
+              <td>0 yrs</td>
+              <td colspan="4" class="delay-short-cell">Horizon too short</td>
+            </tr>
+          `;
+          return;
+        }
+
+        const isBaseline = s.delay === 0;
+        const yearUnit = s.remainingYears === 1 ? ' yr' : ' yrs';
+        const costCell = isBaseline
+          ? `<span class="delay-badge">Baseline</span>`
+          : `<span class="delay-loss-val">${formatRupee(s.costOfDelay)}</span><span class="delay-sub">-${s.lossPct.toFixed(1)}% vs. now</span>`;
+        const catchUpCell = isBaseline
+          ? `${formatRupee(s.catchUpMonthly)}<span class="delay-sub">Current SIP</span>`
+          : (s.catchUpMonthly !== null
+              ? `${formatRupee(s.catchUpMonthly)}<span class="delay-sub">+${formatRupee(s.extraMonthly)}/mo extra</span>`
+              : '—');
+
+        html += `
+          <tr class="${isBaseline ? 'delay-row-baseline' : ''}">
+            <td>
+              <span class="delay-label-cell">
+                ${s.label}
+              </span>
+            </td>
+            <td>${s.remainingYears}${yearUnit}</td>
+            <td>${formatRupee(s.totalInvested)}</td>
+            <td>${formatRupee(s.futureValue)}</td>
+            <td>${costCell}</td>
+            <td>${catchUpCell}</td>
+          </tr>
+        `;
+      });
+
+      html += '</tbody></table>';
+      tableWrap.innerHTML = html;
+    }
+
+    function renderDelayAnalysis() {
+      const monthly = parseFloat(document.getElementById('monthlyInvest').value) || 0;
+      const annualRate = parseFloat(document.getElementById('annualReturn').value) || 0;
+      const totalYears = parseInt(document.getElementById('years').value) || 0;
+      const stepUp = parseFloat(document.getElementById('stepUp').value) || 0;
+
+      const paramsNote = document.getElementById('delayParamsNote');
+      if (paramsNote) {
+        paramsNote.textContent = `${formatRupee(monthly)}/mo · ${annualRate.toFixed(1)}% p.a. · ${Math.max(0, totalYears)} yrs · ${stepUp.toFixed(1)}% step-up`;
+      }
+
+      const scenarios = computeDelayScenarios(monthly, annualRate, totalYears, stepUp);
+      const validScenarios = scenarios.filter(s => !s.tooShort);
+
+      renderDelaySummaryCards(scenarios, totalYears);
+      renderDelayChart(validScenarios);
+      renderDelayTable(scenarios);
+    }
+
+    ['monthlyInvest', 'monthlyInvestRange', 'annualReturn', 'annualReturnRange', 'years', 'yearsRange', 'stepUp', 'stepUpRange'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', renderDelayAnalysis);
+    });
+
     document.getElementById('calculateBtn').addEventListener('click', calculateSIP);
     document.getElementById('sipChart').style.height = '300px';
     calculateSIP();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (chart) chart.update();
+        if (delayChart) delayChart.update();
+      });
+    }
   </script>
 </body>
 </html>
